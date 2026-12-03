@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= esc($title) ?></title>
+    <link rel="icon" type="image/png" href="<?= base_url('img/onewbl-mark-64.png') ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -21,8 +22,9 @@
 <body>
     <nav class="navbar navbar-dark" style="background:#0a1525; border-bottom:1px solid rgba(255,255,255,.07)">
         <div class="container">
-            <span class="navbar-brand fw-bold">
-                <i class="bi bi-shield-check me-2 text-primary"></i>Mall Intelligence Center
+            <span class="navbar-brand d-flex align-items-center gap-2 m-0">
+                <img src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP" width="96" height="44" style="height:44px;width:auto;filter: drop-shadow(0 0 1px rgba(200,225,255,.95)) drop-shadow(0 0 1px rgba(200,225,255,.6))">
+                <span class="small text-secondary fw-semibold border-start border-secondary-subtle ps-2">Review Dokumen Legal</span>
             </span>
         </div>
     </nav>

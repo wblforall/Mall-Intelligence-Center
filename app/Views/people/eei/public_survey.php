@@ -190,7 +190,7 @@ body { background: #f8fafc; }
     <?php endif; ?>
 
     <div class="text-center text-muted small mt-4">
-        &copy; <?= date('Y') ?> PT. Wulandari Bangun Laksana Tbk. — Mall Intelligence Center
+        &copy; <?= date('Y') ?> PT. Wulandari Bangun Laksana Tbk. — One WBL ERP
     </div>
 </div>
 

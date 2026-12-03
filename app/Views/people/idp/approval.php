@@ -122,7 +122,7 @@ body { background:#f4f6fb; }
     <?php endif; ?>
 
     <p class="text-center text-muted small pb-4">
-        Mall Intelligence Center · PT. Wulandari Bangun Laksana Tbk.
+        One WBL ERP · PT. Wulandari Bangun Laksana Tbk.
     </p>
 </div>
 

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Halaman tidak ditemukan — Mall Intelligence Center</title>
-    <link rel="icon" type="image/png" href="<?= base_url('img/mic-logo-sm.png') ?>">
+    <title>Halaman tidak ditemukan — One WBL ERP</title>
+    <link rel="icon" type="image/png" href="<?= base_url('img/onewbl-mark-64.png') ?>">
     <style>
         * { box-sizing: border-box; }
         body {
@@ -18,7 +18,9 @@
             background: linear-gradient(160deg, #16264a, #0d1a33); border: 1px solid rgba(255,255,255,.1);
             border-radius: 1.1rem; box-shadow: 0 18px 50px rgba(0,0,0,.45);
         }
-        .wrap img { height: 46px; width: auto; margin-bottom: 1.25rem; }
+        .wrap img { height: 72px; width: auto; margin-bottom: 1rem;
+            /* tulisan "One" navy: garis tepi tipis supaya terbaca di latar gelap (bukan pendar) */
+            filter: drop-shadow(0 0 1px rgba(200,225,255,.95)) drop-shadow(0 0 1px rgba(200,225,255,.6)); }
         .code { font-size: 3.4rem; font-weight: 800; letter-spacing: -.03em; color: #e8c872; line-height: 1; }
         h1 { margin: .6rem 0 .4rem; font-size: 1.25rem; font-weight: 700; color: #f1f5f9; }
         p { margin: 0 0 1.5rem; font-size: .92rem; line-height: 1.5; color: #94a3b8; }
@@ -33,7 +35,7 @@
 </head>
 <body>
     <div class="wrap">
-        <img src="<?= base_url('img/mic-logo.png') ?>" alt="Mall Intelligence Center">
+        <img src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP">
         <div class="code">404</div>
         <h1>Halaman tidak ditemukan</h1>
         <p>Alamat yang Anda buka tidak ada atau sudah dipindahkan. Periksa kembali alamatnya, atau kembali ke Dashboard.</p>
