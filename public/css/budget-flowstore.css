@@ -257,3 +257,13 @@ a.bfs-kpi:hover { background: var(--f-hover); color: var(--f-txt); }
 .bfs-evlink i { margin-top: .1rem; }
 .bfs-evmodul { margin-top: .35rem; } .bfs-evmodul a { color: var(--f-blue); font-weight: 700; } .bfs-evmodul i { color: var(--f-blue); }
 .bfs-tbl th.c-pos { white-space: normal; }   /* "Pos budget · Untuk event" boleh dua baris agar kolom tidak melebar */
+/* 1280 dengan sidebar terbuka (area tabel ±940px): kolom Aksi terpotong ±30–40px oleh overflow kartu.
+   Rapatkan kolom Barang & Pos di layar desktop sempit; sisa lebar (bila ada) bisa digulir, bukan terpotong. */
+@media (min-width: 992px) {
+    .bfs-card { overflow-x: auto; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .bfs-tbl .c-brg { min-width: 132px; }
+    .bfs-tbl .c-pos { min-width: 180px; }
+    .bfs-tbl th, .bfs-tbl td { padding-left: .5rem; padding-right: .5rem; }
+}
