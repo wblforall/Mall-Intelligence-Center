@@ -196,7 +196,7 @@ const loginLogsData = <?= json_encode($loginLogsJson) ?>;
 <div class="modal-body">
     <div class="mb-3"><label class="form-label small fw-semibold">Nama</label><input type="text" name="name" class="form-control" required></div>
     <div class="mb-3"><label class="form-label small fw-semibold">Email</label><input type="email" name="email" class="form-control" required></div>
-    <div class="mb-3 p-2 rounded bg-light border small text-muted"><i class="bi bi-info-circle me-1"></i>Password awal otomatis <strong>123456</strong>. User akan diminta membuat password baru saat login pertama.</div>
+    <div class="mb-3 p-2 rounded bg-light border small text-muted"><i class="bi bi-info-circle me-1"></i>Password awal dibuat acak oleh sistem dan ditampilkan <strong>sekali</strong> di pemberitahuan setelah Simpan. Catat lalu sampaikan ke user; user akan diminta membuat password baru saat login pertama.</div>
     <div class="mb-3">
         <label class="form-label small fw-semibold">Role <span class="text-danger">*</span></label>
         <select name="role_id" class="form-select">
