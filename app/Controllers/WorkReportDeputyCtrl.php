@@ -67,10 +67,13 @@ class WorkReportDeputyCtrl extends BaseController
                 ->get()->getResultArray();
             $readMap = array_column($reads, 'last_read_gm_at', 'initiative_id');
 
-            // Komentar GM yang belum dibaca per inisiatif
+            // Komentar GM yang belum dibaca per inisiatif — balasan Deputy sendiri
+            // (thread gm_deputy dua arah) tidak dihitung sebagai pesan GM.
+            $myEmpIdGm = (int) $emp['id'];
             $rows = $db->table('work_initiative_comments')
                 ->select('initiative_id, MAX(created_at) AS latest_at, COUNT(*) AS total')
                 ->where('visibility', 'gm_deputy')
+                ->where('author_id !=', $myEmpIdGm)
                 ->whereIn('initiative_id', $initiativeIds)
                 ->groupBy('initiative_id')
                 ->get()->getResultArray();
@@ -82,6 +85,7 @@ class WorkReportDeputyCtrl extends BaseController
                         ? $db->table('work_initiative_comments')
                             ->where('initiative_id', $r['initiative_id'])
                             ->where('visibility', 'gm_deputy')
+                            ->where('author_id !=', $myEmpIdGm)
                             ->where('created_at >', $lastRead)
                             ->countAllResults()
                         : (int) $r['total'];
@@ -375,6 +379,19 @@ class WorkReportDeputyCtrl extends BaseController
             'visibility'    => 'gm_deputy',
             'created_at'    => date('Y-m-d H:i:s'),
         ]);
+
+        // Membalas = sudah membaca catatan GM sebelumnya (balasan bisa dikirim dari
+        // halaman Divisi tanpa membuka Detail) → tandai terbaca agar kartu
+        // "Pesan GM belum dibalas" hilang.
+        $db  = \Config\Database::connect();
+        $uid = (int) session()->get('user_id');
+        $now = date('Y-m-d H:i:s');
+        if ($db->table('work_initiative_reads')->where('initiative_id', $id)->where('user_id', $uid)->countAllResults()) {
+            $db->table('work_initiative_reads')->where('initiative_id', $id)->where('user_id', $uid)
+                ->update(['last_read_gm_at' => $now]);
+        } else {
+            $db->table('work_initiative_reads')->insert(['initiative_id' => $id, 'user_id' => $uid, 'last_read_gm_at' => $now]);
+        }
 
         // Notifikasi balasan Deputy ke GM
         \App\Libraries\Notify::send(
