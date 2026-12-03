@@ -474,6 +474,11 @@ class WorkReportCtrl extends BaseController
         $history  = $this->mu->historyFor($id);
         $comments = $this->mc->deptDeputyComments($id);
 
+        // find() tidak membawa nama PIC — ambil terpisah agar baris PIC tampil.
+        $item['pic_name'] = ! empty($item['pic_employee_id'])
+            ? ($db->table('employees')->select('nama')->where('id', (int) $item['pic_employee_id'])->get()->getRowArray()['nama'] ?? null)
+            : null;
+
         // Mark komentar Deputy sebagai terbaca
         $uid = (int) session()->get('user_id');
         $now = date('Y-m-d H:i:s');
