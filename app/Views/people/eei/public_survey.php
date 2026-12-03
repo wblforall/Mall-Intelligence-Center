@@ -52,7 +52,7 @@ body { background: #f8fafc; }
         </div>
     </div>
 
-    <?php elseif (! $period || ! $period['is_active']): ?>
+    <?php elseif (! $period || empty($terbuka)): ?>
     <div class="card text-center py-5">
         <div class="card-body">
             <i class="bi bi-calendar-x display-4 text-muted d-block mb-3"></i>

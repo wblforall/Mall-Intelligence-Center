@@ -94,7 +94,7 @@ class PeopleEei extends BaseController
         $userId = (int)$user['id'];
 
         $period = (new EeiPeriodModel())->find((int)($post['period_id'] ?? 0));
-        if (! $period || ! $period['is_active']) {
+        if (! EeiPeriodModel::terbuka($period)) {
             return redirect()->to('/people/eei/survey')->with('error', 'Periode survey tidak aktif.');
         }
 
@@ -135,6 +135,7 @@ class PeopleEei extends BaseController
             'departments' => [],
             'divisions'   => [],
             'error'       => null,
+            'terbuka'     => EeiPeriodModel::terbuka($period),
         ];
 
         if (! $period) {
@@ -161,7 +162,7 @@ class PeopleEei extends BaseController
     {
         $period = (new EeiPeriodModel())->where('survey_token', $token)->first();
 
-        if (! $period || ! $period['is_active']) {
+        if (! EeiPeriodModel::terbuka($period)) {
             return redirect()->to(base_url('eei/' . $token))->with('pub_error', 'Periode survey tidak aktif.');
         }
 

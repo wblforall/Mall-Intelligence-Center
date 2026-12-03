@@ -474,6 +474,11 @@ class WorkReportCtrl extends BaseController
         $history  = $this->mu->historyFor($id);
         $comments = $this->mc->deptDeputyComments($id);
 
+        // find() tidak membawa nama PIC — ambil terpisah agar baris PIC tampil.
+        $item['pic_name'] = ! empty($item['pic_employee_id'])
+            ? ($db->table('employees')->select('nama')->where('id', (int) $item['pic_employee_id'])->get()->getRowArray()['nama'] ?? null)
+            : null;
+
         // Mark komentar Deputy sebagai terbaca
         $uid = (int) session()->get('user_id');
         $now = date('Y-m-d H:i:s');
@@ -488,11 +493,19 @@ class WorkReportCtrl extends BaseController
                 ->insert(['initiative_id' => $id, 'user_id' => $uid, 'last_read_comment_at' => $now]);
         }
 
+        // Divisi tanpa Deputy: catatan GM dikirim langsung ke Dept Head (lihat
+        // WorkReportGmCtrl::addNote), jadi harus bisa dibaca di sini. Bila divisi
+        // punya Deputy, thread GM ↔ Deputy tetap tertutup bagi Dept Head.
+        $gmThread = in_array((int) ($item['divisi_id'] ?? 0), $this->m->divisionsWithDeputy(), true)
+            ? []
+            : $this->mc->gmDeputyThread($id);
+
         return view('work_report/detail', [
             'item'     => $item,
             'deptInfo' => $deptInfo,
             'history'  => $history,
             'comments' => $comments,
+            'gmThread' => $gmThread,
             'empId'    => (int) ($emp['id'] ?? 0), // admin bisa tanpa record employee
         ]);
     }
@@ -681,10 +694,9 @@ class WorkReportCtrl extends BaseController
 
     private function isDeputy(array $emp): bool
     {
-        // Deputy GM (grade 3) ATAU manajer tingkat divisi: punya divisi tapi tanpa
-        // departemen (mis. Senior Manager pembina divisi) → dapat view se-divisi.
-        if ((int) ($emp['grade'] ?? 99) === 3) return true;
-        return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+        // Deputy GM (grade 3, bukan sekretaris) ATAU manajer tingkat divisi: punya
+        // divisi tapi tanpa departemen → view se-divisi. Lihat WorkInitiativeModel::deputy().
+        return WorkInitiativeModel::deputy($emp);
     }
 
     private function canAccessItem(array $item, ?array $emp): bool

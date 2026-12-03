@@ -67,10 +67,13 @@ class WorkReportDeputyCtrl extends BaseController
                 ->get()->getResultArray();
             $readMap = array_column($reads, 'last_read_gm_at', 'initiative_id');
 
-            // Komentar GM yang belum dibaca per inisiatif
+            // Komentar GM yang belum dibaca per inisiatif — balasan Deputy sendiri
+            // (thread gm_deputy dua arah) tidak dihitung sebagai pesan GM.
+            $myEmpIdGm = (int) $emp['id'];
             $rows = $db->table('work_initiative_comments')
                 ->select('initiative_id, MAX(created_at) AS latest_at, COUNT(*) AS total')
                 ->where('visibility', 'gm_deputy')
+                ->where('author_id !=', $myEmpIdGm)
                 ->whereIn('initiative_id', $initiativeIds)
                 ->groupBy('initiative_id')
                 ->get()->getResultArray();
@@ -82,6 +85,7 @@ class WorkReportDeputyCtrl extends BaseController
                         ? $db->table('work_initiative_comments')
                             ->where('initiative_id', $r['initiative_id'])
                             ->where('visibility', 'gm_deputy')
+                            ->where('author_id !=', $myEmpIdGm)
                             ->where('created_at >', $lastRead)
                             ->countAllResults()
                         : (int) $r['total'];
@@ -258,6 +262,13 @@ class WorkReportDeputyCtrl extends BaseController
             'target_selesai'      => $this->request->getPost('target_selesai') ?: null,
             'assigned_to_dept_id' => $this->request->getPost('assigned_to_dept_id') ?: null,
         ];
+        // Pindah dept tujuan → pemilik program (dept_id) ikut pindah, seperti saat store().
+        $deptBaru = WorkInitiativeModel::deptSetelahAssign(
+            $item, (int) ($upd['assigned_to_dept_id'] ?? 0), (int) ($emp['dept_id'] ?? 0)
+        );
+        if ($deptBaru !== null) {
+            $upd['dept_id'] = $deptBaru;
+        }
         // PIC hanya diubah bila formulir memang mengirim kolomnya (formulir Detail tidak punya kolom PIC).
         if (array_key_exists('pic_employee_id', $this->request->getPost() ?? [])) {
             $upd['pic_employee_id'] = $this->request->getPost('pic_employee_id') ?: null;
@@ -316,7 +327,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item || ! $this->isDeputy($emp)) {
+        if (! $item || ! $this->isDeputy($emp) || ! $this->divisiSendiri($item, $emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
         }
 
@@ -352,7 +363,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item || ! $this->isDeputy($emp)) {
+        if (! $item || ! $this->isDeputy($emp) || ! $this->divisiSendiri($item, $emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
         }
 
@@ -368,6 +379,19 @@ class WorkReportDeputyCtrl extends BaseController
             'visibility'    => 'gm_deputy',
             'created_at'    => date('Y-m-d H:i:s'),
         ]);
+
+        // Membalas = sudah membaca catatan GM sebelumnya (balasan bisa dikirim dari
+        // halaman Divisi tanpa membuka Detail) → tandai terbaca agar kartu
+        // "Pesan GM belum dibalas" hilang.
+        $db  = \Config\Database::connect();
+        $uid = (int) session()->get('user_id');
+        $now = date('Y-m-d H:i:s');
+        if ($db->table('work_initiative_reads')->where('initiative_id', $id)->where('user_id', $uid)->countAllResults()) {
+            $db->table('work_initiative_reads')->where('initiative_id', $id)->where('user_id', $uid)
+                ->update(['last_read_gm_at' => $now]);
+        } else {
+            $db->table('work_initiative_reads')->insert(['initiative_id' => $id, 'user_id' => $uid, 'last_read_gm_at' => $now]);
+        }
 
         // Notifikasi balasan Deputy ke GM
         \App\Libraries\Notify::send(
@@ -388,7 +412,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item || ! $this->isDeputy($emp)) {
+        if (! $item || ! $this->isDeputy($emp) || ! $this->divisiSendiri($item, $emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
         }
 
@@ -453,15 +477,22 @@ class WorkReportDeputyCtrl extends BaseController
     // divisi, tanpa dept).
     private function isDeputy(?array $emp): bool
     {
-        if (! $emp) return false;
-        if ((int) ($emp['grade'] ?? 99) === 3) return true;
-        return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+        // Sekretaris GM/CFO (grade 3) dikecualikan — lihat WorkInitiativeModel::deputy().
+        return WorkInitiativeModel::deputy($emp);
+    }
+
+    // Program kerja harus milik divisi user (admin bebas) — tanpa ini Deputy
+    // divisi lain bisa membaca/mengomentari program lewat ID di URL.
+    private function divisiSendiri(array $item, ?array $emp): bool
+    {
+        if ($this->isAdmin()) return true;
+        return $emp && ! empty($emp['divisi_id']) && (int) $item['divisi_id'] === (int) $emp['divisi_id'];
     }
 
     // Kurator (boleh flag ke GM): HANYA Deputy GM asli (grade 3). Manajer divisi
     // view-only tidak mengubah flag karena flag = state bersama per-program kerja.
     private function isCurator(?array $emp): bool
     {
-        return $emp && (int) ($emp['grade'] ?? 99) === 3;
+        return WorkInitiativeModel::deputyGm($emp);
     }
 }

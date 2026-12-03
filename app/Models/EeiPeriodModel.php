@@ -19,6 +19,21 @@ class EeiPeriodModel extends Model
                     ->first();
     }
 
+    /**
+     * Periode menerima jawaban hanya bila aktif DAN hari ini di dalam rentang
+     * tanggalnya — sama dengan syarat getActivePeriod(). Dipakai juga oleh
+     * tautan publik, yang tidak boleh lebih longgar dari survei internal.
+     */
+    public static function terbuka(?array $period, ?string $hariIni = null): bool
+    {
+        if (! $period || empty($period['is_active'])) {
+            return false;
+        }
+        $hariIni ??= date('Y-m-d');
+
+        return (string) $period['start_date'] <= $hariIni && (string) $period['end_date'] >= $hariIni;
+    }
+
     public function generateToken(): string
     {
         return bin2hex(random_bytes(20)); // 40-char hex, URL-safe

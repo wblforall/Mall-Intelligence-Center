@@ -165,7 +165,43 @@ class WorkInitiativeModel extends Model
         }
     }
 
-    // Daftar id divisi yang punya Deputy GM efektif (karyawan aktif grade-3 + akun aktif).
+    /** Kata kunci nama jabatan sekretaris (grade 3 tapi BUKAN Deputy) — keputusan user 4 Des 2026. */
+    public const KATA_SEKRETARIS = ['sekretaris', 'secretary'];
+
+    /** Jabatan sekretaris (mis. "Sekretaris GM", "Sekretaris CFO")? Dikenali dari nama, bukan orang. */
+    public static function jabatanSekretaris(?string $namaJabatan): bool
+    {
+        $n = mb_strtolower((string) $namaJabatan);
+        foreach (self::KATA_SEKRETARIS as $k) {
+            if (str_contains($n, $k)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Peran Progress Report untuk satu karyawan (baris currentEmployee():
+     * grade, jabatan_nama/jabatan, dept_id, divisi_id).
+     *
+     * deputyGm  = Deputy GM asli: grade 3 dan bukan sekretaris → boleh Flag ke GM.
+     * deputy    = view se-divisi + komentar: Deputy GM ATAU manajer divisi
+     *             (punya divisi, tanpa dept). Sekretaris GM/CFO DIKECUALIKAN
+     *             sepenuhnya meski grade 3.
+     */
+    public static function deputyGm(?array $emp): bool
+    {
+        if (! $emp || self::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) return false;
+        return (int) ($emp['grade'] ?? 99) === 3;
+    }
+
+    public static function deputy(?array $emp): bool
+    {
+        if (! $emp || self::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) return false;
+        if (self::deputyGm($emp)) return true;
+        return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+    }
+
+    // Daftar id divisi yang punya Deputy GM efektif (karyawan aktif grade-3 + akun aktif,
+    // bukan sekretaris).
     public function divisionsWithDeputy(): array
     {
         $rows = $this->db->table('employees e')
@@ -175,6 +211,8 @@ class WorkInitiativeModel extends Model
             ->join('users u', 'u.id = e.user_id', 'inner')
             ->where('e.status', 'aktif')
             ->where('j.grade', 3)
+            ->notLike('LOWER(j.nama)', 'sekretaris')
+            ->notLike('LOWER(j.nama)', 'secretary')
             ->where('u.is_active', 1)
             ->groupBy('divid')
             ->get()->getResultArray();
@@ -295,6 +333,28 @@ class WorkInitiativeModel extends Model
     // ── Grouping per dept utk tampilan daftar ─────────────────────────────
     // Program tanpa dept = program level divisi (buatan Deputy tanpa assign) —
     // selalu dinaikkan ke urutan paling atas.
+    /**
+     * dept_id baru saat Deputy mengubah "Assign ke Departemen" lewat Edit.
+     *
+     * Sama dengan aturan store(): program yang di-assign dimiliki dept tujuan
+     * (dept_id = assigned), yang tidak di-assign kembali ke dept Deputy
+     * (0 = program level divisi). Tanpa ini dept asal tetap memegang program
+     * (tetap melihat & menerima notifikasinya) meski sudah dipindah.
+     *
+     * @return int|null null = assignment tidak berubah, dept_id jangan disentuh
+     *                  (program buatan Dept Head yang tak di-assign tetap miliknya).
+     */
+    public static function deptSetelahAssign(array $item, ?int $assignBaru, int $deptDeputy): ?int
+    {
+        $assignBaru = $assignBaru ?: null;
+        $assignLama = ! empty($item['assigned_to_dept_id']) ? (int) $item['assigned_to_dept_id'] : null;
+        if ($assignBaru === $assignLama) {
+            return null;
+        }
+
+        return $assignBaru ?? $deptDeputy;
+    }
+
     public static function groupByDept(array $items): array
     {
         $grouped = [];

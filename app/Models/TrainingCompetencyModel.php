@@ -19,7 +19,7 @@ class TrainingCompetencyModel extends Model
         );
     }
 
-    // [competency_id => [programs]] — upcoming/ongoing programs covering given competency IDs
+    // [competency_id => [programs]] — program dijadwalkan/berjalan (status 'scheduled'/'ongoing') covering given competency IDs
     public function getRecommendedByCompetencies(array $competencyIds): array
     {
         if (empty($competencyIds)) return [];
@@ -28,7 +28,7 @@ class TrainingCompetencyModel extends Model
             ->select('tc.competency_id, p.id, p.nama, p.tipe, p.vendor, p.tanggal_mulai, p.tanggal_selesai, p.status')
             ->join('training_programs p', 'p.id = tc.program_id')
             ->whereIn('tc.competency_id', $competencyIds)
-            ->whereIn('p.status', ['upcoming', 'ongoing'])
+            ->whereIn('p.status', ['scheduled', 'ongoing'])
             ->orderBy('p.tanggal_mulai', 'ASC')
             ->get()->getResultArray();
 

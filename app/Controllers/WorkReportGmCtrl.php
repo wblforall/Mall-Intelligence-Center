@@ -142,13 +142,19 @@ class WorkReportGmCtrl extends BaseController
 
         // Notifikasi catatan GM ke Deputy divisi; bila divisi tak punya Deputy,
         // catatan diteruskan ke Dept Head pemilik program kerja agar tak hilang.
-        $penerimaCatatan = \App\Libraries\OrgRecipients::deputy((int) $item['divisi_id'])
-            ?: \App\Libraries\OrgRecipients::deptHead((int) $item['dept_id']);
+        // Tautan mengikuti penerima: Dept Head tidak punya akses ke halaman Divisi,
+        // jadi diarahkan ke detail program kerjanya (catatan GM tampil di sana).
+        $penerimaCatatan = \App\Libraries\OrgRecipients::deputy((int) $item['divisi_id']);
+        $tautan          = 'work-report/division#initiative-' . $id;
+        if (! $penerimaCatatan) {
+            $penerimaCatatan = \App\Libraries\OrgRecipients::deptHead((int) $item['dept_id']);
+            $tautan          = 'work-report/' . $id . '/detail#catatan-gm';
+        }
         \App\Libraries\Notify::send(
             $penerimaCatatan,
             (int) session()->get('user_id'), 'work_report', 'comment',
             'Catatan GM: ' . $item['judul'],
-            mb_substr($body, 0, 200), 'work_initiative', $id, 'work-report/division#initiative-' . $id
+            mb_substr($body, 0, 200), 'work_initiative', $id, $tautan
         );
 
         return redirect()->to('/work-report/gm#initiative-' . $id)->with('success', 'Catatan dikirim ke Deputy.');

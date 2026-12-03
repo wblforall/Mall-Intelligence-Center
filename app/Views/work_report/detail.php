@@ -78,6 +78,24 @@ $statusLabel = [
 
 <!-- Komunikasi dengan Deputy (dua arah) -->
 <div class="col-12 col-lg-5" id="komentar">
+    <?php if (! empty($gmThread)): ?>
+    <div class="card mb-3" id="catatan-gm">
+        <div class="card-header py-2">
+            <h6 class="mb-0 fw-semibold"><i class="bi bi-person-badge me-2 text-warning"></i>Catatan GM</h6>
+        </div>
+        <div class="list-group list-group-flush">
+            <?php foreach ($gmThread as $g): ?>
+            <div class="list-group-item py-2">
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="fw-semibold"><?= esc($g['author_name'] ?? '—') ?></small>
+                    <small class="text-muted"><?= date('d M Y H:i', strtotime($g['created_at'])) ?></small>
+                </div>
+                <div class="small"><?= nl2br(esc($g['body'])) ?></div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php endif; ?>
     <div class="card">
         <div class="card-header py-2">
             <h6 class="mb-0 fw-semibold"><i class="bi bi-chat-left-text me-2 text-primary"></i>Komunikasi dengan Deputy</h6>

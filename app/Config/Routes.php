@@ -506,17 +506,17 @@ $routes->post('jabatans/(:num)/update', 'Jabatans::update/$1', ['filter' => 'aut
 $routes->post('jabatans/(:num)/delete', 'Jabatans::delete/$1', ['filter' => 'auth:admin']);
 
 // Users (admin only)
-$routes->get('users', 'Users::index', ['filter' => 'auth:admin']);
-$routes->get('users/akses', 'Users::tinjauAkses', ['filter' => 'auth:admin']);
-$routes->post('users/akses/bersihkan/(:num)', 'Users::bersihkanGrant/$1', ['filter' => 'auth:admin']);
-$routes->post('users/add', 'Users::store', ['filter' => 'auth:admin']);
-$routes->post('users/(:num)/menu-access/salin', 'Users::salinMenuAccess/$1', ['filter' => 'auth:admin']);
-$routes->post('users/(:num)/edit', 'Users::update/$1', ['filter' => 'auth:admin']);
-$routes->get('users/(:num)/menu-access', 'Users::menuAccess/$1', ['filter' => 'auth:admin']);
-$routes->post('users/(:num)/menu-access', 'Users::saveMenuAccess/$1', ['filter' => 'auth:admin']);
-$routes->post('users/(:num)/toggle', 'Users::toggle/$1', ['filter' => 'auth:admin']);
-$routes->post('users/(:num)/unlock', 'Users::unlock/$1', ['filter' => 'auth:admin']);
-$routes->post('users/(:num)/delete', 'Users::delete/$1', ['filter' => 'auth:admin']);
+$routes->get('users', 'Users::index', ['filter' => 'auth:kelola_user']);
+$routes->get('users/akses', 'Users::tinjauAkses', ['filter' => 'auth:kelola_user']);
+$routes->post('users/akses/bersihkan/(:num)', 'Users::bersihkanGrant/$1', ['filter' => 'auth:kelola_user']);
+$routes->post('users/add', 'Users::store', ['filter' => 'auth:kelola_user']);
+$routes->post('users/(:num)/menu-access/salin', 'Users::salinMenuAccess/$1', ['filter' => 'auth:kelola_user']);
+$routes->post('users/(:num)/edit', 'Users::update/$1', ['filter' => 'auth:kelola_user']);
+$routes->get('users/(:num)/menu-access', 'Users::menuAccess/$1', ['filter' => 'auth:kelola_user']);
+$routes->post('users/(:num)/menu-access', 'Users::saveMenuAccess/$1', ['filter' => 'auth:kelola_user']);
+$routes->post('users/(:num)/toggle', 'Users::toggle/$1', ['filter' => 'auth:kelola_user']);
+$routes->post('users/(:num)/unlock', 'Users::unlock/$1', ['filter' => 'auth:kelola_user']);
+$routes->post('users/(:num)/delete', 'Users::delete/$1', ['filter' => 'auth:kelola_user']);
 
 // People Development — Dashboard
 $routes->get('people/dashboard', 'PeopleDashboard::index', ['filter' => 'auth']);

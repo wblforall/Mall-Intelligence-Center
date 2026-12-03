@@ -499,6 +499,7 @@ function appAccessIsiPeran() {
         </td>
         <td class="text-center">
             <form method="POST" action="<?= base_url('people/employees/' . $employee['id'] . '/trainings/' . $t['id'] . '/delete') ?>" onsubmit="return confirm('Hapus riwayat training ini?')">
+                <?= csrf_field() ?>
                 <button class="btn btn-sm btn-link text-danger p-0" title="Hapus"><i class="bi bi-trash"></i></button>
             </form>
         </td>
@@ -668,14 +669,12 @@ function appAccessIsiPeran() {
             <div class="form-text">Sudah ada foto. Upload baru untuk mengganti.</div>
             <?php endif; ?>
         </div>
-        <?php $sel = fn($field, $val) => ($employee[$field] ?? '') === $val ? 'selected' : ''; ?>
+        <?php /* Nilai di luar daftar / beda huruf tetap tampil & terpilih — lihat OpsiPilihan. */ ?>
         <div class="col-md-3">
             <label class="form-label small fw-semibold">Status Kontrak</label>
             <select name="status_kontrak" class="form-select">
                 <option value="">—</option>
-                <?php foreach (['PERMANENT','KONTRAK','KONTRAK I','PROBATION'] as $o): ?>
-                <option <?= $sel('status_kontrak',$o) ?>><?= $o ?></option>
-                <?php endforeach; ?>
+                <?= \App\Libraries\OpsiPilihan::html(['PERMANENT','KONTRAK','KONTRAK I','PROBATION'], $employee['status_kontrak'] ?? null) ?>
             </select>
         </div>
         <div class="col-md-3">
@@ -686,9 +685,7 @@ function appAccessIsiPeran() {
             <label class="form-label small fw-semibold">Project (Sumber Gaji)</label>
             <select name="project" class="form-select">
                 <option value="">—</option>
-                <?php foreach (['eWalk','Pentacity','eWalk dan Pentacity'] as $o): ?>
-                <option <?= $sel('project',$o) ?>><?= $o ?></option>
-                <?php endforeach; ?>
+                <?= \App\Libraries\OpsiPilihan::html(['eWalk','Pentacity','eWalk dan Pentacity'], $employee['project'] ?? null) ?>
             </select>
         </div>
         <div class="col-md-6">
@@ -751,18 +748,14 @@ function appAccessIsiPeran() {
             <label class="form-label small fw-semibold">Status Pernikahan</label>
             <select name="status_pernikahan" class="form-select">
                 <option value="">—</option>
-                <?php foreach (['Belum Menikah','Menikah','Cerai Hidup','Cerai Mati'] as $o): ?>
-                <option <?= $sel('status_pernikahan',$o) ?>><?= $o ?></option>
-                <?php endforeach; ?>
+                <?= \App\Libraries\OpsiPilihan::html(['Belum Menikah','Menikah','Cerai Hidup','Cerai Mati'], $employee['status_pernikahan'] ?? null) ?>
             </select>
         </div>
         <div class="col-md-6">
             <label class="form-label small fw-semibold">Agama</label>
             <select name="agama" class="form-select">
                 <option value="">—</option>
-                <?php foreach (['ISLAM','Kristen','Protestan','Katolik','Hindu','Buddha','Konghucu'] as $o): ?>
-                <option <?= $sel('agama',$o) ?>><?= $o ?></option>
-                <?php endforeach; ?>
+                <?= \App\Libraries\OpsiPilihan::html(['ISLAM','Kristen','Protestan','Katolik','Hindu','Buddha','Konghucu'], $employee['agama'] ?? null) ?>
             </select>
         </div>
         <div class="col-md-6">

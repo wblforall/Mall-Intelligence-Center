@@ -10,6 +10,20 @@ use App\Libraries\ActivityLog;
 
 class Users extends BaseController
 {
+    /**
+     * Pengaman izin "Kelola User" untuk non-admin: akun admin tak boleh
+     * disentuh dan role admin tak boleh dipasang. Mengembalikan redirect
+     * penolakan, atau null bila boleh. Full Admin selalu null.
+     */
+    private function tolakBilaMenyentuhAdmin(?array $target, bool $roleBaruAdmin = false)
+    {
+        if (\App\Libraries\KelolaUser::boleh($this->isAdmin(), \App\Libraries\KelolaUser::akunAdmin($target), $roleBaruAdmin)) {
+            return null;
+        }
+
+        return redirect()->to('/users')->with('error', 'Hanya Full Admin yang boleh membuat, mengubah, atau mengelola akun admin.');
+    }
+
     public function index()
     {
         $users = (new UserModel())->orderBy('name')->findAll();
@@ -30,6 +44,7 @@ class Users extends BaseController
             'depts'      => $depts,
             'roles'      => $roles,
             'loginLogs'  => $loginLogs,
+            'aktorAdmin' => $this->isAdmin(),
         ]);
     }
 
@@ -47,6 +62,7 @@ class Users extends BaseController
         $roleId = (int)$this->request->getPost('role_id');
         $role   = (new RoleModel())->find($roleId);
         $deptId = $this->request->getPost('department_id');
+        if ($tolak = $this->tolakBilaMenyentuhAdmin(null, \App\Libraries\KelolaUser::roleAdmin($role, 'operator'))) return $tolak;
 
         $pass  = bin2hex(random_bytes(4)); // password awal acak, wajib diganti saat login pertama
         $model = new UserModel();
@@ -74,6 +90,8 @@ class Users extends BaseController
         $role     = $roleId ? (new RoleModel())->find($roleId) : null;
         $userModel = new UserModel();
         $before   = $userModel->find($id);
+        if (! $before) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($before, \App\Libraries\KelolaUser::roleAdmin($role, $post['role'] ?? 'operator'))) return $tolak;
 
         $data = [
             'name'          => $post['name'],
@@ -81,8 +99,15 @@ class Users extends BaseController
             'role_id'       => $roleId ?: null,
             'department_id' => $post['department_id'] ?: null,
         ];
+        $passwordDiisiAdmin = ! empty($post['password']) && $id !== (int) session()->get('user_id');
         if (! empty($post['password'])) {
             $data['password'] = password_hash($post['password'], PASSWORD_BCRYPT);
+        }
+        if ($passwordDiisiAdmin) {
+            // Password yang diketahui admin hanyalah password sementara: user wajib
+            // menggantinya saat login berikutnya, dan sesi web lamanya diputus.
+            $data['must_change_password'] = 1;
+            $data['perms_changed_at']     = date('Y-m-d H:i:s');
         }
 
         // Role/departemen berubah → paksa user login ulang agar akses baru berlaku.
@@ -91,6 +116,10 @@ class Users extends BaseController
         }
         ActivityLog::captureBefore($before);
         $userModel->update($id, $data);
+        if (! empty($post['password'])) {
+            // Token aplikasi HP lama tak boleh tetap hidup setelah password diganti.
+            (new \App\Models\ApiTokenModel())->revokeAllForUser($id);
+        }
         ActivityLog::captureAfter($data);
         ActivityLog::write('update', 'user', (string)$id, $before['name'] ?? '', [
             'before' => ['name' => $before['name'], 'role' => $before['role'], 'department_id' => $before['department_id']],
@@ -173,6 +202,7 @@ class Users extends BaseController
     {
         $user = (new UserModel())->find($id);
         if (! $user) return redirect()->to('users/akses')->with('error', 'User tidak ditemukan.');
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
 
         $db   = db_connect();
         $dept = (new \App\Models\DepartmentMenuModel())->getMenuMap((int) ($user['department_id'] ?? 0));
@@ -200,6 +230,7 @@ class Users extends BaseController
     public function toggle(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
         if ($user) {
             $newStatus = $user['is_active'] ? 0 : 1;
             (new UserModel())->update($id, ['is_active' => $newStatus]);
@@ -213,6 +244,7 @@ class Users extends BaseController
     public function unlock(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
         if ($user) {
             ActivityLog::captureBefore(['locked_until' => $user['locked_until'], 'failed_login_attempts' => $user['failed_login_attempts']]);
             (new UserModel())->update($id, ['failed_login_attempts' => 0, 'locked_until' => null]);
@@ -228,6 +260,7 @@ class Users extends BaseController
             return redirect()->to('/users')->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
         (new UserModel())->delete($id);
         (new \App\Models\EmployeeModel())->where('user_id', $id)->set(['user_id' => null])->update();
         ActivityLog::write('delete', 'user', (string)$id, $user['name'] ?? '', [
@@ -241,6 +274,7 @@ class Users extends BaseController
     {
         $user = (new UserModel())->find($id);
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
         $db   = db_connect();
         $dept = ! empty($user['department_id'])
             ? $db->table('departments')->select('name')->where('id', $user['department_id'])->get()->getRowArray()
@@ -273,6 +307,7 @@ class Users extends BaseController
     {
         $user = (new UserModel())->find($id);
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
 
         $sumberId = (int) $this->request->getPost('sumber_user_id');
         $sumber   = $sumberId ? (new UserModel())->find($sumberId) : null;
@@ -290,6 +325,7 @@ class Users extends BaseController
     {
         $user = (new UserModel())->find($id);
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
+        if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
 
         $postMenus = $this->request->getPost('menus') ?? [];
         $menuData  = [];

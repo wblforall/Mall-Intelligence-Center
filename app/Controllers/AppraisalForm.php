@@ -32,7 +32,13 @@ class AppraisalForm extends BaseController
             ->join('jabatans j', 'j.id = f.jabatan_id', 'left')
             ->join('appraisal_periods p', 'p.id = f.period_id', 'left')
             ->where('f.penilai_id', $myEmp['id'] ?? 0)
-            ->where('f.current_user_id !=', $this->uid())
+            // Di tahap HR / final current_user_id = NULL; "NULL != x" bernilai NULL
+            // di SQL sehingga form itu dulu tak pernah muncul di kartu ini.
+            ->where('f.status !=', 'input')
+            ->groupStart()
+                ->where('f.current_user_id IS NULL')
+                ->orWhere('f.current_user_id !=', $this->uid())
+            ->groupEnd()
             ->orderBy('p.nama')->limit(50)->get()->getResultArray();
 
         return view('appraisal/saya', [

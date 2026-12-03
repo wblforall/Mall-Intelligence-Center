@@ -123,6 +123,7 @@ foreach ($roles as $r) { $roleMap[$r['id']] = $r; }
                     data-uname="<?= esc($u['name']) ?>">
                     <i class="bi bi-clock-history"></i>
                 </button>
+                <?php if (! empty($aktorAdmin) || ! ($u['role'] === 'admin' || ($roleRow && $roleRow['is_admin']))): /* akun admin hanya dikelola Full Admin */ ?>
                 <button class="btn btn-sm btn-outline-secondary edit-user-btn me-1"
                     data-id="<?= $u['id'] ?>"
                     data-name="<?= esc($u['name']) ?>"
@@ -146,6 +147,7 @@ foreach ($roles as $r) { $roleMap[$r['id']] = $r; }
                     <?= csrf_field() ?>
                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                 </form>
+                <?php endif; ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -200,7 +202,7 @@ const loginLogsData = <?= json_encode($loginLogsJson) ?>;
     <div class="mb-3">
         <label class="form-label small fw-semibold">Role <span class="text-danger">*</span></label>
         <select name="role_id" class="form-select">
-            <?php foreach ($roles as $r): ?>
+            <?php foreach ($roles as $r): if (empty($aktorAdmin) && \App\Libraries\KelolaUser::roleAdmin($r)) continue; /* role admin hanya untuk Full Admin */ ?>
             <option value="<?= $r['id'] ?>"><?= esc($r['name']) ?> <?= $r['is_admin'] ? '(Admin)' : '' ?></option>
             <?php endforeach; ?>
         </select>
@@ -229,11 +231,11 @@ const loginLogsData = <?= json_encode($loginLogsJson) ?>;
 <div class="modal-header"><h5 class="modal-title fw-semibold">Edit User</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
 <div class="modal-body">
     <div class="mb-3"><label class="form-label small fw-semibold">Nama</label><input type="text" name="name" id="editUserName" class="form-control" required></div>
-    <div class="mb-3"><label class="form-label small fw-semibold">Password Baru <span class="text-muted fw-normal">(kosongkan jika tidak ganti)</span></label><input type="password" name="password" class="form-control" minlength="6"></div>
+    <div class="mb-3"><label class="form-label small fw-semibold">Password Baru <span class="text-muted fw-normal">(kosongkan jika tidak ganti)</span></label><input type="password" name="password" class="form-control" minlength="6"><div class="form-text small">Password ini sementara: user wajib menggantinya saat login berikutnya, dan sesi web/aplikasi HP-nya diputus.</div></div>
     <div class="mb-3">
         <label class="form-label small fw-semibold">Role</label>
         <select name="role_id" id="editUserRole" class="form-select">
-            <?php foreach ($roles as $r): ?>
+            <?php foreach ($roles as $r): if (empty($aktorAdmin) && \App\Libraries\KelolaUser::roleAdmin($r)) continue; /* role admin hanya untuk Full Admin */ ?>
             <option value="<?= $r['id'] ?>"><?= esc($r['name']) ?> <?= $r['is_admin'] ? '(Admin)' : '' ?></option>
             <?php endforeach; ?>
         </select>

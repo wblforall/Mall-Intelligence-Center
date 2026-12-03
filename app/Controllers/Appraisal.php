@@ -20,8 +20,10 @@ class Appraisal extends BaseController
         $periodModel   = new AppraisalPeriodModel();
 
         $tplStats = [
-            'total'     => $templateModel->countAllResults(false),
-            'approved'  => $templateModel->where('status', 'approved')->countAllResults(false),
+            // countAllResults() mereset builder tiap hitungan — dengan (false) kondisi
+            // 'approved' ikut terbawa ke hitungan 'submitted' sehingga selalu 0.
+            'total'     => $templateModel->countAllResults(),
+            'approved'  => $templateModel->where('status', 'approved')->countAllResults(),
             'submitted' => $templateModel->where('status', 'submitted')->countAllResults(),
         ];
         $periods = $periodModel->orderBy('created_at', 'DESC')->findAll();

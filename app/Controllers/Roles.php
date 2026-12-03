@@ -96,6 +96,18 @@ class Roles extends BaseController
 
         db_connect()->query('UPDATE users SET `role` = ? WHERE role_id = ?', [$slug, $id]);
 
+        // Izin dibaca ke sesi saat login (role_perms) → bila centang izin/slug
+        // berubah, paksa pemegang role login ulang, sama seperti perubahan
+        // role/departemen per user (AuthFilter & API membandingkan perms_changed_at).
+        $izinBerubah = false;
+        foreach ($roleData as $k => $v) {
+            if (in_array($k, ['name', 'description'], true)) continue;
+            if ((string) ($role[$k] ?? '') !== (string) $v) { $izinBerubah = true; break; }
+        }
+        if ($izinBerubah) {
+            db_connect()->table('users')->where('role_id', $id)->update(['perms_changed_at' => date('Y-m-d H:i:s')]);
+        }
+
         ActivityLog::write('update', 'role', (string)$id, trim($post['name']), [
             'before' => ['name' => $role['name'], 'slug' => $role['slug']],
             'after'  => ['name' => trim($post['name']), 'slug' => $slug],

@@ -210,7 +210,7 @@ $recsByComp = $trainingRecs;
                 <div class="mt-2 pt-2 border-top">
                     <div class="small text-muted mb-1"><i class="bi bi-mortarboard me-1"></i>Rekomendasi Training:</div>
                     <?php foreach ($recs as $rec): ?>
-                    <span class="badge bg-success-subtle text-success me-1 mb-1"><?= esc($rec['nama_program']) ?></span>
+                    <span class="badge bg-success-subtle text-success me-1 mb-1"><?= esc($rec['nama']) ?></span>
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
