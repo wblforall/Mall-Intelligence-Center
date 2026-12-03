@@ -185,8 +185,8 @@ if ($canEdit) {
             if ($ep['jam_mulai'])   $jam  = substr($ep['jam_mulai'], 0, 5);
             if ($ep['jam_selesai']) $jam .= ' – ' . substr($ep['jam_selesai'], 0, 5);
             if ($ep['tanggal_mulai'] && $ep['tanggal_selesai'] && $ep['tanggal_mulai'] !== $ep['tanggal_selesai']) {
-                $per = date('d M', strtotime($ep['tanggal_mulai'])) . ' – ' . date('d M Y', strtotime($ep['tanggal_selesai']));
-            } elseif ($ep['tanggal_mulai']) { $per = date('d M Y', strtotime($ep['tanggal_mulai'])); } else { $per = '—'; }
+                $per = tgl_indo_dm($ep['tanggal_mulai']) . ' – ' . tgl_indo_pendek($ep['tanggal_selesai'], false);
+            } elseif ($ep['tanggal_mulai']) { $per = tgl_indo_pendek($ep['tanggal_mulai'], false); } else { $per = '—'; }
         ?>
             <div class="ev-prog-item">
                 <b><?= esc($ep['nama_program']) ?></b>
@@ -329,9 +329,9 @@ if ($canEdit) {
     <?php
         // Format periode tanggal
         if ($p['tanggal_mulai'] && $p['tanggal_selesai'] && $p['tanggal_mulai'] !== $p['tanggal_selesai']) {
-            $periodeTgl = date('d M', strtotime($p['tanggal_mulai'])) . ' – ' . date('d M Y', strtotime($p['tanggal_selesai']));
+            $periodeTgl = tgl_indo_dm($p['tanggal_mulai']) . ' – ' . tgl_indo_pendek($p['tanggal_selesai'], false);
         } elseif ($p['tanggal_mulai']) {
-            $periodeTgl = date('d M Y', strtotime($p['tanggal_mulai']));
+            $periodeTgl = tgl_indo_pendek($p['tanggal_mulai'], false);
         } else {
             $periodeTgl = '—';
         }
@@ -375,7 +375,7 @@ if ($canEdit) {
                 <select name="tanggal_mulai" class="form-select form-select-sm tgl-mulai-select">
                     <option value="">— Pilih tanggal —</option>
                     <?php foreach ($eventDates as $d): ?>
-                    <option value="<?= $d ?>"><?= date('D, d M Y', strtotime($d)) ?></option>
+                    <option value="<?= $d ?>"><?= tgl_indo_pendek($d) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -384,7 +384,7 @@ if ($canEdit) {
                 <select name="tanggal_selesai" class="form-select form-select-sm tgl-selesai-select">
                     <option value="">— Sama dengan mulai —</option>
                     <?php foreach ($eventDates as $d): ?>
-                    <option value="<?= $d ?>"><?= date('D, d M Y', strtotime($d)) ?></option>
+                    <option value="<?= $d ?>"><?= tgl_indo_pendek($d) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

@@ -355,9 +355,9 @@ if ($canEdit) {
                 <?php if ($isDig && ! $rencana): ?><span class="ev-chip ev-chip-<?= $knChip[$kn['key']] ?>" title="<?= $kn['diatur'] ? 'Status konten' : ($kn['turunan'] ? 'Ada insight, jadi ditampilkan Dilaporkan (belum tersimpan)' : 'Status konten belum diatur (item lama)') ?>"><i class="bi bi-broadcast"></i><?= $kn['label'] ?></span><?php endif; ?>
                 <?php if ($dlDiff !== null): ?>
                     <?php if ($isDone): ?><span class="ev-chip ev-chip-ok"><i class="bi bi-check-circle"></i>Tepat waktu</span>
-                    <?php elseif ($dlDiff < 0): ?><span class="ev-chip ev-chip-bad" title="Deadline: <?= date('d M Y', strtotime($item['deadline'])) ?>"><i class="bi bi-exclamation-triangle-fill"></i>Terlambat <?= abs($dlDiff) ?> hari</span>
+                    <?php elseif ($dlDiff < 0): ?><span class="ev-chip ev-chip-bad" title="Deadline: <?= tgl_indo_pendek($item['deadline'], false) ?>"><i class="bi bi-exclamation-triangle-fill"></i>Terlambat <?= abs($dlDiff) ?> hari</span>
                     <?php elseif ($dlDiff <= 3): ?><span class="ev-chip ev-chip-warn"><i class="bi bi-clock"></i><?= $dlDiff === 0 ? 'Hari ini!' : $dlDiff . ' hari lagi' ?></span>
-                    <?php else: ?><span class="ev-chip ev-chip-mute"><i class="bi bi-calendar-check"></i><?= date('d M', strtotime($item['deadline'])) ?></span><?php endif; ?>
+                    <?php else: ?><span class="ev-chip ev-chip-mute"><i class="bi bi-calendar-check"></i><?= tgl_indo_dm($item['deadline']) ?></span><?php endif; ?>
                 <?php endif; ?>
                 <?php if ($isMaster && $canApprove && $status === 'review'): ?>
                 <span class="ev-chip ev-chip-warn" title="Menunggu keputusan Anda di panel Opsi Desain"><i class="bi bi-clipboard-check"></i>Perlu ditinjau</span>
@@ -368,13 +368,13 @@ if ($canEdit) {
             </div>
             <div class="ev-card-meta">
                 <?php if ($tipe === 'digital' && ($item['tanggal_take'] || $item['jam_take'])): ?>
-                <span><i class="bi bi-camera"></i>Take <?= $item['tanggal_take'] ? date('d M Y', strtotime($item['tanggal_take'])) : '' ?> <?= $item['jam_take'] ? substr($item['jam_take'], 0, 5) : '' ?></span>
+                <span><i class="bi bi-camera"></i>Take <?= $item['tanggal_take'] ? tgl_indo_pendek($item['tanggal_take'], false) : '' ?> <?= $item['jam_take'] ? substr($item['jam_take'], 0, 5) : '' ?></span>
                 <?php endif; ?>
                 <?php if ($tipe === 'digital' && $item['pic']): ?><span><i class="bi bi-person"></i><?= esc($item['pic']) ?></span><?php endif; ?>
                 <?php if ($isMaster): ?><span><i class="bi bi-images"></i><?= $nOpsi ?> opsi desain</span><?php endif; ?>
-                <?php if ($isDig && $pasangM !== '' && $pasangS !== ''): ?><span title="Periode tayang di layar"><i class="bi bi-tv"></i><?= date('d M', strtotime($pasangM)) ?> – <?= date('d M Y', strtotime($pasangS)) ?></span><?php endif; ?>
+                <?php if ($isDig && $pasangM !== '' && $pasangS !== ''): ?><span title="Periode tayang di layar"><i class="bi bi-tv"></i><?= tgl_indo_dm($pasangM) ?> – <?= tgl_indo_pendek($pasangS, false) ?></span><?php endif; ?>
                 <?php if ($isDig && $ttk['total'] > 0): ?><span title="Layar yang sudah ditandai tayang"><i class="bi bi-geo-alt"></i><b><?= $ttk['terpasang'] ?></b>/<b><?= $ttk['total'] ?></b> layar tayang</span><?php endif; ?>
-                <?php if ($tipe === 'cetak' && $pasangM !== '' && $pasangS !== ''): ?><span title="Periode pasang"><i class="bi bi-calendar-range"></i><?= date('d M', strtotime($pasangM)) ?> – <?= date('d M Y', strtotime($pasangS)) ?></span><?php endif; ?>
+                <?php if ($tipe === 'cetak' && $pasangM !== '' && $pasangS !== ''): ?><span title="Periode pasang"><i class="bi bi-calendar-range"></i><?= tgl_indo_dm($pasangM) ?> – <?= tgl_indo_pendek($pasangS, false) ?></span><?php endif; ?>
                 <?php if ($tipe === 'cetak' && $ttk['total'] > 0): ?><span title="Titik yang sudah ditandai terpasang"><i class="bi bi-geo-alt"></i><b><?= $ttk['terpasang'] ?></b>/<b><?= $ttk['total'] ?></b> titik terpasang</span><?php endif; ?>
                 <?php if ($isMaster && $tur['total'] > 0): ?><span title="Turunan yang sudah disetujui lead"><i class="bi bi-diagram-2"></i><b><?= $tur['selesai'] ?></b> dari <b><?= $tur['total'] ?></b> turunan selesai</span><?php endif; ?>
                 <?php if ($item['deskripsi']): ?><span><i class="bi bi-card-text"></i><?= esc($item['deskripsi']) ?></span><?php endif; ?>
@@ -583,7 +583,7 @@ if ($canEdit) {
                 <tbody>
                 <?php foreach ($iReal['entries'] as $e): ?>
                 <tr>
-                    <td class="ev-nowrap" data-l="Tanggal"><?= date('d M Y', strtotime($e['tanggal'])) ?></td>
+                    <td class="ev-nowrap" data-l="Tanggal"><?= tgl_indo_pendek($e['tanggal'], false) ?></td>
                     <?php if ($tipe === 'influencer'): ?><td data-l="Influencer"><b><?= esc($e['nama_influencer'] ?? '—') ?></b></td><?php endif; ?>
                     <td class="ev-num ev-c-ok" data-l="Nilai"><?= evRp($e['nilai']) ?></td>
                     <td data-l="Catatan"><?= esc($e['catatan'] ?: (empty($e['po']) ? '—' : '')) ?><?= view('_creative/_po_entri', ['po' => $e['po'] ?? [], 'rp' => fn ($n) => evRp($n)], ['saveData' => false]) ?></td>
@@ -697,7 +697,7 @@ if ($canEdit) {
                 <tbody>
                 <?php foreach ($iInsight['entries'] as $e): ?>
                 <tr>
-                    <td class="ev-nowrap"><?= date('d M Y', strtotime($e['tanggal'])) ?></td>
+                    <td class="ev-nowrap"><?= tgl_indo_pendek($e['tanggal'], false) ?></td>
                     <?php if ($item['platform'] === 'keduanya'): ?><td><span class="ev-chip ev-chip-blue"><?= esc($platformLabels[$e['platform']] ?? $e['platform']) ?></span></td><?php endif; ?>
                     <?php foreach ($insightFields as $field => $fcfg): ?>
                     <td class="ev-num <?= $e[$field] > 0 ? '' : 'ev-c-mute' ?>"><?= $e[$field] > 0 ? number_format($e[$field], 0, ',', '.') : '—' ?></td>
