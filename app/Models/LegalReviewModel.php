@@ -20,7 +20,9 @@ class LegalReviewModel extends Model
         $b = $this->db->table('legal_reviews r')
             ->select('r.*, u.name as creator_name,
                 (SELECT versi_ke FROM legal_review_versions WHERE review_id = r.id ORDER BY versi_ke DESC LIMIT 1) as versi_terkini,
-                (SELECT MAX(created_at) FROM legal_review_comments WHERE review_id = r.id) as last_comment_at')
+                (SELECT MAX(created_at) FROM legal_review_comments WHERE review_id = r.id) as last_comment_at,
+                (SELECT GROUP_CONCAT(ux.name ORDER BY ux.name SEPARATOR \', \') FROM legal_review_assignees ax
+                    JOIN users ux ON ux.id = ax.user_id WHERE ax.review_id = r.id) as reviewer_names')
             ->join('users u', 'u.id = r.created_by', 'left');
 
         if (!empty($f['status']))      $b->where('r.status', $f['status']);

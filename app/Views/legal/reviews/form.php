@@ -30,8 +30,8 @@
 
                 <div class="col-12"><label class="form-label">Reviewer <span class="text-danger">*</span></label>
                     <select name="reviewer_ids[]" class="form-select" multiple size="4" required>
-                        <?php foreach ($users as $u): ?>
-                        <option value="<?= $u['id'] ?>"><?= esc($u['name']) ?> — <?= esc($u['email'] ?? '') ?></option>
+                        <?php $terpilih = $reviewerIds ?? []; foreach ($users as $u): ?>
+                        <option value="<?= $u['id'] ?>" <?= in_array((int) $u['id'], $terpilih, true) ? 'selected' : '' ?>><?= esc($u['name']) ?> — <?= esc($u['email'] ?? '') ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="form-text">Tahan Ctrl/Cmd untuk pilih lebih dari satu.</div>
