@@ -258,6 +258,13 @@ class WorkReportDeputyCtrl extends BaseController
             'target_selesai'      => $this->request->getPost('target_selesai') ?: null,
             'assigned_to_dept_id' => $this->request->getPost('assigned_to_dept_id') ?: null,
         ];
+        // Pindah dept tujuan → pemilik program (dept_id) ikut pindah, seperti saat store().
+        $deptBaru = WorkInitiativeModel::deptSetelahAssign(
+            $item, (int) ($upd['assigned_to_dept_id'] ?? 0), (int) ($emp['dept_id'] ?? 0)
+        );
+        if ($deptBaru !== null) {
+            $upd['dept_id'] = $deptBaru;
+        }
         // PIC hanya diubah bila formulir memang mengirim kolomnya (formulir Detail tidak punya kolom PIC).
         if (array_key_exists('pic_employee_id', $this->request->getPost() ?? [])) {
             $upd['pic_employee_id'] = $this->request->getPost('pic_employee_id') ?: null;

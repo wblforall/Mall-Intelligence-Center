@@ -295,6 +295,28 @@ class WorkInitiativeModel extends Model
     // ── Grouping per dept utk tampilan daftar ─────────────────────────────
     // Program tanpa dept = program level divisi (buatan Deputy tanpa assign) —
     // selalu dinaikkan ke urutan paling atas.
+    /**
+     * dept_id baru saat Deputy mengubah "Assign ke Departemen" lewat Edit.
+     *
+     * Sama dengan aturan store(): program yang di-assign dimiliki dept tujuan
+     * (dept_id = assigned), yang tidak di-assign kembali ke dept Deputy
+     * (0 = program level divisi). Tanpa ini dept asal tetap memegang program
+     * (tetap melihat & menerima notifikasinya) meski sudah dipindah.
+     *
+     * @return int|null null = assignment tidak berubah, dept_id jangan disentuh
+     *                  (program buatan Dept Head yang tak di-assign tetap miliknya).
+     */
+    public static function deptSetelahAssign(array $item, ?int $assignBaru, int $deptDeputy): ?int
+    {
+        $assignBaru = $assignBaru ?: null;
+        $assignLama = ! empty($item['assigned_to_dept_id']) ? (int) $item['assigned_to_dept_id'] : null;
+        if ($assignBaru === $assignLama) {
+            return null;
+        }
+
+        return $assignBaru ?? $deptDeputy;
+    }
+
     public static function groupByDept(array $items): array
     {
         $grouped = [];
