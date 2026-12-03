@@ -187,6 +187,27 @@ class WorkReportDeputyCtrl extends BaseController
         return $list;
     }
 
+    /** ID departemen (non-outsource) milik satu divisi — sama dengan pilihan "Assign ke Dept". */
+    private function deptIdsDivisi(int $divisiId): array
+    {
+        if ($divisiId <= 0) return [];
+        return array_map('intval', array_column(\Config\Database::connect()->table('departments')
+            ->select('id')->where('division_id', $divisiId)->where('is_outsource', 0)
+            ->get()->getResultArray(), 'id'));
+    }
+
+    /**
+     * Dept tujuan sah? Kosong = program level divisi (sah); selain itu harus dept
+     * divisi program. Nilai lama yang tidak diubah tetap diterima agar data lama
+     * tak menghalangi Simpan.
+     */
+    public static function assignDeptSah(?int $deptBaru, array $deptIdsDivisi, ?int $deptLama = null): bool
+    {
+        if (! $deptBaru) return true;
+        if ($deptLama && $deptBaru === $deptLama) return true;
+        return in_array($deptBaru, array_map('intval', $deptIdsDivisi), true);
+    }
+
     // ── Store inisiatif oleh Deputy ───────────────────────────────────────
     public function store(): \CodeIgniter\HTTP\RedirectResponse
     {
@@ -201,6 +222,9 @@ class WorkReportDeputyCtrl extends BaseController
 
         $db          = \Config\Database::connect();
         $assignDeptId = $this->request->getPost('assigned_to_dept_id') ?: null;
+        if (! self::assignDeptSah((int) $assignDeptId, $this->deptIdsDivisi((int) $emp['divisi_id']))) {
+            return redirect()->to('/work-report/division')->with('error', 'Departemen tujuan harus departemen di divisi Anda.');
+        }
 
         // Tentukan dept_id: jika di-assign ke dept → pakai dept itu; jika tidak → pakai dept Deputy sendiri
         $deptId = $assignDeptId
@@ -245,6 +269,10 @@ class WorkReportDeputyCtrl extends BaseController
         // Deputy hanya bisa edit inisiatif buatannya sendiri atau dalam divisinya
         if (! $this->isAdmin() && (int) $item['divisi_id'] !== (int) $emp['divisi_id']) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
+        }
+        if (! self::assignDeptSah((int) $this->request->getPost('assigned_to_dept_id'),
+            $this->deptIdsDivisi((int) $item['divisi_id']), (int) ($item['assigned_to_dept_id'] ?? 0))) {
+            return redirect()->to('/work-report/division')->with('error', 'Departemen tujuan harus departemen di divisi program kerja ini.');
         }
 
         $judul = trim($this->request->getPost('judul'));
@@ -397,10 +425,22 @@ class WorkReportDeputyCtrl extends BaseController
         $deptComments = $this->mc->deptDeputyComments($id);
         $gmThread     = $this->mc->gmDeputyThread($id);
         $isFlagged    = $this->mf->isFlagged($id);
+        // Pilihan "Assign ke Departemen" = dept divisi program (sama dengan validasi edit());
+        // dept tujuan lama di luar daftar tetap ditampilkan agar Simpan tak menghapusnya.
         $depts        = $db->table('departments')
-            ->where('division_id', $emp['divisi_id'])
+            ->where('division_id', (int) ($item['divisi_id'] ?: $emp['divisi_id']))
             ->where('is_outsource', 0)
+            ->orderBy('name')
             ->get()->getResultArray();
+        $deptPilihan = $depts;
+        $assignLama  = (int) ($item['assigned_to_dept_id'] ?? 0);
+        if ($assignLama && ! in_array($assignLama, array_map('intval', array_column($depts, 'id')), true)) {
+            $lama = $db->table('departments')->where('id', $assignLama)->get()->getRowArray();
+            if ($lama) {
+                $lama['name'] .= ' (saat ini)';
+                $deptPilihan[] = $lama;
+            }
+        }
 
         // Tandai terbaca: thread GM ↔ Deputy DAN komunikasi dept ↔ Deputy (balasan Dept Head).
         $uid = (int) session()->get('user_id');
@@ -423,7 +463,7 @@ class WorkReportDeputyCtrl extends BaseController
             'gmThread'     => $gmThread,
             'isFlagged'    => $isFlagged,
             'emp'          => $emp,
-            'depts'        => $depts,
+            'depts'        => $deptPilihan,
             'employees'    => $this->karyawanDivisi((int) $emp['divisi_id'], $depts, (int) ($item['pic_employee_id'] ?? 0)),
             'canFlag'      => $this->isCurator($emp),
         ]);
