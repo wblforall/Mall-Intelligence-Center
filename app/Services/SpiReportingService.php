@@ -995,6 +995,9 @@ class SpiReportingService
     /**
      * Arus masuk/keluar HARI INI dari dashboard SPI /home (server-rendered, kumulatif berjalan):
      *  - hourly: per jam, jumlah SEMUA jenis kendaraan (sum datasets).
+     *            PERHATIAN: 'masuk' (chart "Statistik Jam Masuk") hanya kendaraan masuk hari ini yang
+     *            MASIH parkir, per jam masuk (jumlahnya = okupansi live), BUKAN seluruh transaksi masuk.
+     *            'keluar' lengkap (= total pintu keluar). Masuk per jam: ParkingOccupancy::turunkanMasukPerJam().
      *  - gates:  per pintu (gate), masuk & keluar.
      * @return array{hourly:array<int,array{masuk:int,keluar:int}>, gates:array{masuk:array<string,int>,keluar:array<string,int>}}
      */

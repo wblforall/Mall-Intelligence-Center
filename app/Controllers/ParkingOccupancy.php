@@ -75,51 +75,39 @@ class ParkingOccupancy extends BaseController
             $heatMotor[$dw][$hr] = (int) $h['vk'];
         }
 
-        // Okupansi awal tiap jam (snapshot pertama per jam) utk tanggal terpilih — basis derivasi keluar.
-        // Counter KELUAR mentah SPI tidak reliable (dobel-scan gerbang) → kita turunkan sendiri:
-        //   keluar = masuk − Δokupansi   (kekekalan kendaraan). Masuk & okupansi reliable.
-        $occByHour = [];
-        foreach ($db->query(
-            'SELECT HOUR(captured_at) hr, total_in FROM spi_live_snapshot s WHERE tanggal = ? '
-            . 'AND captured_at = (SELECT MIN(captured_at) FROM spi_live_snapshot WHERE tanggal = ? AND HOUR(captured_at) = HOUR(s.captured_at)) '
-            . 'ORDER BY hr', [$date, $date]
-        )->getResultArray() as $r) {
-            $occByHour[(int) $r['hr']] = (int) $r['total_in'];
-        }
-        // Snapshot terakhir: fallback HANYA untuk jam terakhir terekam (jam berjalan).
-        // Jika $occByHour[$h+1] tidak ada bukan karena jam berjalan melainkan gap cron,
-        // biarkan null agar keluarEst tidak dihitung dari delta multi-jam yang salah.
-        $lastRow = $db->query('SELECT total_in FROM spi_live_snapshot WHERE tanggal = ? ORDER BY captured_at DESC LIMIT 1', [$date])->getRowArray();
-        $lastOcc = $lastRow ? (int) $lastRow['total_in'] : null;
-        $lastRecordedHour = $occByHour ? max(array_keys($occByHour)) : null;
-
-        // Arus masuk per jam (tanggal terpilih) + keluar-estimasi (masuk − Δokupansi) + heatmap masuk (dow × jam)
+        // Arus per jam. KELUAR = chart SPI "Statistik Jam Keluar" (spi_hourly_flow.keluar) —
+        // totalnya sama dengan total pintu keluar (28 Nov 2026: 14.988 = 14.988), jadi dipakai apa adanya.
+        // MASUK TIDAK diambil dari chart "Statistik Jam Masuk" (spi_hourly_flow.masuk): isinya hanya
+        // kendaraan masuk hari ini yang MASIH parkir per jam masuk (jumlahnya = okupansi live,
+        // 28 Nov: 980 vs 15.281 pintu masuk). Masuk diturunkan: keluar + Δokupansi, lalu dikoreksi
+        // kendaraan menginap — lihat turunkanMasukPerJam().
         $flowDay = []; $heatM = [];
         if ($db->tableExists('spi_hourly_flow')) {
-            foreach ($db->table('spi_hourly_flow')->where('tanggal', $date)->orderBy('jam', 'ASC')->get()->getResultArray() as $r) {
-                $h = (int) $r['jam']; $masuk = (int) $r['masuk'];
-                $occH    = $occByHour[$h] ?? null;
-                // Gunakan $lastOcc hanya saat ini adalah jam terakhir terekam (jam berjalan).
-                // Gap di tengah (jam berikutnya tidak ada karena cron bolong) → null, bukan $lastOcc.
-                $occNext = $occByHour[$h + 1]
-                    ?? (($lastRecordedHour !== null && $h === $lastRecordedHour) ? $lastOcc : null);
-                $keluarEst = ($occH !== null && $occNext !== null) ? max(0, $masuk - ($occNext - $occH)) : null;
-                $flowDay[] = ['jam' => $h, 'masuk' => $masuk, 'keluarEst' => $keluarEst];
+            $arus = $this->arusPerJam($db, $date);
+            foreach (($arus[$date] ?? []) as $h => $f) {
+                $flowDay[] = ['jam' => $h, 'masuk' => $f['masuk'], 'keluar' => $f['keluar']];
             }
-            $heatMCacheKey = 'spi_flow_heat_' . floor(time() / 900);
-            $heatMRaw = cache($heatMCacheKey);
-            if ($heatMRaw === null) {
-                $heatMRaw = $db->query('SELECT DAYOFWEEK(tanggal) dow, jam, ROUND(AVG(masuk)) m '
-                    . 'FROM spi_hourly_flow GROUP BY dow, jam')->getResultArray();
-                cache()->save($heatMCacheKey, $heatMRaw, 900);
-            }
-            foreach ($heatMRaw as $h) {
-                $heatM[(int) $h['dow']][(int) $h['jam']] = (int) $h['m'];
+            $heatMCacheKey = 'spi_flow_heat_v2_' . floor(time() / 900);
+            $heatM = cache($heatMCacheKey);
+            if ($heatM === null) {
+                $sum = []; $cnt = [];
+                foreach ($this->arusPerJam($db) as $tgl => $jamList) {
+                    $dw = (int) date('w', strtotime($tgl)) + 1; // 1=Min..7=Sab (sama dgn DAYOFWEEK)
+                    foreach ($jamList as $h => $f) {
+                        if ($f['masuk'] === null) continue;
+                        $sum[$dw][$h] = ($sum[$dw][$h] ?? 0) + $f['masuk'];
+                        $cnt[$dw][$h] = ($cnt[$dw][$h] ?? 0) + 1;
+                    }
+                }
+                $heatM = [];
+                foreach ($sum as $dw => $hrs) {
+                    foreach ($hrs as $h => $v) $heatM[$dw][$h] = (int) round($v / $cnt[$dw][$h]);
+                }
+                cache()->save($heatMCacheKey, $heatM, 900);
             }
         }
 
-        // Per pintu (gate) MASUK saja untuk tanggal terpilih.
-        // Gate KELUAR tak ditampilkan: counter keluar SPI tak reliable & tak bisa diderivasi per-gerbang.
+        // Per pintu (gate) MASUK untuk tanggal terpilih (total per pintu masuk valid: ≈ per jenis ≈ SPI final).
         $gateRows = $db->tableExists('spi_gate_daily')
             ? $db->table('spi_gate_daily')->where('tanggal', $date)->where('arah', 'masuk')
                 ->orderBy('jumlah', 'DESC')->get()->getResultArray()
@@ -155,5 +143,104 @@ class ParkingOccupancy extends BaseController
             'gates'   => $gates,
             'recon'   => $recon,
         ]);
+    }
+
+    /**
+     * Arus masuk/keluar per jam untuk satu tanggal (atau semua tanggal bila $date null):
+     * [tanggal => [jam => ['masuk' => ?int, 'keluar' => int]]].
+     */
+    private function arusPerJam($db, ?string $date = null): array
+    {
+        $where = $date ? ' WHERE tanggal = ' . $db->escape($date) : '';
+
+        $keluar = []; $capAt = [];
+        foreach ($db->query('SELECT tanggal, jam, keluar, updated_at FROM spi_hourly_flow' . $where)->getResultArray() as $r) {
+            $keluar[$r['tanggal']][(int) $r['jam']] = (int) $r['keluar'];
+            if ($r['updated_at'] && $r['updated_at'] > ($capAt[$r['tanggal']] ?? '')) $capAt[$r['tanggal']] = $r['updated_at'];
+        }
+        if (! $keluar) return [];
+
+        // Okupansi awal tiap jam = snapshot pertama di jam itu.
+        $occ = [];
+        foreach ($db->query('SELECT s.tanggal, HOUR(s.captured_at) hr, s.total_in FROM spi_live_snapshot s '
+            . 'JOIN (SELECT tanggal, MIN(captured_at) mn FROM spi_live_snapshot' . $where
+            . ' GROUP BY tanggal, HOUR(captured_at)) m ON m.tanggal = s.tanggal AND m.mn = s.captured_at')->getResultArray() as $r) {
+            $occ[$r['tanggal']][(int) $r['hr']] = (int) $r['total_in'];
+        }
+
+        // Total masuk per pintu (patokan koreksi kendaraan menginap).
+        $gateMasuk = [];
+        if ($db->tableExists('spi_gate_daily')) {
+            foreach ($db->query("SELECT tanggal, SUM(jumlah) n FROM spi_gate_daily WHERE arah = 'masuk'"
+                . ($date ? ' AND tanggal = ' . $db->escape($date) : '') . ' GROUP BY tanggal')->getResultArray() as $r) {
+                $gateMasuk[$r['tanggal']] = (int) $r['n'];
+            }
+        }
+
+        $out = [];
+        foreach ($keluar as $tgl => $kel) {
+            ksort($kel);
+            $cap = $capAt[$tgl] ?? null;
+            // Okupansi saat chart arus direkam (snapshot terakhir <= waktu rekam) → akhir jam yang belum penuh.
+            $occCap = null;
+            if ($cap) {
+                $row = $db->query('SELECT total_in FROM spi_live_snapshot WHERE tanggal = ? AND captured_at <= ? '
+                    . 'ORDER BY captured_at DESC LIMIT 1', [$tgl, $cap])->getRowArray();
+                $occCap = $row ? (int) $row['total_in'] : null;
+            }
+            $masuk = self::turunkanMasukPerJam($kel, $occ[$tgl] ?? [],
+                $cap ? (int) date('G', strtotime($cap)) : null, $occCap, $gateMasuk[$tgl] ?? null);
+            foreach ($kel as $h => $k) $out[$tgl][$h] = ['masuk' => $masuk[$h] ?? null, 'keluar' => $k];
+        }
+        return $out;
+    }
+
+    /**
+     * Masuk per jam dari kekekalan kendaraan: masuk(h) = keluar(h) + okupansi(akhir h) − okupansi(awal h).
+     *
+     * - Akhir jam h = okupansi awal jam h+1; untuk jam saat chart arus direkam ($jamRekam, bucket belum
+     *   penuh) = okupansi saat rekam ($occRekam). Jam tanpa okupansi awal/akhir → null (tak ditebak).
+     * - Okupansi live SPI di-reset sekali sehari pada jam 0 (sejak 23 Nov 2026 tepat 00:00, sebelumnya
+     *   ±00:30) dan sesudahnya hanya menghitung kendaraan yang masuk hari itu. Akibatnya:
+     *   (a) jam yang memuat reset menghasilkan angka negatif (okupansi turun melebihi keluar) → jam itu
+     *       diisi sisa: total pintu masuk − jumlah jam lain;
+     *   (b) keluarnya kendaraan menginap tak mengurangi okupansi → kelebihan total atas total pintu masuk
+     *       ($totalMasuk) dikurangkan dari jam paling pagi dulu (sebelum mal buka keluar hampir
+     *       seluruhnya kendaraan menginap).
+     *   Tanpa $totalMasuk tak ada koreksi; jam reset tetap null. Hasil tak pernah negatif.
+     *
+     * @param array<int,int> $keluar   jam => keluar
+     * @param array<int,int> $occAwal  jam => okupansi awal jam
+     * @return array<int,int|null> jam => masuk
+     */
+    public static function turunkanMasukPerJam(array $keluar, array $occAwal, ?int $jamRekam, ?int $occRekam, ?int $totalMasuk): array
+    {
+        ksort($keluar);
+        $masuk = []; $jamReset = [];
+        foreach ($keluar as $h => $k) {
+            $awal  = $occAwal[$h] ?? null;
+            $akhir = ($jamRekam !== null && $h === $jamRekam) ? $occRekam : ($occAwal[$h + 1] ?? null);
+            if ($jamRekam !== null && $h > $jamRekam) $akhir = null;
+            $v = ($awal !== null && $akhir !== null) ? $k + ($akhir - $awal) : null;
+            if ($v !== null && $v < 0) { $jamReset[] = $h; $v = null; }
+            $masuk[$h] = $v;
+        }
+        if (! $totalMasuk) return $masuk;
+
+        // (b) kendaraan menginap: buang kelebihan dari jam paling pagi.
+        $lebih = array_sum(array_filter($masuk, fn($v) => $v !== null)) - $totalMasuk;
+        foreach ($masuk as $h => $v) {
+            if ($lebih <= 0) break;
+            if ($v === null) continue;
+            $kurang = min($lebih, $keluar[$h], $v);
+            $masuk[$h] = $v - $kurang;
+            $lebih -= $kurang;
+        }
+        // (a) jam reset = sisa terhadap total pintu masuk.
+        if ($jamReset) {
+            $sisa = max(0, $totalMasuk - array_sum(array_filter($masuk, fn($v) => $v !== null)));
+            foreach ($jamReset as $i => $h) $masuk[$h] = $i === 0 ? $sisa : 0;
+        }
+        return $masuk;
     }
 }
