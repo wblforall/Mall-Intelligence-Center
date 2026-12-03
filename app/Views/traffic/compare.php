@@ -140,12 +140,14 @@ function kpiCard(array $k, bool $hasP3): string {
     <div class="card-body py-3 px-3">
         <div class="small text-muted mb-2"><i class="bi <?= $k['icon'] ?> me-1"></i><?= $k['label'] ?></div>
         <?php if (! $hasP3): ?>
-        <div class="d-flex justify-content-between align-items-end mb-2">
-            <div>
+        <?php /* flex-wrap + nowrap: kartu sempit (HP, 6 kartu kendaraan di 1280) → Periode 2 turun ke baris
+                 berikut, bukan angka P1 dan P2 menempel ("1.535.6421.370.507"). */ ?>
+        <div class="d-flex flex-wrap justify-content-between align-items-end column-gap-3 row-gap-1 mb-2">
+            <div class="text-nowrap">
                 <div style="font-size:.7rem" class="text-muted">Periode 1</div>
                 <div class="fw-bold" data-count="<?= $k['p1'] ?>" style="color:var(--c-p1);font-size:1.1rem"><?= number_format($k['p1'], 0, ',', '.') ?></div>
             </div>
-            <div class="text-end">
+            <div class="text-end text-nowrap ms-auto">
                 <div style="font-size:.7rem" class="text-muted">Periode 2</div>
                 <div class="fw-bold" data-count="<?= $k['p2'] ?>" style="color:var(--c-p2);font-size:1.1rem"><?= number_format($k['p2'], 0, ',', '.') ?></div>
             </div>

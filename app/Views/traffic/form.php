@@ -73,6 +73,13 @@ tr:hover td:not(.col-pintu):not(.col-total)     { background: rgba(var(--bs-prim
 [data-theme="dark"] tfoot .col-pintu          { background: rgba(139,92,246,.08); }
 [data-theme="dark"] .col-total               { background: rgba(139,92,246,.08); }
 [data-theme="dark"] thead .col-total          { background: rgba(139,92,246,.12); }
+
+/* Kolom sticky Total: latarnya semi-transparan, sehingga di 1280 (tabel lebih lebar dari layar) kolom jam
+   23–24 dst. tembus di bawahnya dan angka tampak bertumpuk. Beri alas pekat (--html-bg) di bawah warnanya. */
+.traffic-table .col-total { background-color: var(--html-bg, #fff); box-shadow: -1px 0 0 var(--bs-border-color), -8px 0 10px -8px rgba(15,23,42,.25); }
+.traffic-table tbody .col-total { background-image: linear-gradient(rgba(var(--bs-primary-rgb),.05), rgba(var(--bs-primary-rgb),.05)); }
+.traffic-table thead .col-total { background-image: linear-gradient(rgba(var(--bs-primary-rgb),.09), rgba(var(--bs-primary-rgb),.09)); }
+.traffic-table tfoot .col-total { background-image: linear-gradient(rgba(var(--bs-primary-rgb),.05), rgba(var(--bs-primary-rgb),.05)); }
 [data-theme="dark"] tr:hover .col-pintu       { background: rgba(139,92,246,.18); }
 
 /* ── Mobile (≤991px): layout per-jam (kartu = jam, isi = pintu) ───── */

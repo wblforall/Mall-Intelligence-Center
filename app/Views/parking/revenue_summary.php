@@ -53,17 +53,17 @@ $fmtDate = fn($d) => date('d M Y', strtotime($d));
             <div class="small" style="color:#fff;opacity:.8"><?= $fmtDate($start) ?> – <?= $fmtDate($end) ?></div>
         </div></div>
     </div>
-    <div class="col-6 col-md-4">
+    <div class="col-12 col-sm-6 col-md-4">
         <div class="card pk-kpi h-100"><div class="card-body">
             <div class="small text-secondary">Casual</div>
-            <div style="font-size:1.4rem;font-weight:700"><?= $rp($perCasual) ?></div>
+            <div class="text-nowrap" style="font-size:1.4rem;font-weight:700"><?= $rp($perCasual) ?></div>
             <div class="small text-secondary"><?= $perTotal>0?round($perCasual/$perTotal*100):0 ?>%</div>
         </div></div>
     </div>
-    <div class="col-6 col-md-4">
+    <div class="col-12 col-sm-6 col-md-4">
         <div class="card pk-kpi h-100"><div class="card-body">
             <div class="small text-secondary">Member</div>
-            <div style="font-size:1.4rem;font-weight:700"><?= $rp($perMember) ?></div>
+            <div class="text-nowrap" style="font-size:1.4rem;font-weight:700"><?= $rp($perMember) ?></div>
             <div class="small text-secondary"><?= $perTotal>0?round($perMember/$perTotal*100):0 ?>%</div>
         </div></div>
     </div>
