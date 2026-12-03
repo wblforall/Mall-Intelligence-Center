@@ -130,8 +130,8 @@ $colOf = static fn(string $tgl) => (int) date('j', strtotime($tgl));   // kolom 
     <div class="ev-panel-h">
         <h2 class="ev-panel-t"><i class="bi bi-calendar3-range"></i>Pengunjung harian &amp; event</h2>
         <div class="ev-panel-end ms-legend">
-            <span><i style="background:var(--c-ewalk,#3b82f6)"></i>eWalk <?= $monthTrafficEwalk > 0 ? '· ' . number_format($monthTrafficEwalk) : '' ?></span>
-            <span><i style="background:var(--c-penta,#10b981)"></i>Pentacity <?= $monthTrafficPenta > 0 ? '· ' . number_format($monthTrafficPenta) : '' ?></span>
+            <span><i style="background:var(--c-ewalk,#3b82f6)"></i>eWalk <?= $monthTrafficEwalk > 0 ? '· ' . number_format($monthTrafficEwalk, 0, ',', '.') : '' ?></span>
+            <span><i style="background:var(--c-penta,#10b981)"></i>Pentacity <?= $monthTrafficPenta > 0 ? '· ' . number_format($monthTrafficPenta, 0, ',', '.') : '' ?></span>
             <span><i style="background:repeating-linear-gradient(135deg,#94a3b8 0 3px,transparent 3px 6px)"></i>tbc</span>
         </div>
     </div>
@@ -145,10 +145,10 @@ $colOf = static fn(string $tgl) => (int) date('j', strtotime($tgl));   // kolom 
             </div>
 
             <div class="ms-grid ms-traffic" role="img" aria-label="Pengunjung harian eWalk dan Pentacity bulan <?= esc($bulanLabel, 'attr') ?>">
-                <div class="ms-lab">Pengunjung/hari<small>tertinggi <?= number_format($maks) ?></small></div>
+                <div class="ms-lab">Pengunjung/hari<small>tertinggi <?= number_format($maks, 0, ',', '.') ?></small></div>
                 <?php foreach ($hariBulan as $tgl):
                     $ew = (int) ($harian[$tgl]['ewalk'] ?? 0); $pc = (int) ($harian[$tgl]['pentacity'] ?? 0); ?>
-                <div class="ms-day" title="<?= esc(tgl_indo_dm($tgl), 'attr') ?> · eWalk <?= number_format($ew) ?> · Pentacity <?= number_format($pc) ?>">
+                <div class="ms-day" title="<?= esc(tgl_indo_dm($tgl), 'attr') ?> · eWalk <?= number_format($ew, 0, ',', '.') ?> · Pentacity <?= number_format($pc, 0, ',', '.') ?>">
                     <span class="ew" style="height:<?= round($ew / $maks * 100, 1) ?>%"></span>
                     <span class="pc" style="height:<?= round($pc / $maks * 100, 1) ?>%"></span>
                 </div>
@@ -192,7 +192,7 @@ $colOf = static fn(string $tgl) => (int) date('j', strtotime($tgl));   // kolom 
         <h2 class="ev-panel-t"><i class="bi bi-table"></i>Rincian per event</h2>
     </div>
     <div class="ev-tablewrap">
-        <table class="ev-table">
+        <table class="ev-table ev-table-rapat">
             <thead>
                 <tr>
                     <th>Event</th><th>Tanggal</th>
@@ -211,7 +211,7 @@ $colOf = static fn(string $tgl) => (int) date('j', strtotime($tgl));   // kolom 
                 $url = base_url('events/' . $ev['id'] . '/summary');
             ?>
             <tr class="is-click" data-href="<?= $url ?>">
-                <td class="ev-wrap" style="min-width:220px">
+                <td class="ev-wrap" style="min-width:180px">
                     <a href="<?= $url ?>" class="fw-semibold" style="color:inherit"><?= esc($ev['name']) ?></a>
                     <span class="ev-sub">
                         <span class="ev-chip ev-chip-<?= $mlChip[$mall] ?? 'mute' ?>"><?= esc($mallLabels[$mall] ?? $mall) ?></span>
@@ -231,12 +231,12 @@ $colOf = static fn(string $tgl) => (int) date('j', strtotime($tgl));   // kolom 
                     <?php else: ?><span class="ev-mute">—</span><?php endif; ?>
                 </td>
                 <td class="r nw">
-                    <?= $r['avgSelama'] !== null ? number_format($r['avgSelama']) : '<span class="ev-mute">—</span>' ?>
+                    <?= $r['avgSelama'] !== null ? number_format($r['avgSelama'], 0, ',', '.') : '<span class="ev-mute">—</span>' ?>
                     <?php if ($r['hariData'] > 0 && $r['hariData'] < min((int) $ev['event_days'], $nHari)): ?><span class="ev-sub"><?= $r['hariData'] ?> hari ada data</span><?php endif; ?>
                 </td>
                 <td class="r nw">
                     <?php if ($up !== null): ?>
-                    <span class="ms-up <?= $upCls ?>" title="Rata-rata hari lain: <?= number_format((int) $r['avgLain']) ?>/hari"><?= $up > 0 ? '+' : '' ?><?= str_replace('.', ',', (string) $up) ?>%</span>
+                    <span class="ms-up <?= $upCls ?>" title="Rata-rata hari lain: <?= number_format((int) $r['avgLain'], 0, ',', '.') ?>/hari"><?= $up > 0 ? '+' : '' ?><?= str_replace('.', ',', (string) $up) ?>%</span>
                     <?php else: ?>
                     <span class="ev-mute" title="<?= $r['avgSelama'] !== null ? 'Event berjalan sepanjang bulan: tidak ada hari lain untuk pembanding' : 'Belum ada data pengunjung' ?>">—</span>
                     <?php endif; ?>

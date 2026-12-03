@@ -20,7 +20,7 @@
     <div class="card-header d-flex align-items-center justify-content-between">
         <div>
             <i class="bi bi-envelope-check me-2 text-info"></i><strong>Email Penerima Traffic Summary</strong>
-            <div class="text-muted small">Dikirim otomatis setiap hari pukul 07.00 via cron job.</div>
+            <div class="text-muted small">Belum dikirim otomatis: cron job rekap traffic (lihat Pengaturan Cron Job di bawah) belum dipasang di server. Saat ini email hanya terkirim lewat tombol Kirim Tes.</div>
         </div>
         <a href="<?= base_url('admin/settings/test-email') ?>" class="btn btn-sm btn-outline-info"
            onclick="return confirm('Kirim email tes ke akun Anda?')">
@@ -63,7 +63,7 @@
         <i class="bi bi-clock-history me-2 text-warning"></i><strong>Pengaturan Cron Job</strong>
     </div>
     <div class="card-body">
-        <p class="text-muted small mb-3">Tambahkan perintah berikut ke Cron Job di cPanel untuk menjalankan otomasi email.</p>
+        <p class="text-muted small mb-3">Kedua perintah berikut <strong>belum terpasang</strong> di Cron Job cPanel — tambahkan bila otomasi email ingin dijalankan.</p>
         <table class="table table-sm table-bordered align-middle small mb-0">
             <thead class="table-light">
                 <tr>
@@ -76,12 +76,12 @@
                 <tr>
                     <td class="font-monospace text-nowrap">0 7 * * *</td>
                     <td><code>/usr/bin/php <?= ROOTPATH ?>spark mic:traffic-summary-email</code></td>
-                    <td>Rekap traffic harian, setiap hari 07.00</td>
+                    <td>Rekap traffic harian, setiap hari 07.00 (setelah dipasang)</td>
                 </tr>
                 <tr>
                     <td class="font-monospace text-nowrap">0 8 * * *</td>
                     <td><code>/usr/bin/php <?= ROOTPATH ?>spark mic:pip-review-reminder</code></td>
-                    <td>Pengingat review PIP H-1, setiap hari 08.00</td>
+                    <td>Pengingat review PIP H-1, setiap hari 08.00 (setelah dipasang)</td>
                 </tr>
             </tbody>
         </table>

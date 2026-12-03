@@ -14,7 +14,7 @@
     <h5 class="fw-bold">Link Tidak Valid atau Sudah Kedaluwarsa</h5>
     <p class="text-muted">Link persetujuan IDP ini tidak ditemukan. Kemungkinan link sudah di-reset atau tidak valid.</p>
     <p class="text-muted small">Hubungi HR untuk mendapatkan link baru.</p>
-    <p class="text-muted small mt-4">Mall Intelligence Center · PT. Wulandari Bangun Laksana Tbk.</p>
+    <p class="text-muted small mt-4">One WBL ERP · PT. Wulandari Bangun Laksana Tbk.</p>
 </div>
 </body>
 </html>

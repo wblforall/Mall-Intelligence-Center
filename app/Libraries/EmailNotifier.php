@@ -46,7 +46,7 @@ class EmailNotifier
         <body style="font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:24px">
         <div style="max-width:520px;margin:auto;background:#fff;border-radius:8px;border:1px solid #e5e7eb;overflow:hidden">
             <div style="background:#1e3a5f;padding:16px 24px">
-                <div style="color:#93c5fd;font-size:10pt;letter-spacing:.05em">MALL INTELLIGENCE CENTER</div>
+                <div style="color:#93c5fd;font-size:10pt;letter-spacing:.05em">ONE WBL ERP</div>
                 <div style="color:#fff;font-size:14pt;font-weight:700;margin-top:2px">{$title}</div>
             </div>
             <div style="padding:24px;color:#374151;font-size:10.5pt;line-height:1.6">

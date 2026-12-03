@@ -17,11 +17,11 @@
 
 <header class="dk-kop">
     <div>
-        <div class="dk-label">Mall Intelligence Center · People Development</div>
+        <div class="dk-label">One WBL ERP · People Development</div>
         <h1 class="dk-judul">Individual Development Plan</h1>
         <div class="dk-sub">PT. Wulandari Bangun Laksana Tbk. — IT Department · Dicetak: <?= date('d M Y') ?></div>
     </div>
-    <img class="dk-logo" src="<?= base_url('img/mic-logo.png') ?>" alt="MIC">
+    <img class="dk-logo" src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP">
 </header>
 <div class="dk-pita"></div>
 
@@ -98,7 +98,7 @@
     <?php endif; ?>
 
 <footer class="dk-kaki">
-    <span><b>Mall Intelligence Center</b> v1.9 — IT Dept PT. Wulandari Bangun Laksana Tbk.</span>
+    <span><b>One WBL ERP</b> — IT Dept PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Individual Development Plan</span>
 </footer>
 <script>window.onload = function(){ window.print(); }</script>

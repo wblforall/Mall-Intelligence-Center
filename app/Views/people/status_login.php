@@ -26,7 +26,7 @@ $qs = fn (array $ubah) => '?' . http_build_query(array_filter(
 </div>
 
 <p class="small text-muted">
-    Memantau sejauh mana karyawan benar-benar sudah memakai MIC setelah didaftarkan.
+    Memantau sejauh mana karyawan benar-benar sudah memakai One WBL ERP setelah didaftarkan.
     Hanya karyawan berstatus <b>aktif</b> yang dihitung.
 </p>
 

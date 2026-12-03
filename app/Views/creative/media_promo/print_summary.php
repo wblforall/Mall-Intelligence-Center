@@ -61,7 +61,7 @@ $totalActive = ($statusCounts['approved'] ?? 0) + ($statusCounts['done'] ?? 0);
     <div>
         <div class="title">Laporan Bulanan — Media Promo</div>
         <div class="sub"><?= $bulanLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Periode: <?= date('d M Y', strtotime($bulanMulai)) ?> s/d <?= date('d M Y', strtotime($bulanSelesai)) ?><br>
@@ -275,7 +275,7 @@ foreach ($bercatatan as $u) {
 <?php else: ?>
 <div class="catatan">Tidak ada catatan pemohon/approver pada request bulan ini.</div>
 <?php endif; ?>
-<div class="catatan"><b>Catatan sumber:</b> data dari modul Media Promo MIC (booking titik media). Okupansi dihitung dari request berstatus approved/done: titik fisik = hari terpakai ÷ hari dalam bulan; titik digital = slot-hari ÷ (hari × jumlah slot). Rincian per booking ada di Booking Sheet Media Promo.</div>
+<div class="catatan"><b>Catatan sumber:</b> data dari modul Media Promo One WBL ERP (booking titik media). Okupansi dihitung dari request berstatus approved/done: titik fisik = hari terpakai ÷ hari dalam bulan; titik digital = slot-hari ÷ (hari × jumlah slot). Rincian per booking ada di Booking Sheet Media Promo.</div>
 
 <!-- ══ TANDA TANGAN ══ -->
 <div class="penutup">
@@ -302,7 +302,7 @@ foreach ($bercatatan as $u) {
 
 <!-- ══ FOOTER ══ -->
 <div class="doc-footer">
-    <span>Mall Intelligence Center v1.9 &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Digenerate otomatis &mdash; <?= $printedAt ?></span>
 </div>
 </div>

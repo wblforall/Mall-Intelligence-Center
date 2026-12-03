@@ -172,7 +172,7 @@ if ($jmlTergeser > 0) {
     <div>
         <div class="title">Laporan Bulanan — Pest Control</div>
         <div class="sub"><?= $bulanLabel ?> &middot; <?= $mallLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -377,7 +377,7 @@ if ($jmlTergeser > 0) {
 <?= view('_laporan/_ttd', ['signatories' => $signatories]) ?>
 
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; Laporan Bulanan Pest Control</span>
+    <span>One WBL ERP &mdash; Laporan Bulanan Pest Control</span>
     <span><?= $bulanLabel ?> &middot; <?= $mallLabel ?></span>
 </div>
 </div>

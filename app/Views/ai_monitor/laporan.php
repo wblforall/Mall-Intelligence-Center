@@ -180,7 +180,7 @@ $tabelSebaran = function (string $kepala, array $baris, int $total, string $koso
     <div>
         <div class="title">Laporan Pemantauan AI</div>
         <div class="sub"><?= esc($bulanLabel) ?> &middot; <?= esc($scopeLabel) ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -352,7 +352,7 @@ foreach ($analisa['tema'] as $t) $barisTema[] = ['label' => esc($t['tema']), 'v'
 
 <!-- ══ KAKI ══ -->
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; Laporan Pemantauan AI</span>
+    <span>One WBL ERP &mdash; Laporan Pemantauan AI</span>
     <span><?= esc($bulanLabel) ?> &middot; <?= esc($scopeLabel) ?></span>
 </div>
 

@@ -37,7 +37,7 @@ class BudgetEkspor
     {
         return [
             [['v' => $judul . ' — ' . $info['dept'] . ' ' . $info['tahun'], 's' => X::JUDUL]],
-            [['v' => 'Diunduh dari MIC ' . $info['waktu'] . ' oleh ' . $info['oleh'] . ' · angka dalam Rupiah', 's' => X::CATAT]],
+            [['v' => 'Diunduh dari One WBL ERP ' . $info['waktu'] . ' oleh ' . $info['oleh'] . ' · angka dalam Rupiah', 's' => X::CATAT]],
             [],
         ];
     }

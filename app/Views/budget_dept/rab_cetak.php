@@ -176,6 +176,6 @@ if ($tanpaPos > 0) $temuan[] = 'Rincian senilai Rp ' . $rp($tanpaPos) . ' belum 
     </div>
     <?php endforeach; ?>
 </div>
-<div class="doc-footer"><span>Mall Intelligence Center</span><span><?= esc($d['nomor'] ?: 'DRAF') ?> · dicetak <?= date('d/m/Y H:i') ?></span></div>
+<div class="doc-footer"><span>One WBL ERP</span><span><?= esc($d['nomor'] ?: 'DRAF') ?> · dicetak <?= date('d/m/Y H:i') ?></span></div>
 </body>
 </html>

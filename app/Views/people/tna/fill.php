@@ -41,7 +41,7 @@ body { background:#f8fafc; }
 
 <div class="brand-bar d-flex align-items-center gap-2">
     <i class="bi bi-building"></i>
-    <strong>Mall Intelligence Center</strong>
+    <strong>One WBL ERP</strong>
     <span class="text-white-50 ms-1">· TNA Assessment 360°</span>
 </div>
 

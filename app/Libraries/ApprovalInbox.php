@@ -56,7 +56,7 @@ class ApprovalInbox
                 ->where('u.status', 'pending')
                 ->orderBy('u.submitted_at', 'ASC')->get(self::BATAS_PER_SUMBER)->getResultArray() as $r) {
                 $items[] = self::row('promo_media', 'promo_media', (int) $r['id'], $r['nama_materi'],
-                    trim(($r['pengaju'] ?? '') . ' · ' . ($r['spot_nama'] ?? '') . ' · ' . $r['tanggal_mulai'] . ' s/d ' . $r['tanggal_selesai'], ' ·'),
+                    trim(($r['pengaju'] ?? '') . ' · ' . ($r['spot_nama'] ?? '') . ' · ' . self::tgl($r['tanggal_mulai']) . ' s/d ' . self::tgl($r['tanggal_selesai']), ' ·'),
                     'creative/media-promo/pending', $r['submitted_at']);
             }
         }
@@ -69,7 +69,7 @@ class ApprovalInbox
                 ->orderBy('e.created_at', 'ASC')->get(self::BATAS_PER_SUMBER)->getResultArray() as $r) {
                 // MIC menyimpan durasi sebagai event_days, bukan end_date
                 $periode = $r['start_date']
-                    ? $r['start_date'] . ' · ' . (int) $r['event_days'] . ' hari'
+                    ? self::tgl($r['start_date']) . ' · ' . (int) $r['event_days'] . ' hari'
                     : 'tanggal belum diisi';
                 $items[] = self::row('event', 'event', (int) $r['id'], $r['name'],
                     ucfirst((string) $r['mall']) . ' · ' . $periode, 'events', $r['created_at']);
@@ -337,6 +337,13 @@ class ApprovalInbox
             'can_approve_pip' => false, 'is_hr' => false, 'can_legal' => false,
             'can_creative' => false, 'can_creative_event' => false,
         ];
+    }
+
+    /** Tanggal untuk teks keterangan: "9 November 2026", bukan ISO "2026-11-09". */
+    private static function tgl(?string $tanggal): string
+    {
+        helper('tanggal');
+        return tgl_indo($tanggal);
     }
 
     /** Umur item dalam hari (untuk penanda mendesak). */

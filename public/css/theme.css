@@ -1017,3 +1017,14 @@ code        { color: #8ec2ff; background: rgba(61,139,255,.15); padding: .1rem .
     .table-cardify tbody tr.table-warning { border-left: 4px solid var(--bs-danger) !important; }
     .table-cardify tbody tr.table-warning { border-left-color: var(--bs-warning) !important; }
 }
+
+/* ── Tombol outline TERPILIH (btn-check:checked / .active), semua tema ──
+   Warna teks outline di atas di-!important, sehingga saat terpilih teks tetap berwarna aksen
+   di atas latar aktif Bootstrap (mis. abu di atas abu, hijau di atas hijau) → tak terbaca.
+   Terpilih = latar penuh warna peran + teks putih. Diletakkan di akhir agar menang dari :hover tema. */
+.btn-check:checked + .btn-outline-primary,   .btn-check:active + .btn-outline-primary,   .btn-outline-primary.active   { background: var(--bs-primary) !important; border-color: var(--bs-primary) !important; color: #fff !important; }
+.btn-check:checked + .btn-outline-secondary, .btn-check:active + .btn-outline-secondary, .btn-outline-secondary.active { background: #64748b !important; border-color: #64748b !important; color: #fff !important; }
+.btn-check:checked + .btn-outline-success,   .btn-check:active + .btn-outline-success,   .btn-outline-success.active   { background: #047857 !important; border-color: #047857 !important; color: #fff !important; }
+.btn-check:checked + .btn-outline-danger,    .btn-check:active + .btn-outline-danger,    .btn-outline-danger.active    { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+.btn-check:checked + .btn-outline-warning,   .btn-check:active + .btn-outline-warning,   .btn-outline-warning.active   { background: #b45309 !important; border-color: #b45309 !important; color: #fff !important; }
+.btn-check:checked + .btn-outline-info,      .btn-check:active + .btn-outline-info,      .btn-outline-info.active      { background: #0e7490 !important; border-color: #0e7490 !important; color: #fff !important; }

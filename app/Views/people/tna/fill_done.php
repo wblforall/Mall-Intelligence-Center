@@ -17,7 +17,7 @@
         <h5 class="fw-bold"><?= esc($message ?? 'Selesai.') ?></h5>
         <p class="text-muted small mt-2">Halaman ini dapat ditutup.</p>
         <div class="mt-3 text-muted" style="font-size:.75rem">
-            <i class="bi bi-building me-1"></i>Mall Intelligence Center · PT. Wulandari Bangun Laksana Tbk.
+            <i class="bi bi-building me-1"></i>One WBL ERP · PT. Wulandari Bangun Laksana Tbk.
         </div>
     </div>
 </div>

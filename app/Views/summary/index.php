@@ -197,7 +197,7 @@ $avr = [
         <div class="ev-panel-h"><h2 class="ev-panel-t"><i class="bi bi-wallet2"></i>Anggaran vs Realisasi</h2>
             <div class="ev-panel-end"><a href="<?= base_url('events/'.$event['id'].'/budget') ?>" class="ev-btn ev-btn-sm">Detail budget<i class="bi bi-arrow-right"></i></a></div></div>
         <div class="ev-tablewrap">
-        <table class="ev-table">
+        <table class="ev-table ev-table-rapat">
             <thead><tr><th>Modul</th><th class="r">Budget</th><th class="r">Realisasi</th><th class="r">Sisa / Lebih</th></tr></thead>
             <tbody>
             <?php foreach ($avr as [$nm, $ic, $bud, $real, $k]):
@@ -207,10 +207,11 @@ $avr = [
             <tr>
                 <td><i class="bi <?= $ic ?> me-1 ev-mute"></i><?= $nm ?></td>
                 <td class="r ev-nw"><?= $bud > 0 ? $rp($bud) : '—' ?></td>
-                <td class="r ev-nw"><?= $real === null ? '<span class="ev-mute">—</span>' : ($real > 0 ? $rp($real) : '<span class="ev-mute">belum ada</span>') ?>
+                <td class="r"><span class="ev-nw"><?= $real === null ? '<span class="ev-mute">—</span>' : ($real > 0 ? $rp($real) : '<span class="ev-mute">belum ada</span>') ?></span>
                     <?php if ($pc !== null && $real > 0): ?><span class="ev-sub"><?= $pc ?>% dari budget</span><?php endif; ?></td>
-                <td class="r ev-nw <?= $sel === null ? '' : ($sel < 0 ? 'ev-bad' : ($real > 0 ? 'ev-ok' : 'ev-mute')) ?>">
-                    <?= $sel === null ? '—' : ($sel < 0 ? '+' . $rp(-$sel) . ' lebih' : $rp($sel) . ' sisa') ?></td>
+                <?php /* "sisa"/"lebih" di baris kecil di bawah angka: di 1280 panel setengah lebar, versi satu baris membuat kolom ini terdorong keluar (terpotong). */ ?>
+                <td class="r <?= $sel === null ? '' : ($sel < 0 ? 'ev-bad' : ($real > 0 ? 'ev-ok' : 'ev-mute')) ?>">
+                    <?php if ($sel === null): ?>—<?php else: ?><span class="ev-nw"><?= $sel < 0 ? '+' . $rp(-$sel) : $rp($sel) ?></span><span class="ev-sub"><?= $sel < 0 ? 'lebih' : 'sisa' ?></span><?php endif; ?></td>
             </tr>
             <?php endforeach; ?>
             </tbody>

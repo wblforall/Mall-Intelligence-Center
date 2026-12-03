@@ -42,3 +42,10 @@ body.auth-simple {
 .auth-simple .req-item.fail { color: #f87171; }
 .auth-simple #matchMsg.text-success { color: #4ade80 !important; }
 .auth-simple #matchMsg.text-danger  { color: #f87171 !important; }
+/* Merek One WBL ERP: logo (sama dengan halaman login), tombol emas teks navy seperti tombol Login. */
+.auth-simple .auth-logo { display: block; width: 200px; max-width: 70%; height: auto; margin: 0 auto 6px;
+    /* tulisan "One" navy: garis tepi tipis supaya terbaca di latar gelap (bukan pendar) */
+    filter: drop-shadow(0 0 1px rgba(200,225,255,.95)) drop-shadow(0 0 1px rgba(200,225,255,.6)); }
+.auth-simple .btn-primary { background: #f2c14e; color: #0a1534; box-shadow: 0 10px 24px rgba(226,169,43,.25); }
+.auth-simple .btn-primary:hover, .auth-simple .btn-primary:focus-visible { background: #e2a92b; color: #0a1534; }
+.auth-simple .btn-primary:disabled { background: #f2c14e; color: #0a1534; }

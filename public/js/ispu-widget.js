@@ -106,7 +106,7 @@
     var line = pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), l = pts[pts.length - 1];
     var jam = Math.max(0.1, (t1 - t0) / 3600);
     return '<svg class="ispu-spark" viewBox="0 0 ' + W + ' ' + H + '" role="img" style="--c:' + esc(warna) + '" aria-label="' + esc(label + ' ' + fmt(jam) + ' jam terakhir (' + seri.length + ' titik), kini ' + Math.round(seri[seri.length - 1][1])) + '">' +
-      '<title>' + esc(label + ' · ' + fmt(jam) + ' jam terakhir · ' + seri.length + ' titik rekaman MIC') + '</title>' +
+      '<title>' + esc(label + ' · ' + fmt(jam) + ' jam terakhir · ' + seri.length + ' titik rekaman One WBL ERP') + '</title>' +
       '<polygon class="sp-area" points="' + p + ',' + (H - p) + ' ' + line + ' ' + l[0].toFixed(1) + ',' + (H - p) + '"/>' +
       '<polyline class="sp-line" points="' + line + '"/><circle class="sp-dot" cx="' + l[0].toFixed(1) + '" cy="' + l[1].toFixed(1) + '" r="2.6"/></svg>';
   }
@@ -130,7 +130,7 @@
       '<div class="ispu-ics">' + a.indikator.map(kartuInd).join('') + '</div>' +
       '<div class="ispu-asap-saran"><i class="bi bi-' + (a.level >= 2 ? 'shield-exclamation' : 'shield-check') + '"></i><span><b>' + esc(a.label) + '.</b> ' + esc(a.saran) + '</span></div>' + cat +
       '<p class="ispu-asap-src"><i class="bi bi-database"></i><span>PM2.5 = parameter utama asap, PM10 pendamping, CO penguat (pembakaran); SO₂/NO₂/O₃ bukan indikator asap. ' +
-      (rw.mulai_wita ? 'Tren dihitung dari rekaman MIC sejak <b>' + esc(waktu(rw.mulai_wita)) + '</b> (' + esc(rw.jumlah) + ' titik), bukan dari sumber resmi.' : 'Tren dihitung dari rekaman MIC (belum ada rekaman), bukan dari sumber resmi.') +
+      (rw.mulai_wita ? 'Tren dihitung dari rekaman One WBL ERP sejak <b>' + esc(waktu(rw.mulai_wita)) + '</b> (' + esc(rw.jumlah) + ' titik), bukan dari sumber resmi.' : 'Tren dihitung dari rekaman One WBL ERP (belum ada rekaman), bukan dari sumber resmi.') +
       (!rw.cukup ? ' Tren tersedia setelah beberapa jam.' : '') + '</span></p></div>';
   }
 

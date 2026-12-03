@@ -371,6 +371,8 @@ html #sidebar.sidebar { transition: width .5s var(--sb-ease), transform .45s var
 #sidebar .sb-group.is-open > .sb-panel, #sidebar .sb-searching .sb-group.sb-hit > .sb-panel { transition: grid-template-rows .5s var(--sb-ease), visibility 0s; }
 #sidebar .sb-panel-box { transition: opacity .4s ease, transform .5s var(--sb-ease); }
 html:not(.sb-mini) #sidebar .sb-group:not(.is-open) > .sb-panel .sb-panel-box { opacity: 0; transform: translateY(-6px); }
+/* Saat mencari, grup yang cocok dibuka lewat .sb-hit (bukan .is-open) — kotak submenunya harus ikut tampil. */
+html:not(.sb-mini) #sidebar .sb-searching .sb-group.sb-hit > .sb-panel .sb-panel-box { opacity: 1; transform: none; }
 /* isi submenu: muncul bertahap (hanya mode lebar; mode rail memakai flyout) */
 html:not(.sb-mini) #sidebar .sb-panel .sb-row { opacity: 0; transform: translateY(-4px); transition: opacity .35s ease, transform .45s var(--sb-ease), background .35s var(--sb-ease); }
 html:not(.sb-mini) #sidebar .sb-group.is-open > .sb-panel .sb-row,

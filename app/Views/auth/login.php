@@ -27,8 +27,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="One WBL">
-<link rel="apple-touch-icon" href="<?= base_url('img/apple-touch-icon.png') ?>">
+<meta name="apple-mobile-web-app-title" content="One WBL ERP">
+<link rel="apple-touch-icon" href="<?= base_url('img/onewbl-apple-touch-icon.png') ?>">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="<?= base_url('css/bsb-scene.css') ?>?v=<?= @filemtime(FCPATH . 'css/bsb-scene.css') ?>">

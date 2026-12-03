@@ -13,7 +13,7 @@ helper('ai_skor');
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div>
         <h4 class="fw-bold mb-0"><i class="bi bi-award me-2"></i>Cara Penilaian Mutu Prompt</h4>
-        <small class="text-muted">Terbuka untuk semua pengguna MIC &mdash; supaya tim tahu persis apa yang dinilai.</small>
+        <small class="text-muted">Terbuka untuk semua pengguna One WBL ERP &mdash; supaya tim tahu persis apa yang dinilai.</small>
     </div>
     <a href="<?= base_url('ai-monitor') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Pemantauan AI</a>
 </div>

@@ -41,11 +41,11 @@ helper('tanggal');
 
 <header class="dk-kop">
     <div>
-        <div class="dk-label">Mall Intelligence Center · Rundown Acara</div>
+        <div class="dk-label">One WBL ERP · Rundown Acara</div>
         <h1 class="dk-judul"><?= esc($event['name']) ?></h1>
         <div class="dk-sub">PT. Wulandari Bangun Laksana Tbk.</div>
     </div>
-    <img class="dk-logo" src="<?= base_url('img/mic-logo.png') ?>" alt="MIC">
+    <img class="dk-logo" src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP">
 </header>
 <div class="dk-pita"></div>
 
@@ -115,7 +115,7 @@ foreach ($grouped as $hariKe => $rows):
 <?php endif; ?>
 
 <footer class="dk-kaki">
-    <span><b>Mall Intelligence Center</b> · dicetak <?= tgl_indo(date('Y-m-d H:i:s'), true) ?></span>
+    <span><b>One WBL ERP</b> · dicetak <?= tgl_indo(date('Y-m-d H:i:s'), true) ?></span>
     <span>Rundown — <?= esc($event['name']) ?></span>
 </footer>
 

@@ -597,3 +597,29 @@ details[open] > summary .ss-dbl-sumtxt > .bi-chevron-right { transform: rotate(9
 .ss-dbl-undoall { margin: .5rem 0 .1rem; }
 
 .ss-dbl-hist .ss-dbl-scroll { max-height: 440px; overflow-y: auto; }
+
+/* Kinerja Sumber di 1280 (sidebar terbuka, area isi ±940px): tabel min-content ±1180px sehingga kolom
+   Kumulatif/Penyerapan/Analisa terpotong di luar area gulir. Rapatkan: padding sel, lebar minimum nama &
+   sponsor, dan rincian "cash … · barang …" di bawah Nilai Deal boleh membungkus (sebelumnya ikut nowrap). */
+@media (min-width: 992px) {
+    .ss-table-src th, .ss-table-src td, .ss-table-src thead th { padding-left: .5rem; padding-right: .5rem; }
+    .ss-table-src thead th { white-space: normal; letter-spacing: .03em; line-height: 1.25; }
+    /* panah urut (⇅ ▲ ▼) tidak ikut memakan lebar kolom: diletakkan di area padding sel —
+       di kiri judul untuk kolom rata kanan, di kanan judul untuk kolom lain. */
+    .ss-table-src thead th button { position: relative; }
+    .ss-table-src thead th[data-sort] button::after { position: absolute; top: 50%; transform: translateY(-50%); left: 100%; margin-left: 1px; }
+    .ss-table-src thead th.t-r[data-sort] button::after { left: auto; right: 100%; margin-left: 0; margin-right: 1px; }
+    .ss-table-src .ss-exp { min-width: 170px; }
+    .ss-table-src .ss-sp { min-width: 96px; }
+    .ss-table-src .ss-prog.is-solo { min-width: 92px; }
+    .ss-table-src .ss-prog.is-solo .ss-bar-mini { min-width: 30px; }
+    .ss-table-src td.num .ss-sub, .ss-table-src td .ss-sub { white-space: normal; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .ss-table-src { font-size: .77rem; }
+    .ss-table-src th, .ss-table-src td, .ss-table-src thead th { padding-left: .42rem; padding-right: .42rem; }
+    .ss-table-src .ss-heat { padding-left: .3rem; padding-right: .3rem; }
+    .ss-table-src .ss-exp { min-width: 150px; }
+    .ss-table-src .ss-evname { white-space: normal; }
+    .ss-table-src .ss-prog.is-solo { min-width: 82px; padding-left: .3rem; padding-right: .3rem; }
+}

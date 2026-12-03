@@ -154,6 +154,6 @@ if (! $s['rab'] && $bar) $kend[] = ['Belum ada RAB disetujui untuk bulan ini', '
     </div>
     <?php endforeach; ?>
 </div>
-<div class="doc-footer"><span>Mall Intelligence Center</span><span><?= esc($l['nomor']) ?> · dicetak <?= date('d/m/Y H:i') ?></span></div>
+<div class="doc-footer"><span>One WBL ERP</span><span><?= esc($l['nomor']) ?> · dicetak <?= date('d/m/Y H:i') ?></span></div>
 </body>
 </html>

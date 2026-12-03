@@ -217,3 +217,18 @@ html[data-skin="executive"] .ts-dropdown .option.selected {
     font-weight: 600;
     box-shadow: inset 3px 0 0 var(--x-emas);
 }
+
+/* ── Sisa aksen oranye/ungu modul (tema Terang bernuansa oranye; Creative ungu) → navy/emas ──
+   Tombol utama Events/Content (ev-), Sponsorship (si-), Media Promo (mp-), Creative (cr-) seperti .btn-primary. */
+html[data-skin="executive"] :is(.ev-btn-primary, .si-btn-primary, .mp-btn-primary, .cr-btn-primary, .ss-btn-primary) {
+    background: linear-gradient(135deg, var(--x-navy), var(--x-navy-2)) !important; border-color: transparent !important; color: #fff !important;
+    box-shadow: 0 8px 20px -10px rgba(10, 42, 110, .7) !important;
+}
+html[data-skin="executive"] :is(.ev-btn-primary, .si-btn-primary, .mp-btn-primary, .cr-btn-primary, .ss-btn-primary):hover { filter: brightness(1.15); color: #fff !important; }
+html[data-skin="executive"] :is(.si-head-ico, .mp-head-ico, .cr-head-ico) { background: rgba(10, 42, 110, .10) !important; color: var(--x-navy) !important; }
+html[data-skin="executive"] .si-prog:not(.is-off) { border-left-color: var(--x-emas); }
+html[data-skin="executive"] .si-pill-on { background: rgba(224, 160, 0, .16); color: var(--x-emas-tua); }
+html[data-skin="executive"] .ev-item.is-biaya { border-left-color: var(--x-emas); }
+html[data-skin="executive"] .page-mp { --mp-acc: var(--x-navy-2); }
+html[data-skin="executive"] .mp-tab.is-on { background: rgba(10, 42, 110, .10); color: var(--x-navy); }
+html[data-skin="executive"] .page-cre { --cr-accent: var(--x-navy-2); --cr-acc-bg: rgba(31, 78, 140, .10); --cr-hover: rgba(31, 78, 140, .05); --cr-border: var(--x-garis); --cr-track: rgba(31, 78, 140, .11); }

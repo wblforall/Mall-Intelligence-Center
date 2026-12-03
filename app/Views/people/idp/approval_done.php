@@ -20,7 +20,7 @@
     <h5 class="fw-bold">IDP Ditolak</h5>
     <p class="text-muted">Keputusan penolakan Anda telah tercatat. Tim HR akan meninjau kembali IDP ini dan menghubungi Anda jika diperlukan.</p>
     <?php endif; ?>
-    <p class="text-muted small mt-3">Mall Intelligence Center · PT. Wulandari Bangun Laksana Tbk.</p>
+    <p class="text-muted small mt-3">One WBL ERP · PT. Wulandari Bangun Laksana Tbk.</p>
 </div>
 </body>
 </html>

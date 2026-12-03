@@ -72,7 +72,7 @@ $adaRincian = array_sum(array_column($rc['ember'], 'total')) > 0;
     <div>
         <div class="title">Rekap Periode — Pest Control</div>
         <div class="sub"><?= $rentangLabel ?> &middot; <?= $mallLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -217,7 +217,7 @@ $adaRincian = array_sum(array_column($rc['ember'], 'total')) > 0;
 <?= view('_laporan/_ttd', ['signatories' => $signatories]) ?>
 
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; Rekap Periode Pest Control</span>
+    <span>One WBL ERP &mdash; Rekap Periode Pest Control</span>
     <span><?= $rentangLabel ?> &middot; <?= $mallLabel ?></span>
 </div>
 </div>

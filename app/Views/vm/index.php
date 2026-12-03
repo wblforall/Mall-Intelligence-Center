@@ -145,7 +145,7 @@ if ($canEdit) {
                 <?php if ($overDl): ?><span class="ev-chip ev-chip-bad"><i class="bi bi-exclamation-triangle-fill"></i>Lewat deadline</span><?php endif; ?>
             </div>
             <div class="ev-card-meta">
-                <?php if ($dl): ?><span class="<?= $overDl ? 'ev-c-bad' : '' ?>"><i class="bi bi-calendar-event"></i>Deadline <?= date('d M Y', strtotime($dl)) ?><?php if (! $overDl && $dlDiff <= 7): ?> (<?= $dlDiff === 0 ? 'hari ini' : $dlDiff . ' hari lagi' ?>)<?php endif; ?></span><?php endif; ?>
+                <?php if ($dl): ?><span class="<?= $overDl ? 'ev-c-bad' : '' ?>"><i class="bi bi-calendar-event"></i>Deadline <?= tgl_indo_pendek($dl, false) ?><?php if (! $overDl && $dlDiff <= 7): ?> (<?= $dlDiff === 0 ? 'hari ini' : $dlDiff . ' hari lagi' ?>)<?php endif; ?></span><?php endif; ?>
                 <span><i class="bi bi-receipt"></i><?= count($rData['entries']) ?> realisasi</span>
                 <?php if ($it['catatan']): ?><span><i class="bi bi-sticky"></i><?= esc($it['catatan']) ?></span><?php endif; ?>
             </div>
@@ -239,7 +239,7 @@ if ($canEdit) {
                 <tbody>
                 <?php foreach ($rData['entries'] as $re): ?>
                 <tr>
-                    <td class="ev-nowrap" data-l="Tanggal"><?= date('d M Y', strtotime($re['tanggal'])) ?></td>
+                    <td class="ev-nowrap" data-l="Tanggal"><?= tgl_indo_pendek($re['tanggal'], false) ?></td>
                     <td data-l="Keterangan"><?= esc($re['catatan'] ?: (empty($re['po']) ? '—' : '')) ?><?= view('_creative/_po_entri', ['po' => $re['po'] ?? [], 'rp' => fn ($n) => evRp($n)], ['saveData' => false]) ?></td>
                     <td data-l="Foto">
                         <?php if (! empty($re['foto_file_name'])): $furl = base_url($vmBase . $re['foto_file_name']); ?>

@@ -175,7 +175,7 @@ $progBeranalisa = array_merge($progBeranalisa, $progLain);
     <div>
         <div class="title">Laporan Bulanan — Sponsorship</div>
         <div class="sub"><?= $bulanLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -543,7 +543,7 @@ $stMap = [
 <?php $nKecuali = (int)($nKecualiProg ?? 0) + (int)($nKecualiEvent ?? 0); if ($nKecuali > 0 && ($lihatDobel ?? true)): ?>
 <div class="keterangan"><b><?= $nf($nKecuali) ?> sponsor dikecualikan karena dobel</b> (dicatat di event/program lain; ditampilkan dicoret pada rincian dan tidak dihitung dalam angka mana pun di laporan ini).</div>
 <?php endif; ?>
-<div class="sumber">Sumber: modul Sponsorship &amp; Event Sponsor, Mall Intelligence Center. Periode laporan: <?= $bulanLabel ?>; pembanding: <?= $prevLabel ?>. Program ditampilkan bila periodenya beririsan dengan bulan laporan atau menerima pembayaran pada bulan itu.</div>
+<div class="sumber">Sumber: modul Sponsorship &amp; Event Sponsor, One WBL ERP. Periode laporan: <?= $bulanLabel ?>; pembanding: <?= $prevLabel ?>. Program ditampilkan bila periodenya beririsan dengan bulan laporan atau menerima pembayaran pada bulan itu.</div>
 <?php endif; ?>
 
 <!-- ══ TANDA TANGAN ══ -->
@@ -551,7 +551,7 @@ $stMap = [
 
 <!-- ══ FOOTER ══ -->
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Digenerate otomatis &mdash; <?= $printedAt ?></span>
 </div>
 </div>

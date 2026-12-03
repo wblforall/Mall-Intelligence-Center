@@ -177,21 +177,21 @@ class PeopleEmployees extends BaseController
     {
         try {
             $loginUrl = base_url('login');
-            $logoUrl  = base_url('img/mic-logo.png');
+            $logoUrl  = base_url('img/onewbl-logo.png');
             $html = '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1e293b;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden">'
-                . '<div style="background:#0b1220;text-align:center;padding:22px 0">'
-                . '<img src="' . $logoUrl . '" alt="Mall Intelligence Center" style="height:60px;object-fit:contain">'
+                . '<div style="background:#ffffff;text-align:center;padding:22px 0;border-bottom:3px solid #f2c14e">'
+                . '<img src="' . $logoUrl . '" alt="One WBL ERP" style="height:60px;object-fit:contain">'
                 . '</div>'
                 . '<div style="padding:24px">'
                 . '<h2 style="color:#0f172a;margin-top:0">Akun Login Anda</h2>'
                 . '<p>Halo <strong>' . esc($nama) . '</strong>,</p>'
-                . '<p>Akun login Anda untuk sistem <strong>Mall Intelligence Center</strong> telah dibuat. Berikut kredensial awal Anda:</p>'
+                . '<p>Akun login Anda untuk sistem <strong>One WBL ERP</strong> telah dibuat. Berikut kredensial awal Anda:</p>'
                 . '<table style="border-collapse:collapse;margin:12px 0">'
                 . '<tr><td style="padding:6px 12px;background:#f1f5f9"><strong>Email</strong></td><td style="padding:6px 12px;background:#f8fafc">' . esc($to) . '</td></tr>'
                 . '<tr><td style="padding:6px 12px;background:#f1f5f9"><strong>Password awal</strong></td><td style="padding:6px 12px;background:#f8fafc"><code>' . esc($pass) . '</code></td></tr>'
                 . '</table>'
                 . '<p style="color:#b45309"><strong>Penting:</strong> demi keamanan, Anda akan diminta <strong>mengganti password</strong> saat login pertama.</p>'
-                . '<p style="margin:20px 0"><a href="' . $loginUrl . '" style="background:#6366f1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">Masuk ke Sistem</a></p>'
+                . '<p style="margin:20px 0"><a href="' . $loginUrl . '" style="background:#0f2a4f;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">Masuk ke Sistem</a></p>'
                 . '<p style="font-size:12px;color:#64748b">Atau buka: ' . $loginUrl . '<br>Jika Anda merasa tidak seharusnya menerima email ini, abaikan saja.</p>'
                 . '</div>'   // tutup padding content
                 . '</div>';  // tutup kartu luar
@@ -200,7 +200,7 @@ class PeopleEmployees extends BaseController
             $emailer = \Config\Services::email();
             $emailer->setFrom($cfg->fromEmail, $cfg->fromName);
             $emailer->setTo($to);
-            $emailer->setSubject('Akun Login Anda — Mall Intelligence Center');
+            $emailer->setSubject('Akun Login Anda — One WBL ERP');
             $emailer->setMailType('html');
             $emailer->setMessage($html);
             $ok = (bool) $emailer->send();

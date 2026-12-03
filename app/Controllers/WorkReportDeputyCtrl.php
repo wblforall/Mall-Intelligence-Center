@@ -228,7 +228,7 @@ class WorkReportDeputyCtrl extends BaseController
         $id = $this->m->insert($data);
         ActivityLog::write('create', 'work_initiative', (string) $id, $judul . ($assignDeptId ? ' [assign ke dept #' . $assignDeptId . ']' : ''));
 
-        return redirect()->to('/work-report/division')->with('success', 'Inisiatif ditambahkan.');
+        return redirect()->to('/work-report/division')->with('success', 'Program kerja ditambahkan.');
     }
 
     // ── Edit inisiatif (Deputy bisa edit inisiatifnya sendiri) ────────────
@@ -266,7 +266,7 @@ class WorkReportDeputyCtrl extends BaseController
         ActivityLog::captureAfter($this->m->find($id));
         ActivityLog::write('update', 'work_initiative', (string) $id, $judul);
 
-        return redirect()->to('/work-report/division')->with('success', 'Inisiatif diperbarui.');
+        return redirect()->to('/work-report/division')->with('success', 'Program kerja diperbarui.');
     }
 
     // ── Flag / Unflag untuk GM ────────────────────────────────────────────
@@ -285,7 +285,7 @@ class WorkReportDeputyCtrl extends BaseController
         }
 
         if ((int) $item['divisi_id'] !== (int) $emp['divisi_id'] && ! $this->isAdmin()) {
-            return redirect()->to('/work-report/division')->with('error', 'Inisiatif bukan dari divisi Anda.');
+            return redirect()->to('/work-report/division')->with('error', 'Program kerja bukan dari divisi Anda.');
         }
 
         $uid     = session()->get('user_id');
@@ -304,7 +304,7 @@ class WorkReportDeputyCtrl extends BaseController
         }
 
         return redirect()->to('/work-report/division')->with('success',
-            $flagged ? 'Inisiatif ditampilkan di halaman GM.' : 'Inisiatif disembunyikan dari GM.');
+            $flagged ? 'Program kerja ditampilkan di halaman GM.' : 'Program kerja disembunyikan dari GM.');
     }
 
     // ── Komentar Deputy → Dept ────────────────────────────────────────────

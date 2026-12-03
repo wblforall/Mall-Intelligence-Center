@@ -306,3 +306,9 @@
 .ev-kpi-rows > div { flex-wrap: wrap; }
 .ev-kpi-rows > div > span:first-child { white-space: nowrap; }
 @media (max-width: 575px) { .ev-select { padding-left: .5rem; padding-right: 1.4rem; font-size: .78rem; } }
+
+/* Tabel angka yang harus muat di 1280 (Anggaran vs Realisasi di panel setengah lebar, Rincian per event di
+   Summary Bulanan): padding sel dirapatkan & judul kolom boleh dua baris, supaya kolom kanan (Sisa,
+   "vs hari lain") tidak terdorong keluar area gulir. */
+.ev-table-rapat th, .ev-table-rapat td { padding-left: .55rem; padding-right: .55rem; }
+.ev-table-rapat th.r { white-space: normal; }

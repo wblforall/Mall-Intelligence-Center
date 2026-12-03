@@ -40,7 +40,7 @@
                     <i class="bi bi-slash-circle me-1"></i>Belum bisa ditinjau
                     <div class="mt-1" style="font-size:.78rem">
                         Butuh <code>apps.url</code> dan token <code>sync.token.<?= esc($a['kode']) ?></code>
-                        di <code>.env</code>. Tanpa keduanya MIC tidak punya jalan membaca
+                        di <code>.env</code>. Tanpa keduanya One WBL ERP tidak punya jalan membaca
                         daftar akunnya.
                     </div>
                 </div>

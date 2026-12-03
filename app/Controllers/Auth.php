@@ -207,7 +207,7 @@ class Auth extends Controller
 
             $emailer = \Config\Services::email();
             $emailer->setTo($email);
-            $emailer->setSubject('Reset Password — Mall Intelligence Center');
+            $emailer->setSubject('Reset Password — One WBL ERP');
             $emailer->setMessage($this->buildResetEmail($user['name'], $resetUrl));
             $emailer->setMailType('html');
             $emailer->send();
@@ -272,7 +272,7 @@ class Auth extends Controller
     {
         return <<<HTML
         <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px">
-            <div style="font-size:11pt;color:#6b7280;margin-bottom:4px">Mall Intelligence Center</div>
+            <div style="font-size:11pt;color:#6b7280;margin-bottom:4px">One WBL ERP</div>
             <h2 style="margin:0 0 16px;font-size:16pt;color:#111827">Reset Password</h2>
             <p style="color:#374151">Hello <strong>{$name}</strong>,</p>
             <p style="color:#374151">We received a request to reset the password for your account. Click the button below to create a new password:</p>
