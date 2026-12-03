@@ -327,37 +327,30 @@ $infoFields = [
     <p class="text-muted small mb-3">Pilih tema antarmuka sesuai preferensi kamu.</p>
     <form method="POST" action="<?= base_url('profile/theme') ?>" id="themeForm">
         <?= csrf_field() ?>
+        <?php /* Pilihan sama dengan pemilih tema di topbar (layouts/main.php: $_temaOpsi + pratinjau .tb-prev-*). */
+        $_temaKini = (string) ($user['theme'] ?? session('user_theme') ?? 'dark');
+        $_temaProfil = [
+            'auto'      => ['Otomatis', 'circle-half', 'Ikuti perangkat'],
+            'light'     => ['Terang (Neo)', 'sun', 'Latar terang'],
+            'dark'      => ['Gelap', 'moon-stars', 'Navy gelap'],
+            'executive' => ['WBL', 'gem', 'Navy-emas, foto kawasan'],
+        ]; ?>
         <div class="row g-3">
+            <?php foreach ($_temaProfil as $_tk => [$_tl, $_ti, $_td]): $_on = $_temaKini === $_tk; ?>
             <div class="col-6">
-            <label class="d-block" style="cursor:pointer">
-                <input type="radio" name="theme" value="dark" class="d-none theme-radio" <?= ($user['theme'] ?? 'dark') === 'dark' ? 'checked' : '' ?>>
-                <div class="theme-card rounded-3 p-3 text-center <?= ($user['theme'] ?? 'dark') === 'dark' ? 'theme-card-active' : '' ?>">
-                    <div class="mx-auto mb-2 rounded-2 overflow-hidden position-relative" style="width:88px;height:58px;background:linear-gradient(160deg,#0c1a2e,#091628);border:1px solid rgba(255,255,255,.08)">
-                        <div style="position:absolute;inset:0 auto 0 0;width:20px;background:#091528"></div>
-                        <div style="position:absolute;left:24px;top:7px;right:5px;height:12px;background:rgba(14,26,42,.92);border-radius:3px;border:1px solid rgba(255,255,255,.07)"></div>
-                        <div style="position:absolute;left:24px;top:23px;right:5px;height:10px;background:rgba(14,26,42,.92);border-radius:3px;border:1px solid rgba(255,255,255,.07)"></div>
-                        <div style="position:absolute;left:24px;top:37px;right:5px;height:10px;background:rgba(14,26,42,.92);border-radius:3px;border:1px solid rgba(255,255,255,.07)"></div>
-                    </div>
-                    <div class="small fw-semibold">Dark</div>
-                    <div style="font-size:.7rem" class="text-muted">Navy Pro</div>
+            <label class="d-block h-100" style="cursor:pointer">
+                <input type="radio" name="theme" value="<?= $_tk ?>" class="d-none theme-radio" <?= $_on ? 'checked' : '' ?>>
+                <div class="theme-card rounded-3 p-2 text-center h-100 <?= $_on ? 'theme-card-active' : '' ?>">
+                    <span class="tb-prev tb-prev-<?= $_tk ?> mb-2" aria-hidden="true">
+                        <?php if ($_tk === 'auto'): ?><i class="pv-split"></i><i class="bi bi-arrow-repeat pv-ico"></i>
+                        <?php else: ?><i class="pv-side"><i></i><i></i><i></i></i><i class="pv-hero"></i><i class="pv-card a"></i><i class="pv-card b"></i><i class="pv-bar"></i><?php endif; ?>
+                    </span>
+                    <div class="small fw-semibold"><i class="bi bi-<?= $_ti ?> me-1"></i><?= $_tl ?></div>
+                    <div style="font-size:.7rem" class="text-muted"><?= $_td ?></div>
                 </div>
             </label>
             </div>
-            <div class="col-6">
-            <label class="d-block" style="cursor:pointer">
-                <input type="radio" name="theme" value="light" class="d-none theme-radio" <?= ($user['theme'] ?? 'dark') === 'light' ? 'checked' : '' ?>>
-                <div class="theme-card rounded-3 p-3 text-center <?= ($user['theme'] ?? 'dark') === 'light' ? 'theme-card-active' : '' ?>">
-                    <div class="mx-auto mb-2 rounded-2 overflow-hidden position-relative" style="width:88px;height:58px;background:linear-gradient(135deg,#f0f4ff,#e8eeff);border:1px solid rgba(99,102,241,.18)">
-                        <div style="position:absolute;inset:0 auto 0 0;width:20px;background:#fff;border-right:1px solid rgba(99,102,241,.15)"></div>
-                        <div style="position:absolute;left:24px;top:7px;right:5px;height:12px;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid rgba(99,102,241,.1)"></div>
-                        <div style="position:absolute;left:24px;top:23px;right:5px;height:10px;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid rgba(99,102,241,.1)"></div>
-                        <div style="position:absolute;left:24px;top:37px;right:5px;height:10px;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid rgba(99,102,241,.1)"></div>
-                    </div>
-                    <div class="small fw-semibold">Light</div>
-                    <div style="font-size:.7rem" class="text-muted">Clean Pro</div>
-                </div>
-            </label>
-            </div>
+            <?php endforeach; ?>
         </div>
     </form>
 </div>
