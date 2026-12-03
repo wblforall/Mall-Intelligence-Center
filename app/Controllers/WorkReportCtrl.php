@@ -54,7 +54,7 @@ class WorkReportCtrl extends BaseController
     {
         $emp = $this->currentEmployee();
         if (! $emp || ! $emp['dept_id']) {
-            return redirect()->to('/')->with('error', 'Akun belum terhubung ke karyawan atau departemen.');
+            return redirect()->to('/')->with('error', self::pesanTanpaPeran($emp));
         }
 
         $deptId = (int) $emp['dept_id'];
@@ -551,7 +551,7 @@ class WorkReportCtrl extends BaseController
         $isDeputy = $emp && $this->isDeputy($emp);
         $isDeptHead = $emp && ! empty($emp['dept_id']);
         if (! $isAdmin && ! $isGm && ! $isDeputy && ! $isDeptHead) {
-            return redirect()->to('/work-report')->with('error', 'Akun belum terhubung ke karyawan atau departemen.');
+            return redirect()->to('/')->with('error', self::pesanTanpaPeran($emp));
         }
 
         // Scope: admin & GM semua divisi (bisa filter); Deputy divisinya; Dept Head dept-nya.
@@ -672,6 +672,25 @@ class WorkReportCtrl extends BaseController
             ->join('jabatans j', 'j.id = employees.jabatan_id', 'left')
             ->where('employees.user_id', $uid)
             ->get()->getRowArray();
+    }
+
+    /**
+     * Pesan bagi akun yang tak punya peran Progress Report (bukan GM, Deputy, atau
+     * anggota departemen). Sekretaris GM/CFO (grade 3, tanpa dept) bukan Deputy —
+     * dikenali dari nama jabatan, sama dengan WorkInitiativeModel::KATA_SEKRETARIS
+     * di branch m2 — jadi bukan "belum terhubung", melainkan memang di luar peran.
+     */
+    public static function pesanTanpaPeran(?array $emp): string
+    {
+        if (! $emp) {
+            return 'Akun belum terhubung ke data karyawan. Hubungi HR atau admin.';
+        }
+        $jabatan = mb_strtolower((string) ($emp['jabatan_nama'] ?? ''));
+        if (str_contains($jabatan, 'sekretaris') || str_contains($jabatan, 'secretary')) {
+            return 'Progress Report dikelola GM, Deputy, dan Kepala Departemen. Jabatan '
+                . ($emp['jabatan_nama'] ?? 'Anda') . ' tidak mengelola program kerja.';
+        }
+        return 'Akun belum terhubung ke departemen. Hubungi HR atau admin.';
     }
 
     private function isGm(array $emp): bool
