@@ -44,6 +44,15 @@ class AuthFilter implements FilterInterface
                 return redirect()->to('/')->with('error', 'Akses ditolak. Hanya admin yang diizinkan.');
             }
         }
+
+        // auth:kelola_user — Full Admin ATAU role dengan izin "Kelola User".
+        // Batas tambahan (tak boleh menyentuh/membuat admin) ada di Users controller.
+        if ($arguments && in_array('kelola_user', $arguments)) {
+            $isAdmin = session()->get('role_is_admin') || session()->get('user_role') === 'admin';
+            if (! \App\Libraries\KelolaUser::bolehBuka((bool) $isAdmin, (array) (session()->get('role_perms') ?? []))) {
+                return redirect()->to('/')->with('error', 'Akses ditolak. Butuh izin Kelola User.');
+            }
+        }
     }
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)

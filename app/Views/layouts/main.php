@@ -832,6 +832,11 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
         <a href="<?= base_url('admin/settings') ?>" class="nav-link <?= str_starts_with(uri_string(), 'admin/settings') ? 'active' : '' ?>">
             <i class="bi bi-gear-fill"></i> Pengaturan
         </a>
+        <?php elseif (! empty(session()->get('role_perms')['can_manage_users'])): /* izin Kelola User tanpa Full Admin */ ?>
+        <div class="nav-label">Admin</div>
+        <a href="<?= base_url('users') ?>" class="nav-link <?= str_starts_with(uri_string(), 'users') ? 'active' : '' ?>">
+            <i class="bi bi-people-fill"></i> Users
+        </a>
         <?php endif; ?>
 
     </nav>
