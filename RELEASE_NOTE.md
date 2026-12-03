@@ -1,6 +1,6 @@
-# Release Note — Mall Intelligence Center
+# Release Note — One WBL ERP (sebelumnya Mall Intelligence Center)
 
-> Versi saat ini: **v2.32.0** (November 2026)
+> Versi saat ini: **v2.33.0** (Desember 2026)
 
 **Dikembangkan oleh:**
 IT Department — PT. Wulandari Bangun Laksana Tbk.
@@ -10,6 +10,100 @@ IT Department — PT. Wulandari Bangun Laksana Tbk.
 | Head Developer | Ahmad Affan Ridha |
 | Developer | Mochamad Sa'adillah Effendi |
 | Implementor | Riky Akbar |
+
+---
+
+## Versi 2.33.0
+
+**Tanggal Rilis:** 4 Desember 2026
+
+### Perubahan dari v2.32.0
+
+#### Biaya event dari departemen lain (PO FlowStore)
+
+- Di **Budget Departemen › FlowStore**, baris barang diterima kini bisa ditandai **"Untuk event"**.
+  Usulan event terisi otomatis dari keperluan/keterangan PR/PO; bisa dibiarkan, diganti, atau dikosongkan.
+  Baris yang sudah dicatat bisa diberi tanda lewat tombol **Tandai event**.
+- Biaya tetap dibebankan ke pos budget departemen masing-masing; tanda ini hanya menghitungnya sebagai biaya event.
+- Di event, biaya bertanda masuk Budget Realisasi, margin, **Pengeluaran per penanggung**, Laporan Post Event,
+  dan Perbandingan Event. Tabel baru **Biaya departemen** membandingkan realisasi tiap departemen dengan
+  anggarannya di Budget event; departemen tanpa anggaran ditandai **di luar anggaran**.
+- Event & Promotion dan Visual Merchandiser tetap lewat **Tautkan PO** di Content Event / Dekorasi & VM.
+  Loyalty tidak memakai tanda ini.
+- Perbaikan: **Total Budget event tidak lagi menghitung anggaran Program Loyalty dua kali**
+  (baris salinan "Program Loyalty — Total dari N program" dibuang).
+
+#### Merek One WBL ERP
+
+- Halaman akun (lupa/reset/ganti password), halaman publik (Review Legal pihak kedua, survei EEI, TNA, persetujuan IDP),
+  halaman error, offline, dan email (reset password, akun baru, notifikasi) memakai nama dan logo One WBL ERP.
+- Kop dan kaki semua laporan cetak serta ekspor Excel kini bertuliskan One WBL ERP.
+- PWA: nama aplikasi dan ikon One WBL ERP; cache lama otomatis dibersihkan.
+- **Profil › Tampilan** kini berisi 4 tema yang sama dengan pemilih tema di topbar (Otomatis, Terang, Gelap, WBL).
+- Tema WBL: sisa warna oranye/ungu di Events, Sponsorship, Media Promo, dan Creative menjadi navy/emas;
+  bilah bawah Susun RAB dan detail Activity Log terbaca.
+- Cari menu di sidebar kini menampilkan submenu yang cocok.
+- Tanggal dan nama bulan tampil dalam format Indonesia (Kotak Persetujuan, Creative, Dekorasi & VM, Exhibitor).
+- Angka dan kolom yang terpotong atau bertumpuk di layar 1280 dan HP diperbaiki (Summary event, Summary Bulanan,
+  Sponsorship, Compare Traffic, Revenue Parkir, input traffic, tab FlowStore Budget Departemen).
+- Tombol pilihan yang sedang aktif kini terbaca di semua tema.
+
+#### Human Resources & People Development
+
+- Tambah Karyawan: Divisi ikut tersimpan.
+- Edit Karyawan: Agama, Status Kontrak, Project, dan Status Pernikahan yang ditulis berbeda dari pilihan
+  tidak lagi hilang saat Simpan.
+- Riwayat training karyawan bisa dihapus.
+- IDP/TNA: rekomendasi training muncul lagi (program Dijadwalkan/Berjalan).
+- Survei EEI: tautan publik dan survei internal menolak jawaban di luar periode aktif.
+
+#### Appraisal
+
+- Angka template "perlu review" tidak lagi selalu 0.
+- Penilaian Saya: kartu *Sudah Diteruskan* ikut menampilkan form yang sudah di tahap HR/final.
+
+#### Progress Report
+
+- Sekretaris GM/CFO tidak lagi dianggap Deputy; saat membuka Progress Report mendapat penjelasan peran.
+- Deputy hanya bisa meng-assign program kerja ke departemen di divisinya, dan hanya membuka/mengomentari
+  program kerja divisinya sendiri.
+- Mengganti departemen tujuan lewat Edit ikut memindahkan pemilik program kerja.
+- PIC tampil di detail Dept Head; catatan GM untuk divisi tanpa Deputy tampil di detail program kerja.
+- Badge Pesan GM tidak lagi menghitung balasan Deputy sendiri; membalas menandai pesan GM terbaca.
+- Teks "Inisiatif" diganti "Program kerja".
+
+#### Administrasi pengguna & akses
+
+- Izin **Kelola User** di Roles kini berlaku: pemegangnya bisa membuka menu Users, tetapi tidak bisa
+  membuat/mengubah akun admin atau memasang role admin, dan tidak bisa mengubah role, departemen,
+  atau akses menu akunnya sendiri.
+- Password yang diisi admin untuk user lain bersifat sementara: user wajib menggantinya saat login berikutnya,
+  sesi web dan aplikasi HP-nya diputus.
+- Mengubah centang izin di Roles memaksa pemegang role itu login ulang.
+- Akun sendiri tidak bisa dihapus (pengaman sebelumnya tidak aktif).
+- Teks password awal di Tambah User sesuai kenyataan (acak, tampil sekali setelah Simpan).
+
+#### Legal
+
+- Pihak kedua bisa download dokumen review lewat tautan eksternalnya.
+- Tombol Arsipkan berfungsi; reviewer tetap tersimpan saat review diedit; daftar review menampilkan reviewer.
+- Riwayat Activity Log modul Legal tercatat dengan modul dan aksi yang benar.
+
+#### Events, Creative, Loyalty, Dekorasi & VM, Budget
+
+- Summary Bulanan Event: event yang belum disetujui hanya tampil untuk approver dan pembuatnya.
+- Creative Summary Bulanan: item event hanya tampil di bulan mulai event-nya.
+- Program Loyalty: penanda **Lewat periode** di Program Aktif untuk program yang periodenya sudah berakhir tetapi
+  belum ditutup; evaluasi "Perlu Perbaikan" tidak lagi tertulis "Gagal".
+- Dekorasi & VM: item yang sudah punya realisasi tidak lagi ditandai Lewat deadline.
+- Budget Departemen Realisasi: transaksi bagian realisasi Creative ber-PO juga terkunci dari ubah.
+
+#### Parkir
+
+- Okupansi Intraday: arus masuk per jam diturunkan dari statistik keluar + perubahan okupansi
+  (statistik jam masuk SPI hanya memuat kendaraan yang masih parkir).
+- Rekaman vs SPI: masuk rekaman diambil dari total per jenis kendaraan.
+- Tombol Compare di Parkir Live hanya untuk yang punya akses Kendaraan/Revenue.
 
 ---
 

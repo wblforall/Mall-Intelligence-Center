@@ -7,7 +7,7 @@
  */
 // Naikkan setiap rilis yang mengubah aset (samakan dengan versi rilis). Saat aktif, SEMUA cache
 // yang namanya tidak diawali VERSION dihapus — termasuk cache lama 'mic-v…' dari masa nama MIC.
-const VERSION      = 'onewbl-v2.32.1';
+const VERSION      = 'onewbl-v2.33.0';
 const STATIC_CACHE = `${VERSION}-static`;
 
 // Path relatif terhadap lokasi sw.js (folder public/).

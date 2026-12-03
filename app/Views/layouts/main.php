@@ -867,7 +867,7 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
         </a>
     </div>
     <div class="sb-versi">
-        v2.32.0 &nbsp;·&nbsp; © 2026 IT Dept WBL
+        v2.33.0 &nbsp;·&nbsp; © 2026 IT Dept WBL
     </div>
 
 </div>
