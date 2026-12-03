@@ -16,7 +16,7 @@ $barCls  = ['ok' => 'ev-bar-ok', 'warn' => 'ev-bar-mid', 'bad' => 'ev-bar-low'][
 
 // Anggaran vs realisasi per modul (angka dari variabel yang sudah ada)
 $avr = [
-    ['Departemen', 'bi-buildings', $deptBudgetTotal, null, null],
+    ['Departemen', 'bi-buildings', $deptBudgetTotal, ($poDept['total'] ?? 0) > 0 ? $poDept['total'] : null, null],   // realisasi = PO FlowStore bertanda event
     ['Program Loyalty', 'bi-star', $loyaltyBudget, $loyaltyBudgetReal, 'loyalty'],
     ['Dekorasi & VM', 'bi-palette', $vmBudget, $vmRealTotal, 'vm'],
     ['Content Event', 'bi-collection-play', $contentBudget, $contentRealisasi, 'content'],
@@ -142,8 +142,9 @@ $avr = [
         <div class="ev-kpi-v ev-<?= $brClass ?>"><?= $rp($totalBudgetReal) ?></div>
         <div class="ev-kpi-s"><?= $totalBudget > 0 ? $budgetRealPct . '% dari total budget' : 'belum ada realisasi' ?></div>
         <?php if ($totalBudget > 0): ?><div class="ev-bar <?= $barCls ?>"><i style="width:<?= $budgetRealPct ?>%"></i></div><?php endif; ?>
-        <?php if ($loyaltyBudgetReal > 0 || $contentRealisasi > 0 || $creativeRealisasiTotal > 0 || $vmRealTotal > 0): ?>
+        <?php if ($loyaltyBudgetReal > 0 || $contentRealisasi > 0 || $creativeRealisasiTotal > 0 || $vmRealTotal > 0 || ($poDept['total'] ?? 0) > 0): ?>
         <div class="ev-kpi-rows">
+            <?php if (($poDept['total'] ?? 0) > 0): ?><div><span><i class="bi bi-buildings me-1"></i>Departemen</span><span><?= $rp($poDept['total']) ?></span></div><?php endif; ?>
             <?php if ($loyaltyBudgetReal > 0): ?><div><span><i class="bi bi-star me-1"></i>Loyalty</span><span><?= $rp($loyaltyBudgetReal) ?></span></div><?php endif; ?>
             <?php if ($vmRealTotal > 0): ?><div><span><i class="bi bi-palette me-1"></i>VM</span><span><?= $rp($vmRealTotal) ?></span></div><?php endif; ?>
             <?php if ($contentRealisasi > 0): ?><div><span><i class="bi bi-collection-play me-1"></i>Content</span><span><?= $rp($contentRealisasi) ?></span></div><?php endif; ?>
@@ -240,6 +241,7 @@ $avr = [
         </table>
         </div>
         <?php endif; ?>
+        <?= view('summary/_biaya_dept', ['poDept' => $poDept ?? null, 'rp' => $rp]) ?>
     </div>
     <div class="ev-panel">
         <div class="ev-panel-h"><h2 class="ev-panel-t"><i class="bi bi-bullseye"></i>Hasil vs Target</h2>

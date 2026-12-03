@@ -19,6 +19,7 @@ if (! empty($_SERVER['QUERY_STRING'])) $kembali .= '?' . $_SERVER['QUERY_STRING'
 $q = fn (array $x = []) => array_filter(array_replace(['tahun' => $tahun, 'status' => $status !== 'baru' ? $status : null, 'bln' => $bln ?: null, 'pos' => $posF ?: null,
     'sup' => $sup !== '' ? $sup : null, 'q' => $cari !== '' ? $cari : null, 'kep' => $kep !== '' ? $kep : null, 'kel' => $kel ? 1 : null], $x), fn ($v) => $v !== null);
 $totalKpi = array_sum(array_column($kpi, 'n'));
+$_labelPos = ($aturanEv['jenis'] ?? '') === 'larang' ? 'Pos budget' : 'Pos budget · Untuk event';
 $modeContoh = $sumber !== 'http';
 $tglMulai = date('j', strtotime($mulai)) . ' ' . substr($BLN[(int) date('n', strtotime($mulai))], 0, 3) . ' ' . date('Y', strtotime($mulai));
 $ringkasRp = fn ($v) => (float) $v >= 1e6 ? 'Rp ' . rtrim(rtrim(number_format($v / 1e6, 1, ',', '.'), '0'), ',') . ' jt' : 'Rp ' . $rp($v);
@@ -68,6 +69,12 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
     <span><strong>Mode usulan:</strong> tidak ada angka masuk Realisasi sebelum Anda menekan <em>Catat</em>. Nilai dibaca apa adanya dari FlowStore (sudah termasuk PPN) dan tidak bisa diubah di sini —
     bila perlu koreksi, pilih <em>Abaikan</em> lalu input manual di tab <a href="<?= $url('realisasi', ['tahun' => $tahun]) ?>">Realisasi</a>.</span>
 </div>
+
+<?php if (($aturanEv['jenis'] ?? '') === 'modul'): ?>
+<div class="bfs-info"><i class="bi bi-calendar-event"></i>
+    <span><?= esc($aturanEv['pesan']) ?> Buka event di menu <a href="<?= base_url('events') ?>">Events</a> → <?= $aturanEv['modul'] === 'vm' ? 'Dekorasi &amp; VM' : 'Content Event' ?> → realisasi → <em>Tautkan PO</em>.</span>
+</div>
+<?php endif; ?>
 
 <div class="bfs-mulai" id="bfsMulai">
     <i class="bi bi-calendar-check"></i>
@@ -207,7 +214,7 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
     <thead><tr>
         <?php if ($canEdit && $status === 'baru'): ?><th class="c-cek"><input type="checkbox" id="bfsSemua" aria-label="Pilih semua yang tampil"></th><?php endif; ?>
         <th>Diterima</th><th>Barang</th><th class="c-qty">Qty</th><th class="c-nilai">Nilai (Rp)</th>
-        <th class="c-pos">Pos budget</th><th class="c-bln">Bulan beban<?= $pisahMal ? ' · Mal' : '' ?></th>
+        <th class="c-pos"><?= $_labelPos ?></th><th class="c-bln">Bulan beban<?= $pisahMal ? ' · Mal' : '' ?></th>
         <?php if ($creative): ?><th class="c-cr" title="Opsional: tautkan biaya BTB ini ke item di modul Creative">Untuk Creative</th><?php endif; ?>
         <th class="c-aksi"></th>
     </tr></thead>
@@ -292,7 +299,7 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
             <span class="bfs-rp <?= $nilai0 ? 'is-nol' : '' ?>" tabindex="0" data-bs-toggle="tooltip" data-bs-title="<?= esc($tip) ?>"><?= $rp($r['nilai_diterima']) ?></span>
             <?php if ($nilai0): ?><span class="bfs-sub bfs-warn">Rp 0 — pakai Abaikan</span><?php endif; ?>
         </td>
-        <td data-l="Pos budget" class="c-pos">
+        <td data-l="<?= $_labelPos ?>" class="c-pos">
             <?php if ($baru && $canEdit): ?>
             <select class="form-select form-select-sm bfs-pos <?= $posPilih ? '' : 'is-kosong' ?>" aria-label="Pos budget" data-rek="<?= (int) ($r['rek']['pos_id'] ?? 0) ?>">
                 <option value="">— Pilih pos —</option>
@@ -302,8 +309,20 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
             <span class="bfs-rekbadge" <?= ($rek && $rek['pos_id'] && $posPilih === (int) $rek['pos_id']) ? '' : 'hidden' ?>
                   tabindex="0" data-bs-toggle="tooltip" data-bs-title="<?= esc(($rek['alasan'] ?? '') . ' · skor ' . (int) ($rek['skor'] ?? 0)) ?>"><i class="bi bi-stars"></i>rekomendasi</span>
             <?php if ($rek && ! $rek['pos_id']): ?><span class="bfs-sub" title="<?= esc($rek['alasan']) ?>"><?= esc(mb_strimwidth($rek['alasan'], 0, 60, '…')) ?></span><?php endif; ?>
+            <?php if (($aturanEv['jenis'] ?? '') === 'modul'): ?>
+            <span class="bfs-sub bfs-evmodul"><i class="bi bi-calendar-event"></i> Untuk event: catat lewat <a href="<?= base_url('events') ?>"><?= $aturanEv['modul'] === 'vm' ? 'Dekorasi &amp; VM' : 'Content Event' ?></a> (Tautkan PO)</span>
+            <?php endif; ?>
+            <?php if (! $r['ev_tolak']): $evSaran = (int) ($r['ev_saran']['event_id'] ?? 0); ?>
+            <div class="bfs-ev">
+                <select class="form-select form-select-sm bfs-ev-sel <?= $r['ev_pilih'] ? '' : 'is-kosong' ?>" aria-label="Untuk event (opsional)" data-pilih="<?= (int) $r['ev_pilih'] ?>" data-saran="<?= $evSaran ?>"></select>
+                <span class="bfs-rekbadge bfs-evbadge" <?= $evSaran && $r['ev_pilih'] === $evSaran ? '' : 'hidden' ?> tabindex="0" data-bs-toggle="tooltip" data-bs-title="<?= esc('Usulan otomatis: ' . ($r['ev_saran']['alasan'] ?? ''), 'attr') ?>"><i class="bi bi-stars"></i>usulan event</span>
+            </div>
+            <?php endif; ?>
             <?php else: ?>
             <?= $r['pem_pos'] ? esc($posNama[$r['pem_pos']] ?? '#' . $r['pem_pos']) : '–' ?>
+            <?php if ($r['ev_label'] && ! $r['ev_tolak'] && $st !== 'baru'): ?>
+            <a class="bfs-evlink" href="<?= esc($r['ev_label']['url'], 'attr') ?>" title="Biaya baris ini dihitung di event ini — buka ringkasan event"><i class="bi bi-calendar-event"></i><?= esc($r['ev_label']['nama']) ?></a>
+            <?php endif; ?>
             <?php endif; ?>
         </td>
         <td data-l="Bulan beban" class="c-bln">
@@ -345,6 +364,9 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
             <?php else: ?>
             <a class="bfs-btn bfs-btn-xs" href="<?= $url('realisasi', ['tahun' => $tahun, 'q' => $r['no_btb']]) ?>" title="Lihat di tab Realisasi"><i class="bi bi-receipt"></i>Realisasi</a>
             <?php endif; ?>
+            <?php if ($canEdit && ! $r['ev_tolak']): ?>
+            <button type="button" class="bfs-btn bfs-btn-xs bfs-tandai-ev" data-id="<?= (int) $r['id_btb_item'] ?>" data-pilih="<?= (int) $r['event_id'] ?>" data-nama="<?= esc($r['nama_barang'], 'attr') ?>"><i class="bi bi-calendar-event"></i><?= (int) $r['event_id'] > 0 ? 'Ubah event' : 'Tandai event' ?></button>
+            <?php endif; ?>
             <?php elseif ($st === 'diabaikan'): ?>
             <span class="bfs-sub" title="Alasan diabaikan"><i class="bi bi-chat-left-text"></i> <?= esc($r['alasan_abaikan']) ?></span>
             <?php if ($canEdit): ?>
@@ -363,6 +385,9 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
             <form method="POST" action="<?= $url('flowstore/tinjau') ?>" class="d-inline"><?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $r['id_btb_item'] ?>"><input type="hidden" name="tahun" value="<?= (int) $tahun ?>"><input type="hidden" name="dept" value="<?= (int) $dept['id'] ?>"><input type="hidden" name="kembali" value="<?= esc($kembali) ?>">
                 <button class="bfs-btn bfs-btn-xs" title="Realisasi dipertahankan apa adanya"><i class="bi bi-check2"></i>Sudah ditinjau</button></form>
+            <?php endif; ?>
+            <?php if ($canEdit && ! $r['ev_tolak'] && $r['realisasi_id']): ?>
+            <button type="button" class="bfs-btn bfs-btn-xs bfs-tandai-ev" data-id="<?= (int) $r['id_btb_item'] ?>" data-pilih="<?= (int) $r['event_id'] ?>" data-nama="<?= esc($r['nama_barang'], 'attr') ?>"><i class="bi bi-calendar-event"></i><?= (int) $r['event_id'] > 0 ? 'Ubah event' : 'Tandai event' ?></button>
             <?php endif; ?>
             <?php endif; ?>
         </td>
@@ -446,6 +471,7 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
 </details>
 <?php endif; ?>
 
+<script type="application/json" id="bfsEventData"><?= json_encode($eventKandidat, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <?php if ($creative): ?>
 <script type="application/json" id="bfsCreativeData"><?= json_encode(['kandidat' => $creative['kandidat']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <?php endif; ?>
@@ -456,6 +482,28 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
     <?= csrf_field() ?><input type="hidden" name="tahun" value="<?= (int) $tahun ?>"><input type="hidden" name="dept" value="<?= (int) $dept['id'] ?>">
     <input type="hidden" name="kembali" value="<?= esc($kembali) ?>"><input type="hidden" name="data" value="">
 </form>
+
+<div class="modal fade" id="mEvent" tabindex="-1" aria-labelledby="mEventJudul" aria-hidden="true">
+<div class="modal-dialog">
+<form method="POST" action="<?= $url('flowstore/event') ?>" class="modal-content" id="bfsFormEvent">
+    <?= csrf_field() ?><input type="hidden" name="tahun" value="<?= (int) $tahun ?>"><input type="hidden" name="dept" value="<?= (int) $dept['id'] ?>">
+    <input type="hidden" name="kembali" value="<?= esc($kembali) ?>"><input type="hidden" name="id" value="">
+    <div class="modal-header"><h6 class="modal-title" id="mEventJudul"><i class="bi bi-calendar-event me-1"></i>Tandai untuk event</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+    <div class="modal-body">
+        <p class="small fw-semibold mb-2" id="bfsEventBarang"></p>
+        <label class="form-label small" for="bfs-event">Untuk event</label>
+        <select id="bfs-event" name="event" class="form-select form-select-sm"></select>
+        <p class="small text-muted mt-2 mb-0">Pencatatan ke pos &amp; bulan budget <?= esc($dept['name']) ?> tidak berubah. Biaya baris ini dihitung sebagai realisasi
+            <?= esc($dept['name']) ?> di event yang dipilih (dibandingkan dengan anggaran departemen di Budget event). Pilih "bukan untuk event" untuk melepas tanda.</p>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-sm btn-primary"><i class="bi bi-check2 me-1"></i>Simpan</button>
+    </div>
+</form>
+</div>
+</div>
 
 <div class="modal fade" id="mAbaikan" tabindex="-1" aria-labelledby="mAbaikanJudul" aria-hidden="true">
 <div class="modal-dialog">

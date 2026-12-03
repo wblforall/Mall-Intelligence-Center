@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ActivityLog;
+use App\Libraries\BiayaEventDept;
 use App\Libraries\BudgetFsCatat;
 use App\Libraries\BudgetFsRekomendasi;
 use App\Libraries\BudgetFsSinkron;
@@ -127,7 +128,7 @@ class BudgetFlowstore extends BudgetDept
         $halMaks = max(1, (int) ceil($total / $perHal));
         $hal = min($hal, $halMaks);
         $rows = $db->query("SELECT f.*, p.id AS pem_id, p.status AS pem_status, p.pos_id AS pem_pos, p.bulan_beban, p.mall AS pem_mall, p.realisasi_id,
-                    p.alasan_abaikan, p.catatan_tinjau, p.creative_scope, p.creative_item_id, p.tautan_modul, p.tautan_id, x.tanggal AS real_tanggal
+                    p.alasan_abaikan, p.catatan_tinjau, p.creative_scope, p.creative_item_id, p.creative_realisasi_id, p.tautan_modul, p.tautan_id, p.event_id, x.tanggal AS real_tanggal
                FROM budget_fs_pemetaan p JOIN fs_btb_item f ON f.id_btb_item = p.id_btb_item
                LEFT JOIN budget_realisasi x ON x.id = p.realisasi_id
               WHERE $where ORDER BY " . ($kel ? "COALESCE(f.keperluan,'') , f.no_mr, " : '') . "f.tanggal_diterima DESC, f.id_btb_item DESC LIMIT " . $perHal . ' OFFSET ' . (($hal - 1) * $perHal), $arg)->getResultArray();
@@ -148,6 +149,10 @@ class BudgetFlowstore extends BudgetDept
         $creative = null;
         if ($deptId === CreativeBiayaFs::deptCcdId()) $creative = $this->siapkanCreative($rows, $tahun);
 
+        // "Untuk event" (semua dept): kandidat event sekitar tahun halaman + usulan dari teks keperluan untuk baris yang belum dipilih.
+        $aturanEv = BiayaEventDept::aturanDept($dept['name']);   // Loyalty: tak ada; E&P / VM: lewat modulnya
+        $eventKandidat = $this->siapkanEvent($rows, $tahun, $aturanEv);
+
         $suppliers = array_column($db->query("SELECT DISTINCT f.nama_supplier s FROM budget_fs_pemetaan p JOIN fs_btb_item f ON f.id_btb_item = p.id_btb_item
             WHERE $lingkup AND f.nama_supplier IS NOT NULL AND f.nama_supplier <> '' ORDER BY s LIMIT 300", $lingkupArg)->getResultArray(), 's');
 
@@ -164,7 +169,7 @@ class BudgetFlowstore extends BudgetDept
         return view('budget_dept/flowstore', $this->konteks($dept, $tahun, 'flowstore') + $extra + [
             'status' => $status, 'bln' => $bln, 'posF' => $posF, 'sup' => $sup, 'cari' => $cari, 'kep' => $kep, 'kel' => $kel, 'kelompok' => $kelompok, 'hal' => $hal, 'halMaks' => $halMaks, 'total' => $total,
             'kpi' => $kpi, 'nilaiBulan' => $nilaiBulan, 'bulanKpi' => $bulanKpi,
-            'rows' => $rows, 'creative' => $creative, 'pos' => $pos, 'posNama' => $posNama, 'suppliers' => $suppliers, 'pisahMal' => $pisahMal,
+            'rows' => $rows, 'creative' => $creative, 'eventKandidat' => $eventKandidat, 'aturanEv' => $aturanEv, 'pos' => $pos, 'posNama' => $posNama, 'suppliers' => $suppliers, 'pisahMal' => $pisahMal,
             'sinkron' => $sink->terakhir($deptId), 'mulai' => $mulai, 'mulaiKhusus' => $sink->mulaiKhusus($deptId), 'sebelumMulai' => $sebelumMulai, 'sumber' => $sink->feed()->mode(), 'siap' => $sink->feed()->siap(),
             'adaCermin' => (bool) $db->table('fs_btb_item')->countAllResults(),
             'divisiDept' => array_keys($sink->petaDivisi($deptId)),
@@ -221,6 +226,46 @@ class BudgetFlowstore extends BudgetDept
         }
         unset($r);
         return ['kandidat' => $kandidat];
+    }
+
+    /**
+     * Kandidat event (Okt tahun lalu s.d. Mar tahun depan) + per baris: ev_pilih (event terpilih / usulan), ev_saran, ev_label (bila
+     * sudah bertanda), ev_tolak (alasan tak bisa ditandai karena sudah tertaut modul lain). @return list<array{id:int,label:string}>
+     */
+    private function siapkanEvent(array &$rows, int $tahun, ?array $aturan = null): array
+    {
+        if ($aturan) {
+            foreach ($rows as &$r) { $r['ev_saran'] = null; $r['ev_pilih'] = 0; $r['ev_label'] = null; $r['ev_tolak'] = $aturan['pesan']; }
+            unset($r);
+            return [];
+        }
+        $be = new BiayaEventDept();
+        $kandidat = $be->kandidat(($tahun - 1) . '-10-01', ($tahun + 1) . '-03-31');
+        $byId = array_column($kandidat, null, 'id');
+        foreach ($rows as &$r) {
+            $eid = $r['event_id'] === null ? null : (int) $r['event_id'];
+            $r['ev_saran'] = null;
+            $r['ev_tolak'] = BiayaEventDept::alasanTolak(['status' => $r['pem_status']] + $r);
+            if ($eid > 0 && ! isset($byId[$eid]) && ($ev = $be->event($eid))) { $byId[$eid] = $ev; $kandidat[] = $ev; }   // event di luar jendela tetap tampil
+            if ($r['pem_status'] === 'baru' && $eid === null && ! $r['ev_tolak']) $r['ev_saran'] = BiayaEventDept::saran($r, $kandidat);
+            $r['ev_pilih'] = $eid > 0 ? $eid : ($eid === null ? (int) ($r['ev_saran']['event_id'] ?? 0) : 0);
+            $r['ev_label'] = $eid > 0 && isset($byId[$eid]) ? ['nama' => $byId[$eid]['name'], 'url' => base_url('events/' . $eid . '/summary')] : null;
+        }
+        unset($r);
+        usort($kandidat, fn ($a, $b) => [$a['start_date'], $a['name']] <=> [$b['start_date'], $b['name']]);
+        return array_map(fn ($e) => ['id' => (int) $e['id'], 'label' => BiayaEventDept::label($e)], $kandidat);
+    }
+
+    /** "Tandai event" untuk baris yang sudah dicatat (atau perlu ditinjau): beri / ubah / lepas tanpa membatalkan pencatatan pos. */
+    public function tandaiEvent()
+    {
+        $dept = $this->deptFsUbah();
+        if (! $dept) return $this->tolak();
+        $back = $this->kembali($dept);
+        $id = (int) $this->request->getPost('id');
+        $ev = (int) $this->request->getPost('event');
+        [$ok, $pesan] = (new BiayaEventDept())->tandai($id, (int) $dept['id'], $ev ?: 0, (int) session()->get('user_id'));
+        return $back->with($ok ? 'success' : 'error', esc($pesan));
     }
 
     // ── Sinkron ──────────────────────────────────────────────────────
@@ -291,6 +336,14 @@ class BudgetFlowstore extends BudgetDept
                 [$upd['creative_scope'], $upd['creative_item_id']] = CreativeBiayaFs::urai($cr);
             }
         }
+        // Untuk event (semua dept): '' / 0 = dipilih "bukan untuk event"; aturan hitung ganda diperiksa lagi saat Catat.
+        $ev = $this->request->getPost('event');
+        if ($ev !== null) {
+            $ev = (int) $ev;
+            if ($ev > 0 && ($a = BiayaEventDept::aturanDept($dept['name']))) return $this->json(422, ['ok' => false, 'pesan' => $a['pesan']]);
+            if ($ev > 0 && ! (new BiayaEventDept($db))->event($ev)) return $this->json(422, ['ok' => false, 'pesan' => 'Event tidak ditemukan.']);
+            $upd['event_id'] = $ev; $upd['event_oleh'] = (int) session()->get('user_id'); $upd['event_pada'] = date('Y-m-d H:i:s');
+        }
         $db->table('budget_fs_pemetaan')->where('id', $p['id'])->where('status', 'baru')->update($upd);
         return $this->json(200, ['ok' => true]);
     }
@@ -312,13 +365,14 @@ class BudgetFlowstore extends BudgetDept
         if (! is_array($in) || ! $in) return $back->with('error', 'Tidak ada item yang dikirim.');
         $in = array_slice($in, 0, 200);
 
-        $ok = 0; $lewat = [];
+        $ok = 0; $lewat = []; $catatan = [];
         foreach ($in as $x) {
             if (! is_array($x)) continue;
             [$berhasil, $pesan] = $this->catatSatu($dept, $tahun, $x);
-            if ($berhasil) $ok++; else $lewat[] = $pesan;
+            if ($berhasil) { $ok++; if ($pesan !== '') $catatan[] = $pesan; } else $lewat[] = $pesan;
         }
         $kembali = $back;
+        if ($catatan) $kembali = $kembali->with('error', esc(implode(' ', array_slice($catatan, 0, 3))));
         if ($lewat) {
             $ringkas = implode(' ', array_slice(array_unique($lewat), 0, 4)) . (count($lewat) > 4 ? ' …' : '');
             $kembali = $kembali->with('warning', ($ok ? $ok . ' item dicatat. ' : '') . count($lewat) . ' item dilewati: ' . esc($ringkas));
@@ -359,7 +413,20 @@ class BudgetFlowstore extends BudgetDept
                 $cref = CreativeBiayaFs::urai($cr);
             }
         }
-        [$ok, $pesan] = (new BudgetFsCatat($db))->satu($dept, $tahun, $x, (int) session()->get('user_id'), $cref);
+        // Untuk event (opsional, semua dept). Satu baris = satu event; tidak boleh bersamaan dengan tautan Creative (hitung ganda).
+        $ev = array_key_exists('event', $x) ? (int) $x['event'] : null;
+        $be = new BiayaEventDept($db);
+        if ($ev > 0) {
+            if ($a = BiayaEventDept::aturanDept($dept['name'])) return [false, '#' . $id . ': ' . $a['pesan']];
+            if ($cref && $cref[1] > 0) return [false, '#' . $id . ': pilih salah satu — "Untuk Creative" atau "Untuk event", bukan keduanya.'];
+            if (! $be->event($ev)) return [false, '#' . $id . ': event tidak ditemukan.'];
+        }
+        $uid = (int) session()->get('user_id');
+        [$ok, $pesan] = (new BudgetFsCatat($db))->satu($dept, $tahun, $x, $uid, $cref);
+        if ($ok && $ev !== null) {
+            [$okEv, $pesanEv] = $be->tandai($id, (int) $dept['id'], $ev, $uid);
+            if (! $okEv) return [true, '#' . $id . ' dicatat, tetapi tanda event tidak tersimpan: ' . $pesanEv];
+        }
         return [$ok, $pesan];
     }
 

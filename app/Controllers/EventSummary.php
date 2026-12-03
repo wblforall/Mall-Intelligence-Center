@@ -269,9 +269,12 @@ class EventSummary extends BaseController
         $vmRealisasi     = (new EventVMRealisasiModel())->getGroupedByEvent($eventId);
         $vmRealTotal     = array_sum(array_map(fn($r) => $r['total'] ?? 0, $vmRealisasi));
 
+        // Biaya dept lain: baris PO FlowStore yang ditandai untuk event ini (tab FlowStore Budget Departemen)
+        $poDept          = (new \App\Libraries\BiayaEventDept())->untukEvent($eventId);
+
         $totalBudget     = EventFinanceService::getBudgetTotal($eventId);
-        $totalBudgetReal = $loyaltyBudgetReal + $contentRealisasi + $creativeRealisasiTotal + $vmRealTotal;
-        $penanggung      = \App\Libraries\RealisasiPenanggung::untuk($eventId, (int) $loyaltyBudgetReal, (int) $vmRealTotal);
+        $totalBudgetReal = $loyaltyBudgetReal + $contentRealisasi + $creativeRealisasiTotal + $vmRealTotal + $poDept['total'];
+        $penanggung      = \App\Libraries\RealisasiPenanggung::untuk($eventId, (int) $loyaltyBudgetReal, (int) $vmRealTotal, $poDept);
 
         // KPI derived values
         // Margin pakai biaya REALISASI (aktual), konsisten dgn Laporan Post Event.
@@ -423,6 +426,7 @@ class EventSummary extends BaseController
             'creativeBudget'        => $creativeBudget,
             'creativeRealisasiTotal'=> $creativeRealisasiTotal,
             'penanggung'            => $penanggung ?? [],
+            'poDept'                => $poDept,
             'completions'           => $completions,
             'totalEwalk'            => $totalEwalk,
             'totalPenta'            => $totalPenta,
@@ -598,7 +602,8 @@ class EventSummary extends BaseController
         $creativeRealisasiTotal = (new EventCreativeRealisasiModel())->getTotalByEvent($eventId) + (new \App\Libraries\CreativeBiayaFs())->totalEvent($eventId);
         // Realisasi VM/dekorasi — sebelumnya terlewat dari total (Total Budget sudah termasuk VM).
         $vmRealisasiTotal       = array_sum(array_map(fn($r) => (int) ($r['total'] ?? 0), $vmRealisasi));
-        $totalBudgetReal        = $loyaltyBudgetReal + $contentRealisasiTotal + $creativeRealisasiTotal + $vmRealisasiTotal;
+        $poDept                 = (new \App\Libraries\BiayaEventDept())->untukEvent($eventId);   // PO FlowStore bertanda event (dept lain)
+        $totalBudgetReal        = $loyaltyBudgetReal + $contentRealisasiTotal + $creativeRealisasiTotal + $vmRealisasiTotal + $poDept['total'];
 
         // KPI — Revenue
         $exhibitorModel   = new EventExhibitorModel();
@@ -698,6 +703,7 @@ class EventSummary extends BaseController
             'creativeInsights'       => $creativeInsights,
             'totalBudget'            => $totalBudget,
             'totalBudgetReal'        => $totalBudgetReal,
+            'poDept'                 => $poDept,
             'totalRevenue'           => $totalRevenue,
             'totalDealing'           => $totalDealing,
             'totalSponsorCash'       => $totalSponsorCash,

@@ -485,20 +485,13 @@ class EventLoyaltyCtrl extends BaseController
             $total += $progBudget;
         }
 
-        $deptId = (int)session()->get('dept_id');
-        if (! $deptId) return;
-
+        // Anggaran program sudah dihitung dari event_loyalty_programs.budget. Dulu di sini juga ditulis baris cermin
+        // "Program Loyalty — Total dari N program" ke event_budgets (Other Cost) sehingga Total Budget event terhitung dua
+        // kali, dan semua baris Other Cost dept penyunting untuk event ini ikut terhapus. Sekarang hanya baris cermin lama
+        // yang dibuang (4 Des 2026).
         $model = new EventBudgetModel();
-        $model->where('event_id', $eventId)->where('department_id', $deptId)->delete();
-        if ($total > 0) {
-            $model->insert([
-                'event_id'      => $eventId,
-                'department_id' => $deptId,
-                'kategori'      => 'Program Loyalty',
-                'keterangan'    => 'Total dari ' . count($programs) . ' program',
-                'jumlah'        => $total,
-                'created_by'    => $this->currentUser()['id'],
-            ]);
+        foreach ($model->where('event_id', $eventId)->where('kategori', EventBudgetModel::KATEGORI_CERMIN_LOYALTY)->findAll() as $b) {
+            if (EventBudgetModel::cerminLoyalty($b)) $model->delete($b['id']);
         }
     }
 }
