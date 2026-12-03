@@ -53,7 +53,7 @@ class LegalPsmGudangController extends BaseController
         $data['created_by']         = session()->get('user_id');
 
         $id = $this->model->insert($data);
-        ActivityLog::write('legal_psm_gudang', 'create', $id, $data['nama_penyewa'] . ' — ' . $data['nomor_psm']);
+        ActivityLog::write('create', 'legal_psm_gudang', $id, $data['nama_penyewa'] . ' — ' . $data['nomor_psm']);
         return redirect()->to('/legal/psm-gudang/' . $id)->with('success', 'PSM Gudang berhasil disimpan.');
     }
 
@@ -93,7 +93,7 @@ class LegalPsmGudangController extends BaseController
         $data['periode_pembayaran'] = $data['periode_pembayaran'] ?: null;
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_psm_gudang', 'update', $id, $data['nama_penyewa'] . ' — ' . $data['nomor_psm']);
+        ActivityLog::write('update', 'legal_psm_gudang', $id, $data['nama_penyewa'] . ' — ' . $data['nomor_psm']);
         return redirect()->to('/legal/psm-gudang/' . $id)->with('success', 'PSM Gudang diperbarui.');
     }
 
@@ -114,7 +114,7 @@ class LegalPsmGudangController extends BaseController
             foreach ($docModel->getForEntity('psm_gudang', $id) as $doc) {
                 $docModel->deleteWithFile($doc['id']);
             }
-            ActivityLog::write('legal_psm_gudang', 'delete', $id, $row['nama_penyewa'] . ' — ' . $row['nomor_psm']);
+            ActivityLog::write('delete', 'legal_psm_gudang', $id, $row['nama_penyewa'] . ' — ' . $row['nomor_psm']);
             return redirect()->to('/legal/psm-gudang')->with('success', 'PSM Gudang dihapus.');
         }
         return redirect()->to('/legal/psm-gudang')->with('error', 'Gagal menghapus PSM Gudang.');

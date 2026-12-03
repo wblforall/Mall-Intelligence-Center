@@ -76,7 +76,7 @@ class LegalReviewController extends BaseController
         $reviewerIds = $this->request->getPost('reviewer_ids') ?? [];
         $this->saveAssignees($id, (array)$reviewerIds, $userId);
 
-        ActivityLog::write('legal_review', 'create', $id, $data['judul']);
+        ActivityLog::write('create', 'legal_review', $id, $data['judul']);
         return redirect()->to('/legal/reviews/' . $id)->with('success', 'Review kontrak berhasil dibuat.');
     }
 
@@ -130,7 +130,7 @@ class LegalReviewController extends BaseController
         $this->saveAssignees($id, (array)$reviewerIds, session()->get('user_id'));
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_review', 'update', $id, $data['judul']);
+        ActivityLog::write('update', 'legal_review', $id, $data['judul']);
         return redirect()->to('/legal/reviews/' . $id)->with('success', 'Review diperbarui.');
     }
 
@@ -148,7 +148,7 @@ class LegalReviewController extends BaseController
         $db->table('legal_review_comments')->where('review_id', $id)->delete();
         $this->model->delete($id);
 
-        ActivityLog::write('legal_review', 'delete', $id, $review['judul']);
+        ActivityLog::write('delete', 'legal_review', $id, $review['judul']);
         return redirect()->to('/legal/reviews')->with('success', 'Review dihapus.');
     }
 
@@ -171,7 +171,7 @@ class LegalReviewController extends BaseController
         $this->saveVersion($id, $file, $this->request->getPost('catatan_perubahan'), $userId);
         $this->model->update($id, ['status' => 'in_review']);
 
-        ActivityLog::write('legal_review', 'upload_version', $id, $review['judul']);
+        ActivityLog::write('upload_version', 'legal_review', $id, $review['judul']);
         return redirect()->back()->with('success', 'Versi baru diupload. Status berubah ke In Review.');
     }
 
@@ -197,7 +197,7 @@ class LegalReviewController extends BaseController
         ]);
 
         $this->model->update($id, ['updated_at' => date('Y-m-d H:i:s')]);
-        ActivityLog::write('legal_review', 'comment', $id, $review['judul']);
+        ActivityLog::write('comment', 'legal_review', $id, $review['judul']);
         return redirect()->back()->with('success', 'Komentar ditambahkan.');
     }
 
@@ -218,7 +218,7 @@ class LegalReviewController extends BaseController
             'tipe'       => 'request_revision',
         ]);
         $this->model->update($id, ['status' => 'revision']);
-        ActivityLog::write('legal_review', 'request_revision', $id, $review['judul']);
+        ActivityLog::write('request_revision', 'legal_review', $id, $review['judul']);
         return redirect()->back()->with('success', 'Permintaan revisi dikirim.');
     }
 
@@ -238,7 +238,7 @@ class LegalReviewController extends BaseController
             'tipe'       => 'mark_final',
         ]);
         $this->model->update($id, ['status' => 'final']);
-        ActivityLog::write('legal_review', 'mark_final', $id, $review['judul']);
+        ActivityLog::write('mark_final', 'legal_review', $id, $review['judul']);
         return redirect()->back()->with('success', 'Dokumen ditandai Final.');
     }
 
@@ -253,7 +253,7 @@ class LegalReviewController extends BaseController
         if ($review['ext_link_active']) {
             $this->model->update($id, ['ext_link_active' => 0]);
         }
-        ActivityLog::write('legal_review', 'mark_signed', $id, $review['judul']);
+        ActivityLog::write('mark_signed', 'legal_review', $id, $review['judul']);
         return redirect()->back()->with('success', 'Kontrak ditandai Signed. Link eksternal dinonaktifkan.');
     }
 
@@ -263,7 +263,7 @@ class LegalReviewController extends BaseController
         $extPartyName = trim($this->request->getPost('ext_party_name'));
         $this->model->update($id, ['ext_party_name' => $extPartyName ?: null]);
         $token = $this->model->generateExtToken($id);
-        ActivityLog::write('legal_review', 'generate_link', $id, 'Token generated');
+        ActivityLog::write('generate_link', 'legal_review', $id, 'Token generated');
         return redirect()->back()->with('success', 'Link eksternal dibuat: ' . base_url('legal/ext/' . $token));
     }
 
@@ -273,7 +273,7 @@ class LegalReviewController extends BaseController
         $review = $this->model->find($id);
         $newVal = $review['ext_link_active'] ? 0 : 1;
         $this->model->update($id, ['ext_link_active' => $newVal]);
-        ActivityLog::write('legal_review', $newVal ? 'enable_link' : 'disable_link', $id, $review['judul']);
+        ActivityLog::write($newVal ? 'enable_link' : 'disable_link', 'legal_review', $id, $review['judul']);
         return redirect()->back()->with('success', $newVal ? 'Link diaktifkan.' : 'Link dinonaktifkan.');
     }
 

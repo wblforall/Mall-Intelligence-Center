@@ -54,7 +54,7 @@ class LegalSpkController extends BaseController
         $data['created_by']  = session()->get('user_id');
 
         $id = $this->model->insert($data);
-        ActivityLog::write('legal_spk', 'create', $id, $data['nama_vendor'] . ' — ' . $data['nomor_spk']);
+        ActivityLog::write('create', 'legal_spk', $id, $data['nama_vendor'] . ' — ' . $data['nomor_spk']);
         return redirect()->to('/legal/spk/' . $id)->with('success', 'SPK berhasil disimpan.');
     }
 
@@ -102,7 +102,7 @@ class LegalSpkController extends BaseController
         $data['pic_user_id'] = $data['pic_user_id'] ?: null;
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_spk', 'update', $id, $data['nama_vendor'] . ' — ' . $data['nomor_spk']);
+        ActivityLog::write('update', 'legal_spk', $id, $data['nama_vendor'] . ' — ' . $data['nomor_spk']);
         return redirect()->to('/legal/spk/' . $id)->with('success', 'SPK diperbarui.');
     }
 
@@ -123,7 +123,7 @@ class LegalSpkController extends BaseController
             foreach ($docModel->getForEntity('spk', $id) as $doc) {
                 $docModel->deleteWithFile($doc['id']);
             }
-            ActivityLog::write('legal_spk', 'delete', $id, $row['nama_vendor'] . ' — ' . $row['nomor_spk']);
+            ActivityLog::write('delete', 'legal_spk', $id, $row['nama_vendor'] . ' — ' . $row['nomor_spk']);
             return redirect()->to('/legal/spk')->with('success', 'SPK dihapus.');
         }
         return redirect()->to('/legal/spk')->with('error', 'Gagal menghapus SPK.');

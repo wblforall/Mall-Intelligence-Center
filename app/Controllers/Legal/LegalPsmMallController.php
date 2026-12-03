@@ -55,7 +55,7 @@ class LegalPsmMallController extends BaseController
         $data['created_by']         = session()->get('user_id');
 
         $id = $this->model->insert($data);
-        ActivityLog::write('legal_psm_mall', 'create', $id, $data['nama_tenant'] . ' — ' . $data['nomor_psm']);
+        ActivityLog::write('create', 'legal_psm_mall', $id, $data['nama_tenant'] . ' — ' . $data['nomor_psm']);
         return redirect()->to('/legal/psm-mall/' . $id)->with('success', 'PSM Mall berhasil disimpan.');
     }
 
@@ -96,7 +96,7 @@ class LegalPsmMallController extends BaseController
         $data['periode_pembayaran'] = $data['periode_pembayaran'] ?: null;
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_psm_mall', 'update', $id, $data['nama_tenant'] . ' — ' . $data['nomor_psm']);
+        ActivityLog::write('update', 'legal_psm_mall', $id, $data['nama_tenant'] . ' — ' . $data['nomor_psm']);
         return redirect()->to('/legal/psm-mall/' . $id)->with('success', 'PSM Mall diperbarui.');
     }
 
@@ -117,7 +117,7 @@ class LegalPsmMallController extends BaseController
             foreach ($docModel->getForEntity('psm_mall', $id) as $doc) {
                 $docModel->deleteWithFile($doc['id']);
             }
-            ActivityLog::write('legal_psm_mall', 'delete', $id, $row['nama_tenant'] . ' — ' . $row['nomor_psm']);
+            ActivityLog::write('delete', 'legal_psm_mall', $id, $row['nama_tenant'] . ' — ' . $row['nomor_psm']);
             return redirect()->to('/legal/psm-mall')->with('success', 'PSM Mall dihapus.');
         }
         return redirect()->to('/legal/psm-mall')->with('error', 'Gagal menghapus PSM Mall.');

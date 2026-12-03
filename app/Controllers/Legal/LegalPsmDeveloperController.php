@@ -53,7 +53,7 @@ class LegalPsmDeveloperController extends BaseController
         $data['created_by'] = session()->get('user_id');
 
         $id = $this->model->insert($data);
-        ActivityLog::write('legal_psm_developer', 'create', $id, $data['nama_developer'] . ' — ' . $data['nomor_psm']);
+        ActivityLog::write('create', 'legal_psm_developer', $id, $data['nama_developer'] . ' — ' . $data['nomor_psm']);
         return redirect()->to('/legal/psm-developer/' . $id)->with('success', 'PSM Developer berhasil disimpan.');
     }
 
@@ -92,7 +92,7 @@ class LegalPsmDeveloperController extends BaseController
         $data['mall_id'] = $data['mall_id'] ?: null;
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_psm_developer', 'update', $id, $data['nama_developer'] . ' — ' . $data['nomor_psm']);
+        ActivityLog::write('update', 'legal_psm_developer', $id, $data['nama_developer'] . ' — ' . $data['nomor_psm']);
         return redirect()->to('/legal/psm-developer/' . $id)->with('success', 'PSM Developer diperbarui.');
     }
 
@@ -113,7 +113,7 @@ class LegalPsmDeveloperController extends BaseController
             foreach ($docModel->getForEntity('psm_developer', $id) as $doc) {
                 $docModel->deleteWithFile($doc['id']);
             }
-            ActivityLog::write('legal_psm_developer', 'delete', $id, $row['nama_developer'] . ' — ' . $row['nomor_psm']);
+            ActivityLog::write('delete', 'legal_psm_developer', $id, $row['nama_developer'] . ' — ' . $row['nomor_psm']);
             return redirect()->to('/legal/psm-developer')->with('success', 'PSM Developer dihapus.');
         }
         return redirect()->to('/legal/psm-developer')->with('error', 'Gagal menghapus PSM Developer.');

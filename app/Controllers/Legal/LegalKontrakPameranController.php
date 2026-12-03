@@ -54,7 +54,7 @@ class LegalKontrakPameranController extends BaseController
         $data['created_by']   = session()->get('user_id');
 
         $id = $this->model->insert($data);
-        ActivityLog::write('legal_kontrak_pameran', 'create', $id, $data['nama_event'] . ' — ' . $data['nomor_kontrak']);
+        ActivityLog::write('create', 'legal_kontrak_pameran', $id, $data['nama_event'] . ' — ' . $data['nomor_kontrak']);
         return redirect()->to('/legal/kontrak-pameran/' . $id)->with('success', 'Kontrak Pameran berhasil disimpan.');
     }
 
@@ -94,7 +94,7 @@ class LegalKontrakPameranController extends BaseController
         $data['lokasi_area'] = $data['lokasi_area'] ?: null;
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_kontrak_pameran', 'update', $id, $data['nama_event'] . ' — ' . $data['nomor_kontrak']);
+        ActivityLog::write('update', 'legal_kontrak_pameran', $id, $data['nama_event'] . ' — ' . $data['nomor_kontrak']);
         return redirect()->to('/legal/kontrak-pameran/' . $id)->with('success', 'Kontrak Pameran diperbarui.');
     }
 
@@ -115,7 +115,7 @@ class LegalKontrakPameranController extends BaseController
             foreach ($docModel->getForEntity('kontrak_pameran', $id) as $doc) {
                 $docModel->deleteWithFile($doc['id']);
             }
-            ActivityLog::write('legal_kontrak_pameran', 'delete', $id, $row['nama_event'] . ' — ' . $row['nomor_kontrak']);
+            ActivityLog::write('delete', 'legal_kontrak_pameran', $id, $row['nama_event'] . ' — ' . $row['nomor_kontrak']);
             return redirect()->to('/legal/kontrak-pameran')->with('success', 'Kontrak Pameran dihapus.');
         }
         return redirect()->to('/legal/kontrak-pameran')->with('error', 'Gagal menghapus Kontrak Pameran.');
