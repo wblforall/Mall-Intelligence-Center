@@ -224,7 +224,7 @@ class Users extends BaseController
 
     public function delete(int $id)
     {
-        if ($id === session()->get('user_id')) {
+        if (\App\Libraries\AksesAkunSendiri::akunSendiri($id, session()->get('user_id'))) {
             return redirect()->to('/users')->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
         $user = (new UserModel())->find($id);
