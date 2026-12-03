@@ -466,6 +466,9 @@ class BudgetDept extends BaseController
         if ($id) {
             $lama = $model->where('id', $id)->where('dept_id', $deptId)->first();
             if (! $lama) return $back->with('error', 'Transaksi tidak ditemukan.');
+            // Sama dengan hapus: bagian realisasi Creative ber-PO hanya diubah dari modul Creative,
+            // supaya nilai Creative, PO FlowStore, dan budget tetap sama.
+            if ($this->milikCreativePo($id)) return $back->with('error', 'Transaksi ini bagian dari realisasi Creative yang menautkan PO FlowStore. Ubah entri realisasinya di modul Creative.');
         }
 
         $pos = (new BudgetPosModel())->milik((int) ($p['pos_id'] ?? 0), $deptId);
@@ -526,6 +529,17 @@ class BudgetDept extends BaseController
         return $back->with('success', $pesan);
     }
 
+    /** Transaksi budget ini hasil realisasi Creative yang menautkan PO FlowStore (dikelola dari modul Creative). */
+    private function milikCreativePo(int $realisasiId): bool
+    {
+        try {
+            return db_connect()->table('budget_fs_pemetaan')->where('realisasi_id', $realisasiId)
+                ->where('creative_realisasi_id IS NOT NULL')->countAllResults() > 0;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     public function hapusRealisasi(int $id)
     {
         $dept = $this->deptUntukUbah();
@@ -538,10 +552,7 @@ class BudgetDept extends BaseController
 
         $db = db_connect();
         // Bagian realisasi Creative ber-PO: dilepas dari Creative (hapus entrinya), supaya nilai Creative & budget tetap sama.
-        try {
-            $milikCr = $db->table('budget_fs_pemetaan')->where('realisasi_id', $id)->where('creative_realisasi_id IS NOT NULL')->countAllResults();
-        } catch (\Throwable $e) { $milikCr = 0; }
-        if ($milikCr) return $back->with('error', 'Transaksi ini bagian dari realisasi Creative yang menautkan PO FlowStore. Hapus entri realisasinya di modul Creative; transaksi ini ikut terhapus.');
+        if ($this->milikCreativePo($id)) return $back->with('error', 'Transaksi ini bagian dari realisasi Creative yang menautkan PO FlowStore. Hapus entri realisasinya di modul Creative; transaksi ini ikut terhapus.');
 
         $db->transStart();
         $model->delete($id);

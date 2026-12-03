@@ -121,6 +121,8 @@ $_qBulan = fn (int $m) => array_filter(['tahun' => $tahun, 'bulan' => $m ?: null
         <td class="text-nowrap text-end">
             <?php if (($r['sumber'] ?? '') === 'event'): ?>
             <a href="<?= base_url('events/' . $r['event_id'] . '/content#item-' . $r['item_id']) ?>" class="btn btn-sm btn-link p-0" title="Buka di Event Content"><i class="bi bi-box-arrow-up-right"></i></a>
+            <?php elseif (! empty($r['milik_creative'])): ?>
+            <span class="text-body-secondary" title="Bagian realisasi Creative yang menautkan PO FlowStore — ubah/hapus dari modul Creative" aria-label="Terkunci: ubah/hapus dari modul Creative"><i class="bi bi-lock"></i></span>
             <?php else: ?>
             <button type="button" class="btn btn-sm btn-link p-0 me-2" title="Ubah" aria-label="Ubah"
                     data-bs-toggle="modal" data-bs-target="#mTx"

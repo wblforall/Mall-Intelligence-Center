@@ -54,6 +54,18 @@ class BudgetRealisasiModel extends Model
         }
         $rows = $q->orderBy('x.tanggal', 'DESC')->orderBy('x.id', 'DESC')->get()->getResultArray();
 
+        // Tandai transaksi bagian realisasi Creative ber-PO (ubah/hapus hanya dari modul Creative).
+        $ids = array_map('intval', array_column($rows, 'id'));
+        $milikCr = [];
+        if ($ids && $this->db->tableExists('budget_fs_pemetaan')) {
+            foreach ($this->db->table('budget_fs_pemetaan')->select('realisasi_id')->whereIn('realisasi_id', $ids)
+                         ->where('creative_realisasi_id IS NOT NULL')->get()->getResultArray() as $m) {
+                $milikCr[(int) $m['realisasi_id']] = true;
+            }
+        }
+        foreach ($rows as &$r) $r['milik_creative'] = isset($milikCr[(int) $r['id']]);
+        unset($r);
+
         // Realisasi dari Event Content tampil (hanya baca) di daftar yang sama.
         $cariL = mb_strtolower($cari);
         foreach ($this->dariEvent($deptId, substr($dari, 0, 7), substr($sampai, 0, 7)) as $x) {
