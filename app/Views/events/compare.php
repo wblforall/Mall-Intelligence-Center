@@ -99,6 +99,7 @@ $rows = [
     ['— Content Realisasi', 'contentReal', 'rp', false],
     ['— Creative Budget', 'creativeBudget', 'rp', false],
     ['— Creative Realisasi', 'creativeReal', 'rp', false],
+    ['— Departemen lain (PO bertanda event)', 'deptPoReal', 'rp', false],
     // Profitability
     ['section' => 'Profitabilitas'],
     ['Profit (Revenue − Budget)', 'profit', 'rp', true],

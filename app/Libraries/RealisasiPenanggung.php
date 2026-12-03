@@ -10,12 +10,14 @@ namespace App\Libraries;
  * Sumber (sama dengan total realisasi di Summary event):
  *  - Content Event: event_content_realisasi, pos = pos item / pos event (dept pemilik pos);
  *  - Creative: BTB FlowStore tertaut ke item Creative event (pos dari budget_realisasi CCD) + entri manual tanpa PO;
- *  - Loyalty & Dekorasi/VM: belum berpos — satu baris per modul.
+ *  - Loyalty & Dekorasi/VM: belum berpos — satu baris per modul;
+ *  - Dept mana pun: baris PO FlowStore yang ditandai untuk event ini di tab FlowStore Budget Departemen (BiayaEventDept),
+ *    per dept · pos; dept tanpa anggaran di event = "di luar anggaran". $poDept = hasil BiayaEventDept::untukEvent() bila sudah ada.
  */
 class RealisasiPenanggung
 {
     /** @return list<array{penanggung:string,pos:?string,sumber:string,nilai:int}> urut nilai terbesar */
-    public static function untuk(int $eventId, int $loyalty, int $vm): array
+    public static function untuk(int $eventId, int $loyalty, int $vm, ?array $poDept = null): array
     {
         $db = db_connect();
         $out = [];
@@ -58,6 +60,11 @@ class RealisasiPenanggung
             foreach ($entri as $e) if (! isset($berPo[(int) $e['id']])) $manual += (float) $e['nilai'];
             $tambah($namaCcd, null, 'Creative · dicatat manual', $manual);
         } catch (\Throwable $e) { /* migrasi PO belum jalan: dilewati */ }
+
+        // PO FlowStore bertanda event (semua dept) — baris tertaut Content/VM/Creative tidak ikut (sudah terhitung di atas)
+        foreach (BiayaEventDept::barisPenanggung($poDept ?? (new BiayaEventDept($db))->untukEvent($eventId)) as $r) {
+            $tambah($r['penanggung'], $r['pos'], $r['sumber'], (float) $r['nilai']);
+        }
 
         $tambah('Loyalty', null, 'Program Loyalty (voucher & hadiah)', $loyalty);
         $tambah('Dekorasi & VM', null, 'Dekorasi & VM', $vm);

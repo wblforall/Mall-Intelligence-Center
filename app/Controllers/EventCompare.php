@@ -100,7 +100,8 @@ class EventCompare extends BaseController
             (new EventVMRealisasiModel())->getGroupedByEvent($eventId)));
         $contentReal     = (new EventContentRealisasiModel())->getTotalByEvent($eventId);
         $creativeReal    = (new EventCreativeRealisasiModel())->getTotalByEvent($eventId) + (new \App\Libraries\CreativeBiayaFs())->totalEvent($eventId);
-        $totalBudgetReal = $loyaltyReal + $vmRealTotal + $contentReal + $creativeReal;
+        $deptPoReal      = (new \App\Libraries\BiayaEventDept())->totalEvent($eventId);   // PO FlowStore bertanda event (dept lain)
+        $totalBudgetReal = $loyaltyReal + $vmRealTotal + $contentReal + $creativeReal + $deptPoReal;
 
         // Traffic
         $trafficModel = new DailyTrafficModel();
@@ -140,6 +141,7 @@ class EventCompare extends BaseController
             'contentReal'    => $contentReal,
             'creativeBudget' => $creativeBudget,
             'creativeReal'   => $creativeReal,
+            'deptPoReal'     => $deptPoReal,
             'totalTraffic'   => $totalTraffic,
             'trafficEwalk'   => $totalTrafficEwalk,
             'trafficPenta'   => $totalTrafficPenta,

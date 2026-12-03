@@ -999,6 +999,43 @@ $marginPct = $totalRevenue > 0 ? round($profit / $totalRevenue * 100, 1) : 0;
     <?php endif; ?>
 </div>
 
+<?php if (! empty($poDept) && $poDept['total'] > 0): ?>
+<!-- ══ BIAYA DEPARTEMEN (PO FlowStore bertanda event) ══ -->
+<div class="section">
+    <div class="sec-title"><span>Biaya Departemen (PO FlowStore)</span>
+        <span class="sec-sub"><span class="lencana netral">Realisasi Rp <?= number_format($poDept['total'], 0, ',', '.') ?></span></span></div>
+    <table class="main-table">
+    <thead><tr>
+        <th style="width:28px">#</th>
+        <th style="width:26%">Departemen</th>
+        <th>Baris PO</th>
+        <th class="num" style="width:110px">Anggaran</th>
+        <th class="num" style="width:110px">Realisasi</th>
+    </tr></thead>
+    <tbody>
+    <?php foreach ($poDept['dept'] as $i => $d): ?>
+    <tr>
+        <td class="nomor"><?= $i + 1 ?></td>
+        <td style="font-weight:600;color:var(--tinta)"><?= esc($d['dept']) ?>
+            <?php if ($d['di_luar']): ?><div><span class="lencana waspada">di luar anggaran</span></div><?php endif; ?></td>
+        <td><?php foreach ($d['baris'] as $b): ?>
+            <div><?= esc($b['no_po'] ?: $b['no_btb']) ?> · <?= esc($b['nama_barang']) ?><?= $b['pos'] ? ' <span class="subnote">(' . esc($b['pos']) . ')</span>' : '' ?> — Rp <?= number_format($b['nilai'], 0, ',', '.') ?></div>
+            <?php endforeach; ?><?= $d['baris'] ? '' : '<span style="color:var(--redup2)">—</span>' ?></td>
+        <td class="num"><?= $d['anggaran'] > 0 ? 'Rp ' . number_format($d['anggaran'], 0, ',', '.') : '—' ?></td>
+        <td class="num <?= $d['anggaran'] > 0 && $d['realisasi'] > $d['anggaran'] ? 'text-red' : ($d['realisasi'] > 0 ? 'text-green' : '') ?>"><?= $d['realisasi'] > 0 ? 'Rp ' . number_format($d['realisasi'], 0, ',', '.') : '—' ?></td>
+    </tr>
+    <?php endforeach; ?>
+    </tbody>
+    <tfoot><tr>
+        <td colspan="3" style="text-align:right">Total</td>
+        <td class="num"><?= $poDept['anggaran'] > 0 ? 'Rp ' . number_format($poDept['anggaran'], 0, ',', '.') : '—' ?></td>
+        <td class="num">Rp <?= number_format($poDept['total'], 0, ',', '.') ?></td>
+    </tr></tfoot>
+    </table>
+    <div class="subnote" style="margin-top:4px">Baris PO yang ditandai "Untuk event" oleh departemen di Budget Departemen; tetap dibebankan ke pos budget departemen itu. Anggaran = Budget event per departemen.</div>
+</div>
+<?php endif; ?>
+
 <!-- ══ KESIMPULAN & EVALUASI ══ -->
 <?php
 $evalItems = [
