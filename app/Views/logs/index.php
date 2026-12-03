@@ -218,6 +218,16 @@ $moduleBadge = [
 
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
+<style>
+/* Detail log: Sebelum/Sesudah — latar merah/hijau tipis, teks warna isi biasa (dulu merah/hijau pekat:
+   di tema terang/WBL teks sel tabel ikut warna tema sehingga tidak terbaca). */
+.table td.lg-sebelum, .table th.lg-sebelum { --bs-table-bg: rgba(220, 38, 38, .10); --bs-table-color: var(--bs-body-color); font-weight: 500; }
+.table td.lg-sesudah, .table th.lg-sesudah { --bs-table-bg: rgba(22, 163, 74, .11); --bs-table-color: var(--bs-body-color); font-weight: 500; }
+html .table > thead > tr > th.lg-sebelum { background: rgba(220, 38, 38, .14) !important; color: #b91c1c !important; }
+html .table > thead > tr > th.lg-sesudah { background: rgba(22, 163, 74, .15) !important; color: #15803d !important; }
+html[data-theme="dark"] .table > thead > tr > th.lg-sebelum { color: #fca5a5 !important; }
+html[data-theme="dark"] .table > thead > tr > th.lg-sesudah { color: #86efac !important; }
+</style>
 <script>
 function esc(s) {
     return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -270,7 +280,7 @@ function renderDetail(raw) {
             if (changed.length) {
                 html += `<div class="fw-semibold small mb-1 text-danger"><i class="bi bi-arrow-left-right me-1"></i>Perubahan (${changed.length} field)</div>`;
                 html += '<table class="table table-sm table-bordered mb-2" style="font-size:.8rem">';
-                html += '<thead><tr><th style="width:25%;background:var(--c-modal-th-bg)">Field</th><th style="background:#991b1b;color:#fef2f2">Sebelum</th><th style="background:#166534;color:#f0fdf4">Sesudah</th></tr></thead><tbody>';
+                html += '<thead><tr><th style="width:25%;background:var(--c-modal-th-bg)">Field</th><th class="lg-sebelum">Sebelum</th><th class="lg-sesudah">Sesudah</th></tr></thead><tbody>';
                 changed.forEach(k => {
                     const label = k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
                     const bRaw  = before ? before[k] : null;
@@ -279,8 +289,8 @@ function renderDetail(raw) {
                     const aTxt  = (aRaw === null || aRaw === undefined || aRaw === '') ? '<em style="opacity:.6;font-style:italic">kosong</em>' : esc(String(aRaw));
                     html += `<tr>
                         <th style="background:var(--c-modal-th-bg);white-space:nowrap">${esc(label)}</th>
-                        <td style="background:#991b1b;color:#fef2f2;font-weight:500">${bTxt}</td>
-                        <td style="background:#166534;color:#f0fdf4;font-weight:500">${aTxt}</td>
+                        <td class="lg-sebelum">${bTxt}</td>
+                        <td class="lg-sesudah">${aTxt}</td>
                     </tr>`;
                 });
                 html += '</tbody></table>';

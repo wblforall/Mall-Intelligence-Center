@@ -26,7 +26,9 @@
 .ss-grid .w-tot { min-width: 108px; } .ss-grid .w-pos { min-width: 160px; } .ss-grid .w-tgl { min-width: 136px; } .ss-grid .w-aksi { min-width: 92px; }
 .ss-aksi { white-space: nowrap; width: 92px; }
 .ss-aksi .btn { padding: 0 .3rem; line-height: 1.4; }
-.ss-bar { position: sticky; bottom: 0; z-index: 20; background: var(--bs-body-bg); border-top: 1px solid var(--bs-border-color); padding: .6rem 0; }
+/* --bs-body-bg di semua tema = transparent (latar ada di <html>/foto) → bilah butuh latar sendiri agar isi tidak tembus. */
+.ss-bar { position: sticky; bottom: 0; z-index: 20; background: var(--card-bg, #fff); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+          border-top: 1px solid var(--bs-border-color); padding: .6rem .75rem; border-radius: 12px 12px 0 0; }
 </style>
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
