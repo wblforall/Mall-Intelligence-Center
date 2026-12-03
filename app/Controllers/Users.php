@@ -10,6 +10,19 @@ use App\Libraries\ActivityLog;
 
 class Users extends BaseController
 {
+    /**
+     * Non-Full-Admin (pemegang izin Kelola User) tak boleh mengubah akses akunnya
+     * sendiri. Mengembalikan redirect penolakan, atau null bila boleh.
+     */
+    private function tolakBilaAksesSendiri(int $id)
+    {
+        if (\App\Libraries\AksesAkunSendiri::bolehUbahAkses($this->isAdmin(), $id, session()->get('user_id'))) {
+            return null;
+        }
+
+        return redirect()->to('/users')->with('error', 'Akses, role, dan departemen akun sendiri hanya bisa diubah oleh Full Admin.');
+    }
+
     public function index()
     {
         $users = (new UserModel())->orderBy('name')->findAll();
@@ -81,6 +94,10 @@ class Users extends BaseController
             'role_id'       => $roleId ?: null,
             'department_id' => $post['department_id'] ?: null,
         ];
+        if ((($before['role_id'] ?? null) != $data['role_id'] || ($before['department_id'] ?? null) != $data['department_id'])
+            && ($tolak = $this->tolakBilaAksesSendiri($id))) {
+            return $tolak;
+        }
         if (! empty($post['password'])) {
             $data['password'] = password_hash($post['password'], PASSWORD_BCRYPT);
         }
@@ -172,6 +189,7 @@ class Users extends BaseController
     public function bersihkanGrant(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('users/akses')->with('error', 'User tidak ditemukan.');
 
         $db   = db_connect();
@@ -240,6 +258,7 @@ class Users extends BaseController
     public function menuAccess(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
         $db   = db_connect();
         $dept = ! empty($user['department_id'])
@@ -272,6 +291,7 @@ class Users extends BaseController
     public function salinMenuAccess(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
 
         $sumberId = (int) $this->request->getPost('sumber_user_id');
@@ -289,6 +309,7 @@ class Users extends BaseController
     public function saveMenuAccess(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
 
         $postMenus = $this->request->getPost('menus') ?? [];

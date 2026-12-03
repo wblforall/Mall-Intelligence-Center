@@ -23,4 +23,16 @@ final class AksesAkunSendiriTest extends CIUnitTestCase
         $this->assertFalse(AksesAkunSendiri::akunSendiri(0, null));
         $this->assertFalse(AksesAkunSendiri::akunSendiri(0, ''));
     }
+
+    public function testNonAdminTakBolehMengubahAksesAkunSendiri(): void
+    {
+        $this->assertFalse(AksesAkunSendiri::bolehUbahAkses(false, 7, '7'));
+        $this->assertTrue(AksesAkunSendiri::bolehUbahAkses(false, 8, '7'));
+    }
+
+    public function testFullAdminBolehMengubahAksesSiapaPun(): void
+    {
+        $this->assertTrue(AksesAkunSendiri::bolehUbahAkses(true, 7, '7'));
+        $this->assertTrue(AksesAkunSendiri::bolehUbahAkses(true, 8, '7'));
+    }
 }
