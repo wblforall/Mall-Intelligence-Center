@@ -119,6 +119,9 @@ function renderLoyaltyCard(array $p, array $realisasi, bool $canEdit, array $had
     $entries      = $rData['entries'] ?? [];
     $isInactive   = ($p['status'] ?? 'active') === 'inactive';
     $isLocked     = $isStandalone && (bool)($p['locked'] ?? false);
+    $isLewat      = \App\Controllers\LoyaltyCtrl::lewatPeriode($p);
+    $lewatTitle   = $isStandalone ? 'Periode program sudah berakhir — evaluasi & kunci agar pindah ke tab Closed'
+                                  : 'Event sudah berakhir — nonaktifkan program agar pindah ke tab Closed';
     $canManage    = $canEdit && $isStandalone && ! $isLocked;
     $myItems        = $hadiahItems[$pid] ?? [];
     $myVoucherItems = $voucherItems[$pid] ?? [];
@@ -154,6 +157,7 @@ function renderLoyaltyCard(array $p, array $realisasi, bool $canEdit, array $had
         <span class="badge bg-success text-white"><?= esc($p['nama_tenant']) ?></span>
         <?php endif; ?>
         <?php if ($isLocked): ?><span class="badge bg-danger ms-1"><i class="bi bi-lock-fill me-1"></i>Terkunci</span><?php endif; ?>
+        <?php if ($isLewat): ?><span class="badge text-bg-warning ms-1" title="<?= esc($lewatTitle, 'attr') ?>"><i class="bi bi-hourglass-bottom me-1"></i>Lewat periode</span><?php endif; ?>
         <?php if ($isInactive): ?><span class="badge bg-secondary ms-auto">Non-aktif</span><?php endif; ?>
     </div>
     <?php else: ?>
@@ -161,6 +165,7 @@ function renderLoyaltyCard(array $p, array $realisasi, bool $canEdit, array $had
         <i class="bi bi-calendar-event text-warning-emphasis"></i>
         <span class="fw-semibold text-warning-emphasis">Program Event</span>
         <span class="text-warning-emphasis ms-1">· <?= esc($p['event_name']) ?></span>
+        <?php if ($isLewat): ?><span class="badge text-bg-warning ms-1" title="<?= esc($lewatTitle, 'attr') ?>"><i class="bi bi-hourglass-bottom me-1"></i>Lewat periode</span><?php endif; ?>
         <?php if ($isInactive): ?><span class="badge bg-secondary ms-auto">Non-aktif</span><?php endif; ?>
     </div>
     <?php endif; ?>
@@ -1052,6 +1057,14 @@ $renderBagian = function (string $tab, array $bagian, string $kosong) use ($real
 
 <!-- Tab: Program Aktif -->
 <div id="tab-aktif">
+    <?php $cntLewat = count(array_filter(array_merge($internalActive, $tenantActive, $eventOpen), fn($p) => \App\Controllers\LoyaltyCtrl::lewatPeriode($p)));
+    if ($cntLewat > 0): ?>
+    <div class="alert alert-warning py-2 small d-flex align-items-start gap-2">
+        <i class="bi bi-hourglass-bottom mt-1"></i>
+        <div><strong><?= $cntLewat ?> program sudah lewat periode</strong> tetapi belum ditutup (bertanda <em>Lewat periode</em>).
+        Kunci dengan evaluasi akhir (program internal/tenant) atau nonaktifkan (program event) agar pindah ke tab Closed.</div>
+    </div>
+    <?php endif; ?>
     <?php $renderBagian('aktif', [
         ['internal', 'Program Internal', 'bi-star-fill', $internalActive, false],
         ['tenant',   'Kerjasama Tenant', 'bi-shop', $tenantActive, false],

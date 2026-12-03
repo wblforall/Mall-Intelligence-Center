@@ -206,6 +206,21 @@ class LoyaltyCtrl extends BaseController
             && ! (($p['source'] ?? '') === 'standalone' && ! empty($p['locked']));
     }
 
+    /**
+     * Program masih "berjalan" tetapi periodenya sudah lewat (belum dikunci / dinonaktifkan).
+     * Tetap di tab Program Aktif karena masih perlu dievaluasi & dikunci (tab Closed = terkunci/nonaktif),
+     * tetapi diberi penanda. Standalone: tanggal selesai (atau mulai bila tanpa selesai); event: hari terakhir event.
+     */
+    public static function lewatPeriode(array $p, ?string $hariIni = null): bool
+    {
+        if (! self::berjalan($p)) return false;
+        $akhir = ($p['source'] ?? '') === 'event'
+            ? (string) ($p['event_end_date'] ?? '')
+            : (string) (($p['tanggal_selesai'] ?? '') ?: ($p['tanggal_mulai'] ?? ''));
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}/', $akhir)) return false;
+        return substr($akhir, 0, 10) < ($hariIni ?? date('Y-m-d'));
+    }
+
     private function mergePrograms(): array
     {
         $standalone = (new LoyaltyProgramModel())->getAll();
@@ -762,7 +777,8 @@ class LoyaltyCtrl extends BaseController
             $bulan = substr((string)($prog['tanggal_selesai'] ?? '') ?: date('Y-m-d'), 0, 7);
             $am    = new LoyaltySummaryAnalysisModel();
             $cur   = $am->where('bulan', $bulan)->where('source', 's')->where('program_id', $id)->first() ?: [];
-            $statusLabel = ['berhasil' => 'Berhasil', 'sebagian' => 'Sebagian berhasil', 'gagal' => 'Gagal'][$evalStatus] ?? $evalStatus;
+            // Istilah sama dengan pilihan di form kunci & label di Summary/Detail.
+            $statusLabel = ['berhasil' => 'Berhasil', 'sebagian' => 'Sebagian', 'gagal' => 'Perlu Perbaikan'][$evalStatus] ?? $evalStatus;
             $am->saveAnalisa(
                 $bulan, 's', $id, '',
                 $this->currentUser()['id'],
