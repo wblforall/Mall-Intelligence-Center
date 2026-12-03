@@ -1193,6 +1193,9 @@ class PeopleEmployees extends BaseController
         if (! $this->canEditMenu('people_dev') && ! $this->canEditMenu('hr_main')) return redirect()->to('/events')->with('error', 'Akses ditolak.');
         $model = new EmployeeTrainingModel();
         $row   = $model->find($tid);
+        if (! $row || (int) $row['employee_id'] !== $id) {
+            return redirect()->to('/people/employees/' . $id . '#training')->with('error', 'Riwayat training tidak ditemukan.');
+        }
         $model->delete($tid);
 
         if ($row && $row['sertifikat_file']) {

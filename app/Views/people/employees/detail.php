@@ -499,6 +499,7 @@ function appAccessIsiPeran() {
         </td>
         <td class="text-center">
             <form method="POST" action="<?= base_url('people/employees/' . $employee['id'] . '/trainings/' . $t['id'] . '/delete') ?>" onsubmit="return confirm('Hapus riwayat training ini?')">
+                <?= csrf_field() ?>
                 <button class="btn btn-sm btn-link text-danger p-0" title="Hapus"><i class="bi bi-trash"></i></button>
             </form>
         </td>
