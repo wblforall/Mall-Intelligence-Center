@@ -184,7 +184,7 @@ $resign = count(array_filter($employees, fn($e) => $e['status'] === 'resign'));
         </div>
         <div class="col-md-6">
             <label class="form-label small fw-semibold">Divisi <small class="text-muted fw-normal">(isi jika tanpa dept)</small></label>
-            <select id="addDivId" class="form-select" onchange="loadJabatans('addDeptId','addDivId','addJabatanId')">
+            <select name="division_id" id="addDivId" class="form-select" onchange="loadJabatans('addDeptId','addDivId','addJabatanId')">
                 <option value="">— Pilih Divisi —</option>
                 <?php foreach ($divisions as $dv): ?>
                 <option value="<?= $dv['id'] ?>"><?= esc($dv['nama']) ?></option>
