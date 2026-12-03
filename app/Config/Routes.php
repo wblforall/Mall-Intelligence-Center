@@ -837,6 +837,7 @@ $routes->post('budget-dept/flowstore/catat',         'BudgetFlowstore::catat',  
 $routes->post('budget-dept/flowstore/abaikan',       'BudgetFlowstore::abaikan',   ['filter' => 'auth']);
 $routes->post('budget-dept/flowstore/pulihkan',      'BudgetFlowstore::pulihkan',  ['filter' => 'auth']);
 $routes->post('budget-dept/flowstore/tinjau',        'BudgetFlowstore::tinjau',    ['filter' => 'auth']);
+$routes->post('budget-dept/flowstore/event',         'BudgetFlowstore::tandaiEvent', ['filter' => 'auth']);
 $routes->post('budget-dept/flowstore/divisi',        'BudgetFlowstore::simpanDivisi', ['filter' => 'auth']);
 $routes->post('budget-dept/flowstore/divisi/segarkan', 'BudgetFlowstore::segarkanDivisi', ['filter' => 'auth']);
 $routes->post('budget-dept/flowstore/mulai',       'BudgetFlowstore::simpanMulai', ['filter' => 'auth']);

@@ -96,8 +96,61 @@
             mall: tr.querySelector('.bfs-mal')?.value || '',
         };
         if (tr.querySelector('.bfs-cr-tema')) v.creative = tr.querySelector('.bfs-cr-item')?.value || '';   // tautan Creative (dept CCD)
+        const ev = tr.querySelector('.bfs-ev-sel');
+        if (ev) v.event = ev.disabled ? '0' : (ev.value || '0');   // Untuk event (opsional, semua dept)
         return v;
     };
+
+    // ── Untuk event (semua dept): pilihan diisi dari #bfsEventData; usulan otomatis sudah terpilih bila belum ada pilihan. ──
+    const dataEv = (() => { try { return JSON.parse(document.getElementById('bfsEventData')?.textContent || '[]'); } catch (e) { return []; } })();
+    function isiEvent(sel, pilih) {
+        sel.innerHTML = '';
+        sel.appendChild(opsiEv('0', '— bukan untuk event —', !Number(pilih)));
+        dataEv.forEach((e) => sel.appendChild(opsiEv(String(e.id), e.label, String(e.id) === String(pilih))));
+    }
+    const opsiEv = (v, t, pilih) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.title = t; if (pilih) o.selected = true; return o; };
+    function badgeEv(tr) {
+        const sel = tr.querySelector('.bfs-ev-sel'), b = tr.querySelector('.bfs-evbadge');
+        if (!sel) return;
+        sel.classList.toggle('is-kosong', sel.value === '0' || sel.disabled);
+        if (b) b.hidden = sel.disabled || sel.dataset.saran === '0' || sel.value !== sel.dataset.saran;
+    }
+    // Dept CCD: baris yang ditautkan ke item Creative sudah masuk event lewat Creative → "Untuk event" dikunci (cegah hitung ganda).
+    function kunciEvCr(tr) {
+        const sel = tr.querySelector('.bfs-ev-sel'), cr = tr.querySelector('.bfs-cr-item');
+        if (!sel || !cr) return;
+        const terkunci = !!cr.value;
+        sel.disabled = terkunci;
+        sel.title = terkunci ? 'Sudah ditautkan ke item Creative — biayanya masuk event lewat Creative' : '';
+        badgeEv(tr);
+    }
+    tabel.querySelectorAll('tr[data-id] .bfs-ev-sel').forEach((sel) => { isiEvent(sel, sel.dataset.pilih); badgeEv(sel.closest('tr')); });
+    tabel.addEventListener('change', (e) => {
+        const tr = e.target.closest('tr[data-id]');
+        if (!tr) return;
+        if (e.target.classList.contains('bfs-ev-sel')) {
+            badgeEv(tr);
+            kirimDraf(tr.dataset.id, { event: e.target.value });
+        } else if (e.target.classList.contains('bfs-cr-item') || e.target.classList.contains('bfs-cr-tema')) {
+            kunciEvCr(tr);
+        }
+    });
+
+    // Tandai event pada baris yang sudah dicatat (modal; pencatatan pos tidak berubah)
+    const modalEv = document.getElementById('mEvent');
+    tabel.addEventListener('click', (e) => {
+        const b = e.target.closest('.bfs-tandai-ev');
+        if (!b || !modalEv) return;
+        const f = document.getElementById('bfsFormEvent');
+        f.elements['id'].value = b.dataset.id;
+        isiEvent(f.elements['event'], b.dataset.pilih || '0');
+        document.getElementById('bfsEventBarang').textContent = b.dataset.nama || '';
+        bootstrap.Modal.getOrCreateInstance(modalEv).show();
+    });
+    document.getElementById('bfsFormEvent')?.addEventListener('submit', (e) => {
+        if (e.target.dataset.kirim) { e.preventDefault(); return; }
+        e.target.dataset.kirim = '1';
+    });
 
     // ── Untuk Creative (dept CCD): Tema -> item, dengan usulan. Tema disaring menurut bulan terima/bulan beban ± 1. ──
     const dataCr = (() => { try { return JSON.parse(document.getElementById('bfsCreativeData')?.textContent || 'null'); } catch (e) { return null; } })();
@@ -143,6 +196,7 @@
             if (!tr.querySelector('.bfs-cr-tema')) return;
             const awal = tr.dataset.crRef || (tr.dataset.crNone === '1' ? '' : (tr.dataset.crSaran || ''));
             isiCr(tr, awal);
+            kunciEvCr(tr);
         });
         tabel.addEventListener('change', (e) => {
             const tr = e.target.closest('tr[data-id]');
