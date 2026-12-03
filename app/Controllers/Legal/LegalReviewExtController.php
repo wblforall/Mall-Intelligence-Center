@@ -45,7 +45,7 @@ class LegalReviewExtController extends BaseController
         if (! $latest) {
             return $this->response->setStatusCode(404)->setBody('Belum ada dokumen.');
         }
-        ActivityLog::write('legal_review', 'ext_download', (string) $review['id'], $review['judul'] . ' — v' . $latest['versi_ke']);
+        ActivityLog::write('ext_download', 'legal_review', (string) $review['id'], $review['judul'] . ' — v' . $latest['versi_ke']);
         return LegalReviewController::serveReviewFile($this->response, basename($latest['file_path']));
     }
 

@@ -690,16 +690,15 @@ class WorkReportCtrl extends BaseController
     /**
      * Pesan bagi akun yang tak punya peran Progress Report (bukan GM, Deputy, atau
      * anggota departemen). Sekretaris GM/CFO (grade 3, tanpa dept) bukan Deputy —
-     * dikenali dari nama jabatan, sama dengan WorkInitiativeModel::KATA_SEKRETARIS
-     * di branch m2 — jadi bukan "belum terhubung", melainkan memang di luar peran.
+     * dikenali lewat WorkInitiativeModel::jabatanSekretaris() — jadi bukan "belum
+     * terhubung", melainkan memang di luar peran.
      */
     public static function pesanTanpaPeran(?array $emp): string
     {
         if (! $emp) {
             return 'Akun belum terhubung ke data karyawan. Hubungi HR atau admin.';
         }
-        $jabatan = mb_strtolower((string) ($emp['jabatan_nama'] ?? ''));
-        if (str_contains($jabatan, 'sekretaris') || str_contains($jabatan, 'secretary')) {
+        if (\App\Models\WorkInitiativeModel::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) {
             return 'Progress Report dikelola GM, Deputy, dan Kepala Departemen. Jabatan '
                 . ($emp['jabatan_nama'] ?? 'Anda') . ' tidak mengelola program kerja.';
         }

@@ -131,7 +131,9 @@ foreach ($roles as $r) { $roleMap[$r['id']] = $r; }
                     data-dept="<?= $u['department_id'] ?? '' ?>">
                     <i class="bi bi-pencil"></i>
                 </button>
+                <?php if (! empty($aktorAdmin) || (int) $u['id'] !== (int) $user['id']): /* akses akun sendiri hanya diubah Full Admin */ ?>
                 <a href="<?= base_url('users/'.$u['id'].'/menu-access') ?>" class="btn btn-sm btn-outline-secondary me-1" title="Akses Menu Tambahan"><i class="bi bi-list-check"></i></a>
+                <?php endif; ?>
                 <?php if ($isLocked): ?>
                 <form method="POST" action="<?= base_url('users/'.$u['id'].'/unlock') ?>" class="d-inline" onsubmit="return confirm('Buka kunci akun ini?')">
                     <?= csrf_field() ?>
@@ -142,7 +144,7 @@ foreach ($roles as $r) { $roleMap[$r['id']] = $r; }
                     <?= csrf_field() ?>
                     <button class="btn btn-sm btn-outline-warning me-1" title="<?= $u['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?>"><i class="bi bi-<?= $u['is_active'] ? 'pause' : 'play' ?>-fill"></i></button>
                 </form>
-                <?php if ($u['id'] !== $user['id']): ?>
+                <?php if ((int) $u['id'] !== (int) $user['id']): ?>
                 <form method="POST" action="<?= base_url('users/'.$u['id'].'/delete') ?>" class="d-inline" onsubmit="return confirm('Hapus user ini?')">
                     <?= csrf_field() ?>
                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
