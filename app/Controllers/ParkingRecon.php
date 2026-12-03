@@ -4,8 +4,8 @@ namespace App\Controllers;
 
 /**
  * Analisa terpisah: bandingkan data yang KITA REKAM (snapshot live) vs data FINAL SPI.
- * Hanya level TOTAL (capture tak punya per-jenis). Perbandingan muncul untuk hari yang
- * punya rekaman DAN sudah difinalkan SPI (±H-3). Halaman mandiri (mungkin sementara).
+ * Tabel harian level TOTAL; tabel per jenis kendaraan untuk satu tanggal terpilih.
+ * Perbandingan muncul untuk hari yang punya rekaman DAN sudah difinalkan SPI (±H-3).
  */
 class ParkingRecon extends BaseController
 {
@@ -35,11 +35,19 @@ class ParkingRecon extends BaseController
                 ];
             }
         }
-        // Capture: arus masuk/keluar per hari
+        // Capture: MASUK per hari. Sumbernya chart "Jenis Kendaraan" masuk (spi_capture_type_daily),
+        // cadangan chart "Akses Masuk" per pintu (spi_gate_daily) — keduanya ±98–100% SPI final.
+        // JANGAN pakai spi_hourly_flow.masuk: chart SPI "Statistik Jam Masuk" hanya memuat sebagian
+        // kecil transaksi masuk (±6% di Nov 2026), sedangkan total per pintu/jenis lengkap.
         $flow = [];
-        if ($has('spi_hourly_flow')) {
-            foreach ($db->query('SELECT tanggal, SUM(masuk) masuk, SUM(keluar) keluar FROM spi_hourly_flow GROUP BY tanggal')->getResultArray() as $r) {
-                $flow[$r['tanggal']] = ['masuk' => (int) $r['masuk'], 'keluar' => (int) $r['keluar']];
+        if ($has('spi_gate_daily')) {
+            foreach ($db->query("SELECT tanggal, SUM(jumlah) masuk FROM spi_gate_daily WHERE arah = 'masuk' GROUP BY tanggal")->getResultArray() as $r) {
+                $flow[$r['tanggal']] = ['masuk' => (int) $r['masuk']];
+            }
+        }
+        if ($has('spi_capture_type_daily')) {
+            foreach ($db->query('SELECT tanggal, SUM(masuk) masuk FROM spi_capture_type_daily GROUP BY tanggal')->getResultArray() as $r) {
+                if ((int) $r['masuk'] > 0) $flow[$r['tanggal']] = ['masuk' => (int) $r['masuk']];
             }
         }
         // Final SPI

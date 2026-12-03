@@ -42,7 +42,7 @@ $occMotor = min(100, round(($live['motor'] / $capMotor) * 100));
         <a href="<?= base_url('parking/live') ?>" class="btn btn-success">Live</a>
         <?php if ($canVeh): ?><a href="<?= base_url('parking/vehicles/summary') ?>" class="btn btn-outline-primary">Kendaraan</a><?php endif; ?>
         <?php if ($canRev): ?><a href="<?= base_url('parking/revenue/summary') ?>" class="btn btn-outline-primary">Revenue</a><?php endif; ?>
-        <a href="<?= base_url('parking/compare') ?>" class="btn btn-outline-primary">Compare</a>
+        <?php if ($canVeh || $canRev): ?><a href="<?= base_url('parking/compare') ?>" class="btn btn-outline-primary">Compare</a><?php endif; ?>
     </div>
 </div>
 

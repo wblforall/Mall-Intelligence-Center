@@ -21,7 +21,7 @@ $delta = function ($cap, $fin) {
 </div>
 
 <div class="alert alert-secondary py-2 px-3 small mb-3">
-    <i class="bi bi-info-circle"></i> Perbandingan hanya level <b>total</b> (rekaman tak punya per-jenis). Muncul untuk hari yang <b>sudah kita rekam</b> DAN <b>sudah difinalkan SPI</b> (±H-3<?= !empty($latestFinal) ? ', final terakhir ' . $fmtDate($latestFinal) : '' ?>). Beda basis (live counter/gross vs tiket/casual) → selisih itu yang dianalisa, bukan dianggap salah.
+    <i class="bi bi-info-circle"></i> Tabel harian membandingkan level <b>total</b>; perbandingan <b>per jenis kendaraan</b> untuk satu tanggal ada di bawahnya. Masuk rekaman = jumlah per jenis kendaraan dari dashboard SPI. Muncul untuk hari yang <b>sudah kita rekam</b> DAN <b>sudah difinalkan SPI</b> (±H-3<?= !empty($latestFinal) ? ', final terakhir ' . $fmtDate($latestFinal) : '' ?>). Beda basis (live counter/gross vs tiket/casual) → selisih itu yang dianalisa, bukan dianggap salah.
 </div>
 
 <!-- Tabel harian -->
