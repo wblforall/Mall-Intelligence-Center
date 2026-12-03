@@ -694,10 +694,9 @@ class WorkReportCtrl extends BaseController
 
     private function isDeputy(array $emp): bool
     {
-        // Deputy GM (grade 3) ATAU manajer tingkat divisi: punya divisi tapi tanpa
-        // departemen (mis. Senior Manager pembina divisi) → dapat view se-divisi.
-        if ((int) ($emp['grade'] ?? 99) === 3) return true;
-        return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+        // Deputy GM (grade 3, bukan sekretaris) ATAU manajer tingkat divisi: punya
+        // divisi tapi tanpa departemen → view se-divisi. Lihat WorkInitiativeModel::deputy().
+        return WorkInitiativeModel::deputy($emp);
     }
 
     private function canAccessItem(array $item, ?array $emp): bool

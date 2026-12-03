@@ -477,9 +477,8 @@ class WorkReportDeputyCtrl extends BaseController
     // divisi, tanpa dept).
     private function isDeputy(?array $emp): bool
     {
-        if (! $emp) return false;
-        if ((int) ($emp['grade'] ?? 99) === 3) return true;
-        return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+        // Sekretaris GM/CFO (grade 3) dikecualikan — lihat WorkInitiativeModel::deputy().
+        return WorkInitiativeModel::deputy($emp);
     }
 
     // Program kerja harus milik divisi user (admin bebas) — tanpa ini Deputy
@@ -494,6 +493,6 @@ class WorkReportDeputyCtrl extends BaseController
     // view-only tidak mengubah flag karena flag = state bersama per-program kerja.
     private function isCurator(?array $emp): bool
     {
-        return $emp && (int) ($emp['grade'] ?? 99) === 3;
+        return WorkInitiativeModel::deputyGm($emp);
     }
 }

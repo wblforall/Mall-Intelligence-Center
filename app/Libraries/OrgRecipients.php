@@ -32,7 +32,7 @@ class OrgRecipients
             ->get()->getResultArray());
     }
 
-    /** Deputy GM satu divisi (grade 3). */
+    /** Deputy GM satu divisi (grade 3, bukan Sekretaris GM/CFO). */
     public static function deputy(int $divisionId): array
     {
         if ($divisionId <= 0) return [];
@@ -40,6 +40,7 @@ class OrgRecipients
             ->select('e.user_id')
             ->join('jabatans j', 'j.id = e.jabatan_id')
             ->where('e.division_id', $divisionId)->where('e.status', 'aktif')->where('j.grade', 3)
+            ->notLike('LOWER(j.nama)', 'sekretaris')->notLike('LOWER(j.nama)', 'secretary')
             ->get()->getResultArray());
     }
 
