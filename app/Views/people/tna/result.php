@@ -253,8 +253,8 @@ foreach ($grouped as $cat => $comps) {
                     <?= date('d M Y', strtotime($p['tanggal_mulai'])) ?>
                 </div>
                 <?php endif; ?>
-                <span class="badge <?= $p['status'] === 'upcoming' ? 'bg-info text-dark' : 'bg-success' ?> mt-1" style="font-size:.6rem">
-                    <?= $p['status'] === 'upcoming' ? 'Upcoming' : 'Ongoing' ?>
+                <span class="badge <?= $p['status'] === 'scheduled' ? 'bg-info text-dark' : 'bg-success' ?> mt-1" style="font-size:.6rem">
+                    <?= $p['status'] === 'scheduled' ? 'Dijadwalkan' : 'Berjalan' ?>
                 </span>
             </div>
             <?php endforeach; ?>
