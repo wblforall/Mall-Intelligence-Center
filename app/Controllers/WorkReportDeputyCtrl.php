@@ -327,7 +327,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item || ! $this->isDeputy($emp)) {
+        if (! $item || ! $this->isDeputy($emp) || ! $this->divisiSendiri($item, $emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
         }
 
@@ -363,7 +363,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item || ! $this->isDeputy($emp)) {
+        if (! $item || ! $this->isDeputy($emp) || ! $this->divisiSendiri($item, $emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
         }
 
@@ -412,7 +412,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item || ! $this->isDeputy($emp)) {
+        if (! $item || ! $this->isDeputy($emp) || ! $this->divisiSendiri($item, $emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Akses ditolak.');
         }
 
@@ -480,6 +480,14 @@ class WorkReportDeputyCtrl extends BaseController
         if (! $emp) return false;
         if ((int) ($emp['grade'] ?? 99) === 3) return true;
         return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+    }
+
+    // Program kerja harus milik divisi user (admin bebas) — tanpa ini Deputy
+    // divisi lain bisa membaca/mengomentari program lewat ID di URL.
+    private function divisiSendiri(array $item, ?array $emp): bool
+    {
+        if ($this->isAdmin()) return true;
+        return $emp && ! empty($emp['divisi_id']) && (int) $item['divisi_id'] === (int) $emp['divisi_id'];
     }
 
     // Kurator (boleh flag ke GM): HANYA Deputy GM asli (grade 3). Manajer divisi
