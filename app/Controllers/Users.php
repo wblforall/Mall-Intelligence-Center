@@ -24,6 +24,19 @@ class Users extends BaseController
         return redirect()->to('/users')->with('error', 'Hanya Full Admin yang boleh membuat, mengubah, atau mengelola akun admin.');
     }
 
+    /**
+     * Non-Full-Admin (pemegang izin Kelola User) tak boleh mengubah akses akunnya
+     * sendiri. Mengembalikan redirect penolakan, atau null bila boleh.
+     */
+    private function tolakBilaAksesSendiri(int $id)
+    {
+        if (\App\Libraries\AksesAkunSendiri::bolehUbahAkses($this->isAdmin(), $id, session()->get('user_id'))) {
+            return null;
+        }
+
+        return redirect()->to('/users')->with('error', 'Akses, role, dan departemen akun sendiri hanya bisa diubah oleh Full Admin.');
+    }
+
     public function index()
     {
         $users = (new UserModel())->orderBy('name')->findAll();
@@ -99,6 +112,10 @@ class Users extends BaseController
             'role_id'       => $roleId ?: null,
             'department_id' => $post['department_id'] ?: null,
         ];
+        if ((($before['role_id'] ?? null) != $data['role_id'] || ($before['department_id'] ?? null) != $data['department_id'])
+            && ($tolak = $this->tolakBilaAksesSendiri($id))) {
+            return $tolak;
+        }
         $passwordDiisiAdmin = ! empty($post['password']) && $id !== (int) session()->get('user_id');
         if (! empty($post['password'])) {
             $data['password'] = password_hash($post['password'], PASSWORD_BCRYPT);
@@ -201,6 +218,7 @@ class Users extends BaseController
     public function bersihkanGrant(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('users/akses')->with('error', 'User tidak ditemukan.');
         if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
 
@@ -256,7 +274,7 @@ class Users extends BaseController
 
     public function delete(int $id)
     {
-        if ($id === session()->get('user_id')) {
+        if (\App\Libraries\AksesAkunSendiri::akunSendiri($id, session()->get('user_id'))) {
             return redirect()->to('/users')->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
         $user = (new UserModel())->find($id);
@@ -273,6 +291,7 @@ class Users extends BaseController
     public function menuAccess(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
         if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
         $db   = db_connect();
@@ -306,6 +325,7 @@ class Users extends BaseController
     public function salinMenuAccess(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
         if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
 
@@ -324,6 +344,7 @@ class Users extends BaseController
     public function saveMenuAccess(int $id)
     {
         $user = (new UserModel())->find($id);
+        if ($tolak = $this->tolakBilaAksesSendiri($id)) return $tolak;
         if (! $user) return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
         if ($tolak = $this->tolakBilaMenyentuhAdmin($user)) return $tolak;
 

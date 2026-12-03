@@ -77,7 +77,7 @@ class LegalReviewExtController extends BaseController
         ]);
 
         $model->update($review['id'], ['updated_at' => date('Y-m-d H:i:s')]);
-        ActivityLog::write('legal_review', 'ext_comment', (string) $review['id'], $review['judul'] . ' — oleh ' . $name);
+        ActivityLog::write('ext_comment', 'legal_review', (string) $review['id'], $review['judul'] . ' — oleh ' . $name);
         return redirect()->to('/legal/ext/' . $token)->with('success', 'Komentar berhasil dikirim.');
     }
 }

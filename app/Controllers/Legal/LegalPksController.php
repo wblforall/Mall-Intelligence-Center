@@ -51,7 +51,7 @@ class LegalPksController extends BaseController
         $data['created_by'] = session()->get('user_id');
 
         $id = $this->model->insert($data);
-        ActivityLog::write('legal_pks', 'create', $id, $data['pihak_kedua'] . ' — ' . $data['nomor_pks']);
+        ActivityLog::write('create', 'legal_pks', $id, $data['pihak_kedua'] . ' — ' . $data['nomor_pks']);
         return redirect()->to('/legal/pks/' . $id)->with('success', 'PKS berhasil disimpan.');
     }
 
@@ -89,7 +89,7 @@ class LegalPksController extends BaseController
         $data['nilai'] = $data['nilai'] ? str_replace([',', '.', ' '], '', $data['nilai']) : null;
 
         $this->model->update($id, $data);
-        ActivityLog::write('legal_pks', 'update', $id, $data['pihak_kedua'] . ' — ' . $data['nomor_pks']);
+        ActivityLog::write('update', 'legal_pks', $id, $data['pihak_kedua'] . ' — ' . $data['nomor_pks']);
         return redirect()->to('/legal/pks/' . $id)->with('success', 'PKS diperbarui.');
     }
 
@@ -110,7 +110,7 @@ class LegalPksController extends BaseController
             foreach ($docModel->getForEntity('pks', $id) as $doc) {
                 $docModel->deleteWithFile($doc['id']);
             }
-            ActivityLog::write('legal_pks', 'delete', $id, $row['pihak_kedua'] . ' — ' . $row['nomor_pks']);
+            ActivityLog::write('delete', 'legal_pks', $id, $row['pihak_kedua'] . ' — ' . $row['nomor_pks']);
             return redirect()->to('/legal/pks')->with('success', 'PKS dihapus.');
         }
         return redirect()->to('/legal/pks')->with('error', 'Gagal menghapus PKS.');

@@ -105,7 +105,7 @@ $fmtDate = fn($d) => $d ? date('d M Y', strtotime($d)) : '—';
     <h6 class="card-title">Arus Masuk &amp; Keluar per Jam <span class="text-secondary small fw-normal">(<?= $fmtDate($date) ?> · semua jenis kendaraan)</span></h6>
     <?php if ($flowDay): ?>
     <div class="pk-chart mt-2" style="height:280px"><canvas id="chartFlow"></canvas></div>
-    <div class="text-secondary small mt-2"><i class="bi bi-info-circle"></i> <b>Keluar = estimasi</b> (masuk − perubahan okupansi), bukan counter mentah SPI yang dobel-hitung lintasan gerbang. Terisi pada jam yang punya rekaman okupansi.</div>
+    <div class="text-secondary small mt-2"><i class="bi bi-info-circle"></i> <b>Keluar</b> = statistik jam keluar SPI (totalnya sama dengan total pintu keluar). <b>Masuk = turunan</b>: keluar + perubahan okupansi, dikoreksi kendaraan menginap yang keluar dini hari agar totalnya sama dengan total pintu masuk. Statistik jam masuk SPI tidak dipakai karena hanya memuat kendaraan yang masih parkir. Masuk terisi pada jam yang punya rekaman okupansi.</div>
     <?php else: ?>
     <div class="text-secondary small"><i class="bi bi-info-circle"></i> Arus per jam belum terekam untuk tanggal ini (mulai terisi setelah perekam menyertakan data dashboard SPI).</div>
     <?php endif; ?>
@@ -151,7 +151,7 @@ $renderHeat = function (array $data, string $rgb) use ($dows, $num) {
             <?php $renderHeat($heat, '14,165,233'); ?>
         </div>
     </div>
-    <div class="text-secondary small mt-3"><b>Okupansi</b> = kepadatan (kendaraan di dalam). <b>Arus Masuk</b> = kendaraan masuk per jam. Makin pekat makin ramai.</div>
+    <div class="text-secondary small mt-3"><b>Okupansi</b> = kepadatan (kendaraan di dalam). <b>Arus Masuk</b> = kendaraan masuk per jam (turunan, lihat grafik Arus). Makin pekat makin ramai.</div>
 </div></div>
 
 <!-- Per pintu (gate) -->
@@ -180,7 +180,7 @@ $gateBar = function (array $list, string $color) use ($num) {
             <?php $gateBar($gates['masuk']['mobil'], '#22d3ee'); ?>
         </div>
     </div>
-    <div class="text-secondary small mt-2"><i class="bi bi-info-circle"></i> Pintu keluar tak ditampilkan — counter keluar per-gerbang SPI tidak reliable (dobel-scan) &amp; tak bisa diestimasi per-pintu.</div>
+    <div class="text-secondary small mt-2"><i class="bi bi-info-circle"></i> Pintu keluar belum ditampilkan di panel ini.</div>
 </div></div>
 
 <?php if ($canRev): ?>
@@ -250,8 +250,8 @@ const flEl = document.getElementById('chartFlow');
 if (flEl && FLOW.length) new Chart(flEl, {
     type:'bar',
     data:{ labels: FLOW.map(f => ('0'+f.jam).slice(-2)+':00'), datasets:[
-        { label:'Masuk', data:FLOW.map(f=>f.masuk), backgroundColor:'#16a34a', borderWidth:0 },
-        { label:'Keluar (est.)', data:FLOW.map(f=>f.keluarEst), backgroundColor:'#f59e0b', borderWidth:0 },
+        { label:'Masuk (turunan)', data:FLOW.map(f=>f.masuk), backgroundColor:'#16a34a', borderWidth:0 },
+        { label:'Keluar', data:FLOW.map(f=>f.keluar), backgroundColor:'#f59e0b', borderWidth:0 },
     ]},
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } },
         scales:{ x:{ ticks:{ font:{ size:9 } } }, y:{ beginAtZero:true } } }
