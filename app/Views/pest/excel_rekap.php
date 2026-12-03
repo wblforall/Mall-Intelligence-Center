@@ -29,7 +29,7 @@ $prevLabel = PR::rentang($prev['dari'], $prev['sampai']);
 <table>
 <tr><td colspan="<?= $cols ?>" style="background:#091528;color:#ffffff;font-size:15pt;font-weight:bold;padding:10px 12px">Rekap Periode Pest Control — <?= $e($mall ? PestVisitModel::MALLS[$mall] : 'eWalk & Pentacity') ?></td></tr>
 <tr><td colspan="<?= $cols ?>" style="background:#0f2a4f;color:#f3e7c4;font-size:10pt;padding:5px 12px">Periode: <?= $e(PR::rentang($r['dari'], $r['sampai'])) ?> (<?= $r['hari'] ?> hari) · Pembanding: <?= $e($prevLabel) ?></td></tr>
-<tr><td colspan="<?= $cols ?>" style="background:#0f2a4f;color:#c7d3e6;font-size:8.5pt;padding:4px 12px">Digenerate: <?= date('d/m/Y H:i') ?> · Mall Intelligence Center · Rincian <?= $e($rc['mode']) ?></td></tr>
+<tr><td colspan="<?= $cols ?>" style="background:#0f2a4f;color:#c7d3e6;font-size:8.5pt;padding:4px 12px">Digenerate: <?= date('d/m/Y H:i') ?> · One WBL ERP · Rincian <?= $e($rc['mode']) ?></td></tr>
 </table>
 
 <table>

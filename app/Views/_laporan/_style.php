@@ -20,7 +20,7 @@
      <div class="sec-title tanpa-nomor">…</div>     (judul bagian tanpa angka)
      <div class="putus-halaman"></div>              (mulai halaman baru)
      <div class="kpi-box" style="--aksen:#0ea5e9">  (warna bilah aksen bebas) */
-$logoMic = base_url('img/mic-logo.png');
+$logoMic = base_url('img/onewbl-logo.png');
 ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ strong, b { color: var(--tinta); font-weight: 600; }
 @page {
     size: A4 landscape; margin: 13mm 14mm 14mm;
     @top-left {
-        content: "MALL INTELLIGENCE CENTER";
+        content: "ONE WBL ERP";
         font-family: 'Inter', Arial, sans-serif; font-size: 7pt; font-weight: 700; letter-spacing: 1.2pt; color: #0f2a4f;
         vertical-align: bottom; padding-bottom: 2.5mm;
     }
@@ -56,7 +56,7 @@ strong, b { color: var(--tinta); font-weight: 600; }
         vertical-align: bottom; padding-bottom: 2.5mm;
     }
     @bottom-left {
-        content: "Mall Intelligence Center  ·  PT. Wulandari Bangun Laksana Tbk.";
+        content: "One WBL ERP  ·  PT. Wulandari Bangun Laksana Tbk.";
         font-family: 'Inter', Arial, sans-serif; font-size: 7.5pt; color: #94a3b8;
         vertical-align: middle;
     }
@@ -120,7 +120,7 @@ tfoot { display: table-row-group; }
     display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0;
 }
 .doc-header > div:first-child::before {
-    content: 'MALL INTELLIGENCE CENTER'; order: 0;
+    content: 'ONE WBL ERP'; order: 0;
     font-size: 8px; font-weight: 600; letter-spacing: 2.2px; color: var(--emas-terang); margin-bottom: 3px;
 }
 .doc-header .title { order: 1; font-size: 21px; font-weight: 800; line-height: 1.15; color: #fff; letter-spacing: -.2px; }

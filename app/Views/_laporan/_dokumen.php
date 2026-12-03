@@ -15,9 +15,9 @@
    Kerangka markup:
      <button class="dk-tombol no-print" onclick="window.print()">Cetak / Simpan PDF</button>
      <header class="dk-kop">
-        <div><div class="dk-label">Mall Intelligence Center</div>
+        <div><div class="dk-label">One WBL ERP</div>
              <h1 class="dk-judul">Judul</h1><div class="dk-sub">Subjudul</div></div>
-        <img class="dk-logo" src="…/img/mic-logo.png" alt="MIC">
+        <img class="dk-logo" src="…/img/onewbl-logo.png" alt="One WBL ERP">
      </header>
      <div class="dk-pita"></div>
      <dl class="dk-identitas"><div><dt>Label</dt><dd>Isi</dd></div>…</dl>
@@ -27,7 +27,7 @@
      <div class="dk-ttd"><div><div class="dk-ttd-peran">Peran</div><div class="dk-ttd-ruang"></div>
           <div class="dk-ttd-nama">Nama</div><div class="dk-ttd-jabatan">Jabatan</div></div>…</div>
      <div class="dk-utuh">…</div>   (bagian yang harus tetap satu halaman)
-     <footer class="dk-kaki"><span><b>Mall Intelligence Center</b> · dicetak …</span><span>…</span></footer>
+     <footer class="dk-kaki"><span><b>One WBL ERP</b> · dicetak …</span><span>…</span></footer>
      <span class="dk-lencana [biru|hijau|kuning|merah|abu]">…</span> */
 $orientasi    = ($orientasi ?? 'portrait') === 'landscape' ? 'landscape' : 'portrait';
 $labelHalaman = addcslashes(strip_tags($labelHalaman ?? 'Dokumen'), '"\\');
@@ -57,7 +57,7 @@ strong, b { color: var(--tinta); font-weight: 600; }
 @page {
     size: A4 <?= $orientasi ?>; margin: 12mm 13mm 14mm;
     @top-left {
-        content: "MALL INTELLIGENCE CENTER";
+        content: "ONE WBL ERP";
         font-family: 'Inter', Arial, sans-serif; font-size: 7pt; font-weight: 700; letter-spacing: 1.2pt; color: #0f2a4f;
         vertical-align: bottom; padding-bottom: 2.5mm;
     }
@@ -67,7 +67,7 @@ strong, b { color: var(--tinta); font-weight: 600; }
         vertical-align: bottom; padding-bottom: 2.5mm;
     }
     @bottom-left {
-        content: "Mall Intelligence Center  ·  PT. Wulandari Bangun Laksana Tbk.";
+        content: "One WBL ERP  ·  PT. Wulandari Bangun Laksana Tbk.";
         font-family: 'Inter', Arial, sans-serif; font-size: 7pt; color: #94a3b8; vertical-align: middle;
     }
     @bottom-right {

@@ -1070,7 +1070,7 @@ $signSlot = function (?array $s) {
 
 <div class="doc-footer">
     <span>Laporan Post Event &mdash; <?= esc($event['name']) ?></span>
-    <span>Mall Intelligence Center</span>
+    <span>One WBL ERP</span>
     <span>Dicetak: <?= tgl_indo(date('Y-m-d H:i:s'), true) ?></span>
 </div>
 

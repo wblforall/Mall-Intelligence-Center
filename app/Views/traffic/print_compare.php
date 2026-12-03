@@ -127,7 +127,7 @@ uasort($allDoorsPenta, fn($a,$b) => ($b['p1']+$b['p2']+$b['p3']) <=> ($a['p1']+$
     <div>
         <div class="title">Perbandingan Traffic — eWalk &amp; Pentacity</div>
         <div class="sub"><?= $hasP3 ? 'Tiga Periode' : 'Dua Periode' ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &nbsp;·&nbsp; Mall Intelligence Center v1.4</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &nbsp;·&nbsp; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak: <?= date('d/m/Y H:i') ?><br>
@@ -457,7 +457,7 @@ if (array_sum($pTot) > 0) {
 <?php endif; ?>
 
 <div class="doc-footer rapat">
-    <span>Mall Intelligence Center v1.4 · PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP · PT. Wulandari Bangun Laksana Tbk.</span>
     <span>KONFIDENSIAL — Hanya untuk internal perusahaan</span>
 </div>
 

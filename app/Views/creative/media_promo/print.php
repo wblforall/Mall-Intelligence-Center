@@ -67,11 +67,11 @@ $tipeOrder = ['t_banner','hanging','sticker_lift','totem_stainless','digital'];
 <!-- Header -->
 <header class="dk-kop">
     <div>
-        <div class="dk-label">Mall Intelligence Center · Creative</div>
+        <div class="dk-label">One WBL ERP · Creative</div>
         <h1 class="dk-judul">Booking Sheet — Media Promo</h1>
-        <div class="dk-sub"><b><?= $bulanLabel ?></b> · PT. Wulandari Bangun Laksana Tbk. · IT Department · Mall Intelligence Center</div>
+        <div class="dk-sub"><b><?= $bulanLabel ?></b> · PT. Wulandari Bangun Laksana Tbk. · IT Department · One WBL ERP</div>
     </div>
-    <img class="dk-logo" src="<?= base_url('img/mic-logo.png') ?>" alt="MIC">
+    <img class="dk-logo" src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP">
 </header>
 <div class="dk-pita"></div>
 
@@ -145,7 +145,7 @@ $tipeOrder = ['t_banner','hanging','sticker_lift','totem_stainless','digital'];
 
 <!-- Footer -->
 <footer class="dk-kaki">
-    <span><b>Mall Intelligence Center</b> v1.9 · IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span><b>One WBL ERP</b> · IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Dokumen ini digenerate otomatis — <?= $printedAt ?></span>
 </footer>
 

@@ -37,11 +37,11 @@ $setujuBadge  = ['pending'=>'secondary','setuju'=>'success','menolak'=>'danger']
 
 <header class="dk-kop">
     <div>
-        <div class="dk-label">Mall Intelligence Center · People Development</div>
+        <div class="dk-label">One WBL ERP · People Development</div>
         <h1 class="dk-judul">Performance Improvement Plan</h1>
         <div class="dk-sub"><b><?= esc($plan['judul']) ?></b> · PT. Wulandari Bangun Laksana Tbk.</div>
     </div>
-    <img class="dk-logo" src="<?= base_url('img/mic-logo.png') ?>" alt="MIC">
+    <img class="dk-logo" src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP">
 </header>
 <div class="dk-pita"></div>
 
@@ -155,7 +155,7 @@ $setujuBadge  = ['pending'=>'secondary','setuju'=>'success','menolak'=>'danger']
 </div>
 
 <footer class="dk-kaki">
-    <span><b>Mall Intelligence Center</b> · dicetak <?= date('d/m/Y H:i') ?></span>
+    <span><b>One WBL ERP</b> · dicetak <?= date('d/m/Y H:i') ?></span>
     <span>Performance Improvement Plan — <?= esc($plan['employee_nama']) ?></span>
 </footer>
 </div>

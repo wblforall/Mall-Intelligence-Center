@@ -63,7 +63,7 @@ foreach ($dailyRows as $d) { foreach ($dailySum as $k => $_) { $dailySum[$k] += 
     <div>
         <div class="title">Laporan Bulanan — Pendapatan Parkir</div>
         <div class="sub"><?= $bulanLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -239,7 +239,7 @@ $barisHarian = function (array $rows) use ($types, $n, $dowShort) {
 <?= view('_laporan/_ttd', ['signatories' => $signatories]) ?>
 
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Digenerate otomatis dari SPI &mdash; <?= $printedAt ?></span>
 </div>
 </div>

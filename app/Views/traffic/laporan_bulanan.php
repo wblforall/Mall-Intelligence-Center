@@ -66,7 +66,7 @@ $mallLabel = ['ewalk' => 'eWalk', 'pentacity' => 'Pentacity', 'both' => 'eWalk &
     <div>
         <div class="title">Laporan Bulanan — Traffic Pengunjung</div>
         <div class="sub"><?= $bulanLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -262,7 +262,7 @@ $cetakHari = function (array $rows) use ($n, $dowShort) {
 
 <!-- ══ FOOTER ══ -->
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Digenerate otomatis &mdash; <?= $printedAt ?></span>
 </div>
 </div>

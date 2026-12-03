@@ -267,7 +267,7 @@ if ($totalProgram > 0) {
     <div>
         <div class="title">Laporan Bulanan — Program Loyalty</div>
         <div class="sub"><?= $bulanLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
         <?php if (! empty($analisaBelumLengkap)): ?><div class="org" style="color:#b91c1c;font-weight:700">Analisa belum lengkap (<?= (int)$analisaBelumLengkap ?> program)</div><?php endif; ?>
     </div>
     <div class="meta">
@@ -608,7 +608,7 @@ foreach (array_merge($prevHadiahByProgram ?? [], $prevEhadiahByProgram ?? []) as
 <div class="keterangan">
     Keterangan: <em>lalu</em> = realisasi bulan sebelumnya (<?= esc($prevLabel) ?>) · <em>kum</em> = kumulatif sejak program dimulai s/d <?= $bulanLabel ?> · <em>% Serap</em> = voucher terpakai ÷ voucher tersebar · <em>Pakai</em> pada baris hadiah = hadiah dibagikan · <em>Capaian Target</em> = target peserta, member aktif, dan kuota voucher (kumulatif) terhadap targetnya.
 </div>
-<div class="sumber">Sumber: modul Program Loyalty &amp; Event Loyalty, Mall Intelligence Center. Periode laporan: <?= $bulanLabel ?>; pembanding: <?= esc($prevLabel) ?>. Program ditampilkan bila periodenya beririsan dengan bulan laporan atau mencatat realisasi pada bulan itu; nilai realisasi (Rp) = voucher terpakai &amp; hadiah dibagikan × nilai satuan.</div>
+<div class="sumber">Sumber: modul Program Loyalty &amp; Event Loyalty, One WBL ERP. Periode laporan: <?= $bulanLabel ?>; pembanding: <?= esc($prevLabel) ?>. Program ditampilkan bila periodenya beririsan dengan bulan laporan atau mencatat realisasi pada bulan itu; nilai realisasi (Rp) = voucher terpakai &amp; hadiah dibagikan × nilai satuan.</div>
 <?php endif; ?>
 
 <!-- ══ TANDA TANGAN ══ -->
@@ -616,7 +616,7 @@ foreach (array_merge($prevHadiahByProgram ?? [], $prevEhadiahByProgram ?? []) as
 
 <!-- ══ FOOTER ══ -->
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Digenerate otomatis &mdash; <?= $printedAt ?></span>
 </div>
 </div>

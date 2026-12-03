@@ -95,7 +95,7 @@ foreach ($periode as $i => [$a, $b]) $qsKembali += ['from' . $i => $a, 'to' . $i
     <div>
         <div class="title">Compare Periode — Pest Control</div>
         <div class="sub"><?= implode(' &nbsp;vs&nbsp; ', $label) ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; Mall Intelligence Center &middot; <?= $mallLabel ?></div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; One WBL ERP &middot; <?= $mallLabel ?></div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -180,7 +180,7 @@ foreach ($kpi as [$judul, $b, $kelas, $netral]): ?>
 <?= view('_laporan/_ttd', ['signatories' => $signatories]) ?>
 
 <div class="doc-footer">
-    <span>Mall Intelligence Center &mdash; Compare Periode Pest Control</span>
+    <span>One WBL ERP &mdash; Compare Periode Pest Control</span>
     <span><?= $mallLabel ?></span>
 </div>
 

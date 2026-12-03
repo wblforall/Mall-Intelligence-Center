@@ -71,7 +71,7 @@ foreach ($rows as $r) {
     <div>
         <div class="title">Laporan Bulanan — Creative &amp; Design</div>
         <div class="sub"><?= $bulanLabel ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; Mall Intelligence Center</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &mdash; IT Department &mdash; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak oleh: <?= esc($printedBy) ?><br>
@@ -221,7 +221,7 @@ if ($draftAktif) $kend[] = [count($draftAktif) . ' item aktif masih berstatus Dr
 <?php else: ?>
 <div class="catatan baik">Tidak ada kendala terdeteksi pada data periode ini.</div>
 <?php endif; ?>
-<div class="catatan"><b>Catatan sumber:</b> data berasal dari modul Creative MIC (item standalone &amp; event, realisasi, insight). Reach/impressions diambil nilai tertinggi per item dalam bulan; engagement = like + komentar + share + simpan. Angka nol/“—” berarti belum diinput. Analisa Otomatis berbasis aturan, tanpa AI.</div>
+<div class="catatan"><b>Catatan sumber:</b> data berasal dari modul Creative One WBL ERP (item standalone &amp; event, realisasi, insight). Reach/impressions diambil nilai tertinggi per item dalam bulan; engagement = like + komentar + share + simpan. Angka nol/“—” berarti belum diinput. Analisa Otomatis berbasis aturan, tanpa AI.</div>
 
 <!-- ══ TANDA TANGAN ══ -->
 <div class="penutup">
@@ -248,7 +248,7 @@ if ($draftAktif) $kend[] = [count($draftAktif) . ' item aktif masih berstatus Dr
 
 <!-- ══ FOOTER ══ -->
 <div class="doc-footer">
-    <span>Mall Intelligence Center v1.9 &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP &mdash; IT Department PT. Wulandari Bangun Laksana Tbk.</span>
     <span>Digenerate otomatis &mdash; <?= $printedAt ?></span>
 </div>
 </div>

@@ -135,7 +135,7 @@ $doorPentaVals   = array_map('intval', array_column($doorPenta, 'total'));
     <div>
         <div class="title">Traffic Summary — eWalk &amp; Pentacity</div>
         <div class="sub"><?= $fromFmt ?> — <?= $toFmt ?></div>
-        <div class="org">PT. Wulandari Bangun Laksana Tbk. &nbsp;·&nbsp; Mall Intelligence Center v1.4</div>
+        <div class="org">PT. Wulandari Bangun Laksana Tbk. &nbsp;·&nbsp; One WBL ERP</div>
     </div>
     <div class="meta">
         Dicetak: <?= date('d/m/Y H:i') ?><br>
@@ -479,7 +479,7 @@ if ($totalVisitor > 0) {
 <?php endif; ?>
 
 <div class="doc-footer rapat">
-    <span>Mall Intelligence Center v1.4 · PT. Wulandari Bangun Laksana Tbk.</span>
+    <span>One WBL ERP · PT. Wulandari Bangun Laksana Tbk.</span>
     <span>★ = hari / jam dengan traffic tertinggi</span>
     <span>KONFIDENSIAL — Hanya untuk internal perusahaan</span>
 </div>

@@ -24,11 +24,11 @@ $skorKpi = $form['skor_kpi']; $skorKomp = $form['skor_kompetensi']; $nilai = $fo
 
 <header class="dk-kop">
   <div>
-    <div class="dk-label">Mall Intelligence Center</div>
+    <div class="dk-label">One WBL ERP</div>
     <h1 class="dk-judul">Form Penilaian Kinerja (KPI)</h1>
-    <div class="dk-sub">PT. Wulandari Bangun Laksana Tbk. — Mall Intelligence Center</div>
+    <div class="dk-sub">PT. Wulandari Bangun Laksana Tbk. — One WBL ERP</div>
   </div>
-  <img class="dk-logo" src="<?= base_url('img/mic-logo.png') ?>" alt="MIC">
+  <img class="dk-logo" src="<?= base_url('img/onewbl-logo.png') ?>" alt="One WBL ERP">
 </header>
 <div class="dk-pita"></div>
 
@@ -105,7 +105,7 @@ $skorKpi = $form['skor_kpi']; $skorKomp = $form['skor_kompetensi']; $nilai = $fo
 <p class="catatan-skala">Skala: 5=Excellent, 4=Good, 3=Standard, 2=Need Improvement, 1=Unacceptable.</p>
 
 <footer class="dk-kaki">
-  <span><b>Mall Intelligence Center</b> · dicetak <?= date('d/m/Y H:i') ?></span>
+  <span><b>One WBL ERP</b> · dicetak <?= date('d/m/Y H:i') ?></span>
   <span>Penilaian KPI — <?= esc($form['employee_nama']) ?></span>
 </footer>
 </div>
