@@ -813,11 +813,13 @@ $routes->post('legal/reviews/(:num)/mark-final',          'Legal\LegalReviewCont
 $routes->post('legal/reviews/(:num)/mark-signed',         'Legal\LegalReviewController::markSigned/$1',     ['filter' => 'auth']);
 $routes->post('legal/reviews/(:num)/generate-link',       'Legal\LegalReviewController::generateLink/$1',   ['filter' => 'auth']);
 $routes->post('legal/reviews/(:num)/toggle-link',         'Legal\LegalReviewController::toggleLink/$1',     ['filter' => 'auth']);
-$routes->post('legal/reviews/(:num)/archive',             'Legal\LegalReviewController::archive/$1',        ['filter' => 'auth']);
+// Arsipkan = halaman pilihan modul tujuan (tidak mengubah data) → GET, sesuai tombol <a> di detail review.
+$routes->get ('legal/reviews/(:num)/archive',             'Legal\LegalReviewController::archive/$1',        ['filter' => 'auth']);
 
 // Review eksternal (tanpa auth)
 $routes->get ('legal/ext/(:segment)',                     'Legal\LegalReviewExtController::show/$1');
 $routes->post('legal/ext/(:segment)/comment',             'Legal\LegalReviewExtController::comment/$1');
+$routes->get ('legal/ext/(:segment)/download',            'Legal\LegalReviewExtController::download/$1');
 
 // ── Work Initiative Report ──────────────────────────────────────────────
 // Budget Departemen — catatan internal budget & realisasi per dept

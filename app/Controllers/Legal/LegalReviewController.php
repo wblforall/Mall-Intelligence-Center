@@ -111,10 +111,16 @@ class LegalReviewController extends BaseController
         if (! $this->canEditMenu('legal')) return redirect()->to('/legal/reviews')->with('error', 'Akses ditolak.');
         $review = $this->model->find($id);
         if (! $review) return redirect()->to('/legal/reviews')->with('error', 'Review tidak ditemukan.');
+        $reviewerIds = array_map('intval', array_column(
+            \Config\Database::connect()->table('legal_review_assignees')
+                ->select('user_id')->where('review_id', $id)->get()->getResultArray(),
+            'user_id'
+        ));
         return view('legal/reviews/form', [
-            'title'  => 'Edit Review',
-            'review' => $review,
-            'users'  => (new UserModel())->findAll(),
+            'title'       => 'Edit Review',
+            'review'      => $review,
+            'users'       => (new UserModel())->findAll(),
+            'reviewerIds' => $reviewerIds,
         ]);
     }
 
@@ -124,10 +130,23 @@ class LegalReviewController extends BaseController
         $data = $this->request->getPost(['judul','deskripsi','entity_type','entity_id','ext_party_name']);
         $data['entity_id'] = $data['entity_id'] ?: null;
 
-        $reviewerIds = $this->request->getPost('reviewer_ids') ?? [];
-        $db = \Config\Database::connect();
-        $db->table('legal_review_assignees')->where('review_id', $id)->delete();
-        $this->saveAssignees($id, (array)$reviewerIds, session()->get('user_id'));
+        // Sinkronkan reviewer: hanya cabut yang tidak dipilih lagi & tambah yang baru,
+        // supaya reviewer lama tetap dengan assigned_by/assigned_at aslinya.
+        // Bila field reviewer tidak terkirim sama sekali, reviewer tidak disentuh.
+        $posted = $this->request->getPost('reviewer_ids');
+        if ($posted !== null) {
+            $baru = array_values(array_unique(array_filter(array_map('intval', (array) $posted))));
+            $db   = \Config\Database::connect();
+            $lama = array_map('intval', array_column(
+                $db->table('legal_review_assignees')->select('user_id')->where('review_id', $id)->get()->getResultArray(),
+                'user_id'
+            ));
+            $cabut = array_diff($lama, $baru);
+            if ($cabut) {
+                $db->table('legal_review_assignees')->where('review_id', $id)->whereIn('user_id', $cabut)->delete();
+            }
+            $this->saveAssignees($id, array_diff($baru, $lama), session()->get('user_id'));
+        }
 
         $this->model->update($id, $data);
         ActivityLog::write('legal_review', 'update', $id, $data['judul']);
@@ -281,6 +300,7 @@ class LegalReviewController extends BaseController
     {
         if (! $this->canEditMenu('legal')) return redirect()->back()->with('error', 'Akses ditolak.');
         $review = $this->model->find($id);
+        if (! $review) return redirect()->to('/legal/reviews')->with('error', 'Review tidak ditemukan.');
         if (! in_array($review['status'], ['final', 'signed'])) {
             return redirect()->back()->with('error', 'Hanya review berstatus Final atau Signed yang bisa diarsipkan.');
         }
@@ -333,12 +353,22 @@ class LegalReviewController extends BaseController
     public function viewFile(string $name)
     {
         if (! $this->canViewMenu('legal')) return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
+        return self::serveReviewFile($this->response, $name);
+    }
+
+    /**
+     * Kirim berkas dokumen review dari uploads/legal_reviews/. Dipakai juga oleh
+     * halaman pihak kedua (LegalReviewExtController::download) yang sudah
+     * memastikan berkas itu milik review dari token yang aktif.
+     */
+    public static function serveReviewFile(\CodeIgniter\HTTP\ResponseInterface $response, string $name)
+    {
         $name = basename($name);
         $path = FCPATH . 'uploads/legal_reviews/' . $name;
-        if (! is_file($path)) return $this->response->setStatusCode(404)->setBody('File tidak ditemukan.');
+        if (! is_file($path)) return $response->setStatusCode(404)->setBody('File tidak ditemukan.');
         $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $mime = ['pdf' => 'application/pdf', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'][$ext] ?? 'application/octet-stream';
-        return $this->response
+        return $response
             ->setHeader('Content-Type', $mime)
             ->setHeader('Content-Disposition', 'inline; filename="' . $name . '"')
             ->setHeader('X-Content-Type-Options', 'nosniff')

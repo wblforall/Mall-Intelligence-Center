@@ -31,6 +31,24 @@ class LegalReviewExtController extends BaseController
         ]);
     }
 
+    /**
+     * Download dokumen untuk pihak kedua tanpa login. Hanya versi terkini dari
+     * review milik token ini, dan hanya selama link masih aktif (findByToken).
+     */
+    public function download(string $token)
+    {
+        $review = (new LegalReviewModel())->findByToken($token);
+        if (! $review) {
+            return $this->response->setStatusCode(404)->setBody('Link tidak aktif atau tidak ditemukan.');
+        }
+        $latest = (new LegalReviewVersionModel())->getLatest((int) $review['id']);
+        if (! $latest) {
+            return $this->response->setStatusCode(404)->setBody('Belum ada dokumen.');
+        }
+        ActivityLog::write('legal_review', 'ext_download', (string) $review['id'], $review['judul'] . ' — v' . $latest['versi_ke']);
+        return LegalReviewController::serveReviewFile($this->response, basename($latest['file_path']));
+    }
+
     public function comment(string $token)
     {
         $model  = new LegalReviewModel();

@@ -43,7 +43,7 @@ $statusBadge = ['draft'=>'secondary','in_review'=>'primary','revision'=>'warning
                 <td><span class="badge bg-secondary-subtle text-secondary"><?= $r['entity_type'] === 'standalone' ? 'Standalone' : ucfirst($r['entity_type']) ?></span></td>
                 <td><span class="badge bg-<?= $statusBadge[$r['status']] ?>-subtle text-<?= $statusBadge[$r['status']] ?>"><?= $statusLabel[$r['status']] ?></span></td>
                 <td class="text-muted small"><?= $r['versi_terkini'] ? 'v'.$r['versi_terkini'] : '—' ?></td>
-                <td class="text-muted small"><?= esc($r['creator_name']) ?></td>
+                <td class="text-muted small"><?= $r['reviewer_names'] ? esc($r['reviewer_names']) : '—' ?></td>
                 <td class="text-muted small"><?= $r['updated_at'] ? date('d M Y H:i', strtotime($r['updated_at'])) : '—' ?></td>
                 <td><a href="<?= base_url('legal/reviews/'.$r['id']) ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
             </tr>

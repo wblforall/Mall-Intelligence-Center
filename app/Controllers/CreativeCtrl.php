@@ -299,6 +299,18 @@ class CreativeCtrl extends BaseController
         return view('creative_main/monthly', ['user' => $this->currentUser(), 'temaNama' => $temaNama] + $data);
     }
 
+    /**
+     * Bulan "milik" sebuah item di Summary Bulanan (Y-m).
+     * Standalone: tanggal item, fallback tanggal_take. Item event: bulan mulai event, fallback tanggal_take.
+     */
+    public static function bulanItemSummary(array $item): string
+    {
+        if (($item['_source'] ?? '') === 'e') {
+            return substr((string) (($item['event_start'] ?? '') ?: ($item['tanggal_take'] ?? '')), 0, 7);
+        }
+        return substr((string) (($item['tanggal'] ?? '') ?: ($item['tanggal_take'] ?? '')), 0, 7);
+    }
+
     // Hitung seluruh data summary creative untuk satu bulan (dipakai layar & cetak)
     private function computeCreativeMonthly(string $bulan): array
     {
@@ -402,10 +414,8 @@ class CreativeCtrl extends BaseController
 
             // Item standalone: hanya tampil di bulan miliknya (dari tanggal item, fallback tanggal_take)
             // atau bila ada aktivitas (realisasi/insight) di bulan ini.
-            if ($isSt) {
-                $itemMonth = substr(($item['tanggal'] ?? '') ?: ($item['tanggal_take'] ?? ''), 0, 7);
-                if (! $hasActivity && $itemMonth !== $bulan) continue;
-            }
+            // Item event: hanya di bulan mulai event-nya (sama dengan dasar budget di atas) atau bila ada aktivitas bulan ini.
+            if (! $hasActivity && self::bulanItemSummary($item) !== $bulan) continue;
 
             $rows[] = compact('item', 'realMonth', 'insMonth', 'hasActivity');
         }
