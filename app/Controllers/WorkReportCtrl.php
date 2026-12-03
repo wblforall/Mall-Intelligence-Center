@@ -172,7 +172,7 @@ class WorkReportCtrl extends BaseController
         $id = $this->m->insert($data);
         ActivityLog::write('create', 'work_initiative', (string) $id, $data['judul']);
 
-        return redirect()->to('/work-report')->with('success', 'Inisiatif berhasil ditambahkan.');
+        return redirect()->to('/work-report')->with('success', 'Program kerja berhasil ditambahkan.');
     }
 
     // ── Edit inisiatif ───────────────────────────────────────────────────
@@ -184,7 +184,7 @@ class WorkReportCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item) return redirect()->to('/work-report')->with('error', 'Inisiatif tidak ditemukan.');
+        if (! $item) return redirect()->to('/work-report')->with('error', 'Program kerja tidak ditemukan.');
 
         // Hanya boleh edit jika: inisiatif milik dept sendiri ATAU di-assign ke deptnya
         if (! $this->canAccessItem($item, $emp)) {
@@ -205,7 +205,7 @@ class WorkReportCtrl extends BaseController
         ActivityLog::captureAfter($this->m->find($id));
         ActivityLog::write('update', 'work_initiative', (string) $id, $judul);
 
-        return redirect()->to('/work-report')->with('success', 'Inisiatif diperbarui.');
+        return redirect()->to('/work-report')->with('success', 'Program kerja diperbarui.');
     }
 
     // ── Delete inisiatif ─────────────────────────────────────────────────
@@ -217,11 +217,11 @@ class WorkReportCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        if (! $item) return redirect()->to('/work-report')->with('error', 'Inisiatif tidak ditemukan.');
+        if (! $item) return redirect()->to('/work-report')->with('error', 'Program kerja tidak ditemukan.');
 
         // Hanya boleh hapus jika created_by user ini
         if ((int) $item['created_by'] !== (int) ($emp['id'] ?? 0) && ! $this->isAdmin()) {
-            return redirect()->to('/work-report')->with('error', 'Hanya pembuat inisiatif yang bisa menghapus.');
+            return redirect()->to('/work-report')->with('error', 'Hanya pembuat program kerja yang bisa menghapus.');
         }
 
         $this->m->update($id, [

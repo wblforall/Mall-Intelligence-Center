@@ -108,7 +108,7 @@ foreach ($menuLabels as $key => $label):
 </div>
 <div class="card-footer bg-transparent">
     <small class="text-muted"><i class="bi bi-info-circle me-1"></i>
-        <strong>Section</strong> hanya berlaku untuk menu <em>Baseline</em> dan <em>Daily Tracking</em> — menentukan kelompok field yang bisa diisi oleh departemen ini.
+        Kolom <strong>Section / Data</strong> saat ini selalu <em>Semua</em> — belum ada menu yang membatasi data per section.
     </small>
 </div>
 </div>
