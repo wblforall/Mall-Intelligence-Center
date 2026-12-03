@@ -493,11 +493,19 @@ class WorkReportCtrl extends BaseController
                 ->insert(['initiative_id' => $id, 'user_id' => $uid, 'last_read_comment_at' => $now]);
         }
 
+        // Divisi tanpa Deputy: catatan GM dikirim langsung ke Dept Head (lihat
+        // WorkReportGmCtrl::addNote), jadi harus bisa dibaca di sini. Bila divisi
+        // punya Deputy, thread GM ↔ Deputy tetap tertutup bagi Dept Head.
+        $gmThread = in_array((int) ($item['divisi_id'] ?? 0), $this->m->divisionsWithDeputy(), true)
+            ? []
+            : $this->mc->gmDeputyThread($id);
+
         return view('work_report/detail', [
             'item'     => $item,
             'deptInfo' => $deptInfo,
             'history'  => $history,
             'comments' => $comments,
+            'gmThread' => $gmThread,
             'empId'    => (int) ($emp['id'] ?? 0), // admin bisa tanpa record employee
         ]);
     }
