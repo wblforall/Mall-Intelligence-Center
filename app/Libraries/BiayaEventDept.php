@@ -20,6 +20,26 @@ class BiayaEventDept
 {
     const STATUS_HITUNG = ['dicatat', 'perlu_ditinjau'];
     const AMBANG_SARAN  = 0.5;
+    /**
+     * Dept yang TIDAK memakai tanda event (keputusan pemilik 4 Des 2026):
+     *  - Loyalty Program & Sponsorship: dilarang (biaya program loyalty dihitung modul Program Loyalty);
+     *  - Event & Promotion / Visual Merchandiser: biaya event dicatat lewat Content Event / Dekorasi & VM (Tautkan PO di modul itu).
+     */
+    const DEPT_TANPA_TANDA = [
+        'Loyalty Program & Sponsorship' => ['jenis' => 'larang', 'modul' => null,
+            'pesan' => 'Departemen Loyalty Program & Sponsorship tidak menandai PO ke event — biaya program dihitung di modul Program Loyalty.'],
+        'Event & Promotion'             => ['jenis' => 'modul', 'modul' => 'content',
+            'pesan' => 'Biaya event Event & Promotion dicatat lewat Content Event (Tautkan PO di modul itu).'],
+        'Visual Merchandiser'           => ['jenis' => 'modul', 'modul' => 'vm',
+            'pesan' => 'Biaya event Visual Merchandiser dicatat lewat Dekorasi & VM (Tautkan PO di modul itu).'],
+    ];
+
+    /** Aturan dept ini bila tidak boleh menandai PO ke event, selain itu null. */
+    public static function aturanDept(?string $namaDept): ?array
+    {
+        return self::DEPT_TANPA_TANDA[trim((string) $namaDept)] ?? null;
+    }
+
     /** Anggaran otomatis dari modul Loyalty (EventLoyaltyCtrl) — realisasinya dihitung modul Loyalty, bukan PO. */
     const KATEGORI_OTOMATIS = ['Program Loyalty'];
 
@@ -166,6 +186,7 @@ class BiayaEventDept
         $per = [];
         foreach ($baris as $b) {
             if (! self::dihitung($b)) continue;   // tertaut modul lain / belum dicatat → tidak dihitung (cegah ganda)
+            if (self::aturanDept($b['dept'] ?? null)) continue;   // dept yang tak memakai tanda event (Loyalty, E&P, VM)
             $d = (int) $b['dept_id'];
             $per[$d] ??= ['dept_id' => $d, 'dept' => (string) ($b['dept'] ?? ($namaDept[$d] ?? 'Dept #' . $d)), 'anggaran' => 0, 'realisasi' => 0, 'baris' => []];
             $nilai = (int) round((float) $b['nilai']);
@@ -255,6 +276,10 @@ class BiayaEventDept
             if (! $ev) return [false, 'Event tidak ditemukan atau ditolak.'];
         }
         $db = $this->db;
+        if ($eventId > 0) {
+            $d = $db->table('departments')->select('name')->where('id', $deptId)->get()->getRowArray();
+            if ($a = self::aturanDept($d['name'] ?? null)) return [false, $a['pesan']];
+        }
         $db->transStart();
         $p = $db->query('SELECT * FROM budget_fs_pemetaan WHERE id_btb_item = ? AND dept_id = ? FOR UPDATE', [$btbId, $deptId])->getRowArray();
         $galat = null; $lama = null;

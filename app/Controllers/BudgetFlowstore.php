@@ -150,7 +150,8 @@ class BudgetFlowstore extends BudgetDept
         if ($deptId === CreativeBiayaFs::deptCcdId()) $creative = $this->siapkanCreative($rows, $tahun);
 
         // "Untuk event" (semua dept): kandidat event sekitar tahun halaman + usulan dari teks keperluan untuk baris yang belum dipilih.
-        $eventKandidat = $this->siapkanEvent($rows, $tahun);
+        $aturanEv = BiayaEventDept::aturanDept($dept['name']);   // Loyalty: tak ada; E&P / VM: lewat modulnya
+        $eventKandidat = $this->siapkanEvent($rows, $tahun, $aturanEv);
 
         $suppliers = array_column($db->query("SELECT DISTINCT f.nama_supplier s FROM budget_fs_pemetaan p JOIN fs_btb_item f ON f.id_btb_item = p.id_btb_item
             WHERE $lingkup AND f.nama_supplier IS NOT NULL AND f.nama_supplier <> '' ORDER BY s LIMIT 300", $lingkupArg)->getResultArray(), 's');
@@ -168,7 +169,7 @@ class BudgetFlowstore extends BudgetDept
         return view('budget_dept/flowstore', $this->konteks($dept, $tahun, 'flowstore') + $extra + [
             'status' => $status, 'bln' => $bln, 'posF' => $posF, 'sup' => $sup, 'cari' => $cari, 'kep' => $kep, 'kel' => $kel, 'kelompok' => $kelompok, 'hal' => $hal, 'halMaks' => $halMaks, 'total' => $total,
             'kpi' => $kpi, 'nilaiBulan' => $nilaiBulan, 'bulanKpi' => $bulanKpi,
-            'rows' => $rows, 'creative' => $creative, 'eventKandidat' => $eventKandidat, 'pos' => $pos, 'posNama' => $posNama, 'suppliers' => $suppliers, 'pisahMal' => $pisahMal,
+            'rows' => $rows, 'creative' => $creative, 'eventKandidat' => $eventKandidat, 'aturanEv' => $aturanEv, 'pos' => $pos, 'posNama' => $posNama, 'suppliers' => $suppliers, 'pisahMal' => $pisahMal,
             'sinkron' => $sink->terakhir($deptId), 'mulai' => $mulai, 'mulaiKhusus' => $sink->mulaiKhusus($deptId), 'sebelumMulai' => $sebelumMulai, 'sumber' => $sink->feed()->mode(), 'siap' => $sink->feed()->siap(),
             'adaCermin' => (bool) $db->table('fs_btb_item')->countAllResults(),
             'divisiDept' => array_keys($sink->petaDivisi($deptId)),
@@ -231,8 +232,13 @@ class BudgetFlowstore extends BudgetDept
      * Kandidat event (Okt tahun lalu s.d. Mar tahun depan) + per baris: ev_pilih (event terpilih / usulan), ev_saran, ev_label (bila
      * sudah bertanda), ev_tolak (alasan tak bisa ditandai karena sudah tertaut modul lain). @return list<array{id:int,label:string}>
      */
-    private function siapkanEvent(array &$rows, int $tahun): array
+    private function siapkanEvent(array &$rows, int $tahun, ?array $aturan = null): array
     {
+        if ($aturan) {
+            foreach ($rows as &$r) { $r['ev_saran'] = null; $r['ev_pilih'] = 0; $r['ev_label'] = null; $r['ev_tolak'] = $aturan['pesan']; }
+            unset($r);
+            return [];
+        }
         $be = new BiayaEventDept();
         $kandidat = $be->kandidat(($tahun - 1) . '-10-01', ($tahun + 1) . '-03-31');
         $byId = array_column($kandidat, null, 'id');
@@ -334,6 +340,7 @@ class BudgetFlowstore extends BudgetDept
         $ev = $this->request->getPost('event');
         if ($ev !== null) {
             $ev = (int) $ev;
+            if ($ev > 0 && ($a = BiayaEventDept::aturanDept($dept['name']))) return $this->json(422, ['ok' => false, 'pesan' => $a['pesan']]);
             if ($ev > 0 && ! (new BiayaEventDept($db))->event($ev)) return $this->json(422, ['ok' => false, 'pesan' => 'Event tidak ditemukan.']);
             $upd['event_id'] = $ev; $upd['event_oleh'] = (int) session()->get('user_id'); $upd['event_pada'] = date('Y-m-d H:i:s');
         }
@@ -410,6 +417,7 @@ class BudgetFlowstore extends BudgetDept
         $ev = array_key_exists('event', $x) ? (int) $x['event'] : null;
         $be = new BiayaEventDept($db);
         if ($ev > 0) {
+            if ($a = BiayaEventDept::aturanDept($dept['name'])) return [false, '#' . $id . ': ' . $a['pesan']];
             if ($cref && $cref[1] > 0) return [false, '#' . $id . ': pilih salah satu — "Untuk Creative" atau "Untuk event", bukan keduanya.'];
             if (! $be->event($ev)) return [false, '#' . $id . ': event tidak ditemukan.'];
         }

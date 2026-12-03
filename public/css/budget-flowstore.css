@@ -255,3 +255,5 @@ a.bfs-kpi:hover { background: var(--f-hover); color: var(--f-txt); }
 .bfs-evlink { display: flex; align-items: flex-start; gap: .3rem; margin-top: .3rem; font-size: .74rem; font-weight: 700; color: var(--f-blue); overflow-wrap: anywhere; }
 .bfs-evlink:hover { text-decoration: underline !important; color: var(--f-blue); }
 .bfs-evlink i { margin-top: .1rem; }
+.bfs-evmodul { margin-top: .35rem; } .bfs-evmodul a { color: var(--f-blue); font-weight: 700; } .bfs-evmodul i { color: var(--f-blue); }
+.bfs-tbl th.c-pos { white-space: normal; }   /* "Pos budget · Untuk event" boleh dua baris agar kolom tidak melebar */

@@ -154,6 +154,24 @@ final class BiayaEventDeptTest extends CIUnitTestCase
         $this->assertStringContainsString('di luar anggaran', $eng['sumber']);
     }
 
+    public function testDeptLoyaltyEpVmTidakMemakaiTandaEvent(): void
+    {
+        $this->assertSame('larang', B::aturanDept('Loyalty Program & Sponsorship')['jenis']);
+        $this->assertSame('content', B::aturanDept('Event & Promotion')['modul']);
+        $this->assertSame('vm', B::aturanDept('Visual Merchandiser')['modul']);
+        $this->assertNull(B::aturanDept('Creative Concept & Design'), 'CCD tetap boleh');
+        $this->assertNull(B::aturanDept('Engineering'));
+        // tanda yang tertinggal di dept terlarang tidak ikut dihitung
+        $r = B::rangkum([
+            $this->baris(['nilai' => '100000.00']),
+            $this->baris(['dept_id' => 1, 'dept' => 'Loyalty Program & Sponsorship', 'nilai' => '900000.00']),
+            $this->baris(['dept_id' => 2, 'dept' => 'Event & Promotion', 'nilai' => '800000.00']),
+            $this->baris(['dept_id' => 12, 'dept' => 'Visual Merchandiser', 'nilai' => '700000.00']),
+        ], []);
+        $this->assertSame(100000, $r['total']);
+        $this->assertSame(['Engineering'], array_column($r['dept'], 'dept'));
+    }
+
     public function testRangkumKosong(): void
     {
         $r = B::rangkum([], []);
