@@ -56,7 +56,7 @@ $renderItem = function(array $it, array $realisasi, bool $canEdit) {
             <?php endif; ?>
             <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
             <?php if ($it['tanggal_deadline']): ?>
-            <?php $overDeadline = strtotime($it['tanggal_deadline']) < strtotime(date('Y-m-d')); ?>
+            <?php $overDeadline = strtotime($it['tanggal_deadline']) < strtotime(date('Y-m-d')) && empty($rData['entries']); // sudah ada realisasi = tidak tertunggak ?>
             <span class="small <?= $overDeadline ? 'text-danger fw-semibold' : 'text-muted' ?>">
                 <i class="bi bi-calendar-event me-1"></i>Deadline: <?= date('d M Y', strtotime($it['tanggal_deadline'])) ?>
             </span>

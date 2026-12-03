@@ -15,7 +15,8 @@ $nOver = $nDone = $nNoReal = 0;
 foreach ($items as $it) {
     $rt = $realisasi[$it['id']]['total'] ?? 0;
     $bd = (int) $it['budget'];
-    if ($it['tanggal_deadline'] && strtotime($it['tanggal_deadline']) < $today) $nOver++;
+    // Lewat deadline = deadline terlewati DAN belum ada realisasi (item yang sudah direalisasi tidak tertunggak).
+    if ($it['tanggal_deadline'] && strtotime($it['tanggal_deadline']) < $today && empty($realisasi[$it['id']]['entries'])) $nOver++;
     if ($bd > 0 && $rt >= $bd) $nDone++;
     if (empty($realisasi[$it['id']]['entries'])) $nNoReal++;
 }
@@ -59,7 +60,7 @@ if ($canEdit) {
     <div class="ev-kpi <?= $nOver > 0 ? 't-bad' : 't-ok' ?>">
         <div class="ev-kpi-l">Lewat Deadline</div>
         <div class="ev-kpi-v <?= $nOver > 0 ? 'ev-c-bad' : '' ?>"><?= $nOver ?></div>
-        <div class="ev-kpi-s">item melewati tanggal deadline</div>
+        <div class="ev-kpi-s">lewat deadline &amp; belum ada realisasi</div>
     </div>
 </div>
 
@@ -128,7 +129,7 @@ if ($canEdit) {
     $stChip    = ['belum' => 'mute', 'jalan' => 'warn', 'penuh' => 'ok', 'over' => 'bad'][$state];
     if ($state === 'over') $barColor = 'low';
     $dl        = $it['tanggal_deadline'] ?: '';
-    $overDl    = $dl && strtotime($dl) < $today;
+    $overDl    = $dl && strtotime($dl) < $today && empty($rData['entries']);
     $dlDiff    = $dl ? (int) ((strtotime($dl) - $today) / 86400) : null;
     $search    = mb_strtolower($it['nama_item'] . ' ' . ($it['deskripsi_referensi'] ?? '') . ' ' . ($it['catatan'] ?? ''));
 ?>
@@ -145,7 +146,7 @@ if ($canEdit) {
                 <?php if ($overDl): ?><span class="ev-chip ev-chip-bad"><i class="bi bi-exclamation-triangle-fill"></i>Lewat deadline</span><?php endif; ?>
             </div>
             <div class="ev-card-meta">
-                <?php if ($dl): ?><span class="<?= $overDl ? 'ev-c-bad' : '' ?>"><i class="bi bi-calendar-event"></i>Deadline <?= date('d M Y', strtotime($dl)) ?><?php if (! $overDl && $dlDiff <= 7): ?> (<?= $dlDiff === 0 ? 'hari ini' : $dlDiff . ' hari lagi' ?>)<?php endif; ?></span><?php endif; ?>
+                <?php if ($dl): ?><span class="<?= $overDl ? 'ev-c-bad' : '' ?>"><i class="bi bi-calendar-event"></i>Deadline <?= date('d M Y', strtotime($dl)) ?><?php if (! $overDl && $dlDiff >= 0 && $dlDiff <= 7): ?> (<?= $dlDiff === 0 ? 'hari ini' : $dlDiff . ' hari lagi' ?>)<?php endif; ?></span><?php endif; ?>
                 <span><i class="bi bi-receipt"></i><?= count($rData['entries']) ?> realisasi</span>
                 <?php if ($it['catatan']): ?><span><i class="bi bi-sticky"></i><?= esc($it['catatan']) ?></span><?php endif; ?>
             </div>
