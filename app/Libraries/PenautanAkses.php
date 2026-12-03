@@ -244,7 +244,7 @@ class PenautanAkses
             'nama_persis'   => 'Nama persis & unik',
             'nama_ambigu'   => 'Nama ambigu',
             'bukan_orang'   => 'Bukan orang',
-            'tidak_ada'     => 'Tidak ada di MIC',
+            'tidak_ada'     => 'Tidak ada di One WBL ERP',
         ][$cara] ?? $cara;
     }
 }

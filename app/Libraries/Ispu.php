@@ -467,10 +467,10 @@ final class Ispu
             'mulai_wita' => $mulai !== null ? substr(gmdate('c', $mulai + 8 * 3600), 0, 19) . '+08:00' : null,
             'terakhir_wita' => $akhir !== null ? substr(gmdate('c', $akhir + 8 * 3600), 0, 19) . '+08:00' : null,
             'rentang_jam' => $rentang, 'cukup' => $cukup,
-            'sumber' => 'Rekaman MIC (bukan dari sumber resmi)',
+            'sumber' => 'Rekaman One WBL ERP (bukan dari sumber resmi)',
             'keterangan' => $mulai !== null
-                ? 'Tren dihitung dari rekaman MIC sejak ' . substr(gmdate('c', $mulai + 8 * 3600), 0, 16) . ' WITA (bukan dari sumber resmi).'
-                : 'Tren dihitung dari rekaman MIC (belum ada rekaman).',
+                ? 'Tren dihitung dari rekaman One WBL ERP sejak ' . substr(gmdate('c', $mulai + 8 * 3600), 0, 16) . ' WITA (bukan dari sumber resmi).'
+                : 'Tren dihitung dari rekaman One WBL ERP (belum ada rekaman).',
         ];
         return ['per' => $per, 'keseluruhan' => $kes ?? ['status' => 'tanpa_data', 'label' => 'Data PM belum tersedia', 'singkat' => 'Data PM belum ada',
                 'level' => -1, 'warna' => '#64748b', 'saran' => '', 'stasiun_pemicu' => [], 'bukan_asap' => false, 'banner' => null], 'riwayat' => $riwayat];

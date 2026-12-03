@@ -65,7 +65,7 @@ $unitAdminUsul  = count(array_filter($baris, fn ($b) => $b['usul_centang'] && $b
             <th style="width:38px"></th>
             <th>Akun di <?= esc($app['nama']) ?></th>
             <th>Dasar cocok</th>
-            <th>Karyawan MIC</th>
+            <th>Karyawan One WBL ERP</th>
             <th style="width:150px">Peran</th>
         </tr>
     </thead>

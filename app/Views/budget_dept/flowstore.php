@@ -39,7 +39,7 @@ $potong = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1
 <div class="bfs-head">
     <div class="bfs-head-t">
         <div class="bfs-title"><i class="bi bi-box-seam"></i> Barang diterima dari FlowStore
-            <?php if ($modeContoh): ?><span class="bfs-tag bfs-tag-warn" title="Server MIC belum tersambung ke FlowStore sungguhan — data di bawah adalah contoh uji"><?= $sumber === 'fixture' ? 'DATA CONTOH' : 'BELUM TERSAMBUNG' ?></span><?php endif; ?>
+            <?php if ($modeContoh): ?><span class="bfs-tag bfs-tag-warn" title="Server One WBL ERP belum tersambung ke FlowStore sungguhan — data di bawah adalah contoh uji"><?= $sumber === 'fixture' ? 'DATA CONTOH' : 'BELUM TERSAMBUNG' ?></span><?php endif; ?>
         </div>
         <div class="bfs-sub">
             <?php $ok = $sinkron['ok']; $akhir = $sinkron['terakhir']; ?>
