@@ -51,11 +51,19 @@ class EventSummary extends BaseController
         $prevBulan = date('Y-m', mktime(0, 0, 0, $month - 1, 1, $year));
         $nextBulan = date('Y-m', mktime(0, 0, 0, $month + 1, 1, $year));
 
-        $events = (new EventModel())
+        // Aturan tampil sama dengan Daftar Event (EventModel::getEventsForUser): non-approver hanya
+        // melihat event yang sudah disetujui + event buatannya sendiri; approver melihat semua.
+        $evQ = (new EventModel())
             ->where('YEAR(start_date)', $year)
             ->where('MONTH(start_date)', $month)
-            ->orderBy('start_date', 'ASC')
-            ->findAll();
+            ->orderBy('start_date', 'ASC');
+        if (! $this->canApproveEvents()) {
+            $evQ->groupStart()
+                    ->where('approval_status', 'approved')
+                    ->orWhere('created_by', (int) session()->get('user_id'))
+                ->groupEnd();
+        }
+        $events = $evQ->findAll();
 
         // Bulk queries — 9 queries total regardless of event count
         $eventIds      = array_column($events, 'id');
