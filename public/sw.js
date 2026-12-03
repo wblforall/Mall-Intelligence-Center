@@ -1,19 +1,21 @@
-/* Mall Intelligence Center — Service Worker
+/* One WBL ERP — Service Worker
  * Strategi konservatif agar tidak mengganggu app dinamis (CI4):
  *  - Navigasi (HTML)  : selalu network; HTML tidak di-cache (data per-user/sensitif),
  *                       fallback ke halaman offline hanya saat tidak ada koneksi.
  *  - Aset statis lokal: stale-while-revalidate (css/js/img/font milik origin sendiri).
  *  - Selain GET        : selalu lewat jaringan, tidak pernah di-cache.
  */
-const VERSION      = 'mic-v2.22.0';   // samakan dengan versi rilis agar cache lama otomatis dibersihkan
+// Naikkan setiap rilis yang mengubah aset (samakan dengan versi rilis). Saat aktif, SEMUA cache
+// yang namanya tidak diawali VERSION dihapus — termasuk cache lama 'mic-v…' dari masa nama MIC.
+const VERSION      = 'onewbl-v2.32.1';
 const STATIC_CACHE = `${VERSION}-static`;
 
 // Path relatif terhadap lokasi sw.js (folder public/).
 const OFFLINE_URL = 'offline.html';
 const PRECACHE = [
   OFFLINE_URL,
-  'img/icon-192.png',
-  'img/mic-logo-sm.png',
+  'img/onewbl-icon-192.png',
+  'img/onewbl-mark-64.png',
 ];
 
 self.addEventListener('install', (event) => {
