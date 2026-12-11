@@ -27,6 +27,18 @@ class MenuAccess
     public const KOLOM = ['can_view', 'can_edit', 'can_approve'];
 
     /**
+     * Menu yang HANYA boleh diberikan per orang — hak departemen untuknya
+     * diabaikan. Budget Departemen berisi angka rahasia dept; keputusan
+     * 11 Des 2026: tidak semua anggota dept boleh melihatnya.
+     */
+    public const HANYA_PER_ORANG = ['budget_dept'];
+
+    public static function hanyaPerOrang(string $menuKey): bool
+    {
+        return in_array($menuKey, self::HANYA_PER_ORANG, true);
+    }
+
+    /**
      * Aturan inti. Murni — tak menyentuh session maupun database.
      *
      * @param array|null $userMap peta grant per-user  ['menu' => ['can_view'=>bool, ...]]
@@ -43,6 +55,10 @@ class MenuAccess
 
         // Grant per-user bersifat ADITIF di atas dept — dicek lebih dulu.
         if (! empty($userMap[$menuKey][$kolom])) return true;
+
+        // Menu per orang: hak departemen tidak berlaku (juga untuk sesi lama
+        // yang peta dept-nya masih memuat menu ini).
+        if (self::hanyaPerOrang($menuKey)) return false;
 
         // Non-admin tanpa departemen tidak punya akses apa pun.
         if ($deptMap === null) return false;

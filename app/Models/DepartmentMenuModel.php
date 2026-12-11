@@ -21,6 +21,7 @@ class DepartmentMenuModel extends Model
         $this->where('department_id', $deptId)->delete();
 
         foreach ($menuData as $menuKey => $data) {
+            if (\App\Libraries\MenuAccess::hanyaPerOrang($menuKey)) continue;
             if (empty($data['can_view']) && empty($data['can_edit']) && empty($data['can_approve'])) continue;
 
             $this->insert([
@@ -40,6 +41,7 @@ class DepartmentMenuModel extends Model
         $rows = $this->getByDepartment($deptId);
         $map  = [];
         foreach ($rows as $r) {
+            if (\App\Libraries\MenuAccess::hanyaPerOrang($r['menu_key'])) continue;
             $map[$r['menu_key']] = [
                 'section_type' => $r['section_type'],
                 'can_view'     => (bool)$r['can_view'],

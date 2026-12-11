@@ -69,7 +69,13 @@ foreach ($menuLabels as $key => $label):
     $canEdit = !empty($access['can_edit']);
     $canApprove = !empty($access['can_approve']);
     $section = $access['section_type'] ?? 'all';
+    if (\App\Libraries\MenuAccess::hanyaPerOrang($key)):
 ?>
+<tr>
+    <td class="fw-medium small"><?= $label ?></td>
+    <td colspan="4" class="small text-muted">Diberikan per orang, tidak lewat departemen. Atur di Users → Akses Menu.</td>
+</tr>
+<?php continue; endif; ?>
 <tr>
     <td class="fw-medium small"><?= $label ?></td>
     <td class="text-center">

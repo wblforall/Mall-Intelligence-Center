@@ -353,23 +353,12 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
     <nav class="nav-section" id="sbNav" aria-label="Menu">
 
         <?php
-        // Mirror persis canViewMenu()/canEditMenu() di BaseController:
-        // admin → grant per-user (user_menus, additive) → dept_menus.
+        // Aturan yang sama dengan canViewMenu()/canEditMenu(): MenuAccess::allowed().
         $_navIsAdmin   = session()->get('role_is_admin') || session()->get('user_role') === 'admin';
         $_navUserMenus = session()->get('user_menus');
         $_navDeptMenus = session()->get('dept_menus');
-        $navCanView = function (string $key) use ($_navIsAdmin, $_navUserMenus, $_navDeptMenus): bool {
-            if ($_navIsAdmin) return true;
-            if (isset($_navUserMenus[$key]) && $_navUserMenus[$key]['can_view']) return true;
-            if ($_navDeptMenus === null) return false;
-            return isset($_navDeptMenus[$key]) && $_navDeptMenus[$key]['can_view'];
-        };
-        $navCanEdit = function (string $key) use ($_navIsAdmin, $_navUserMenus, $_navDeptMenus): bool {
-            if ($_navIsAdmin) return true;
-            if (isset($_navUserMenus[$key]) && $_navUserMenus[$key]['can_edit']) return true;
-            if ($_navDeptMenus === null) return false;
-            return isset($_navDeptMenus[$key]) && $_navDeptMenus[$key]['can_edit'];
-        };
+        $navCanView = fn (string $key): bool => \App\Libraries\MenuAccess::allowed((bool) $_navIsAdmin, $_navUserMenus, $_navDeptMenus, $key, 'can_view');
+        $navCanEdit = fn (string $key): bool => \App\Libraries\MenuAccess::allowed((bool) $_navIsAdmin, $_navUserMenus, $_navDeptMenus, $key, 'can_edit');
         // Inputter traffic-only (mis. Security: can_edit tanpa can_view) tidak punya akses dashboard.
         $_inputOnly = ! $_navIsAdmin && ! $navCanView('traffic') && $navCanEdit('traffic');
         if (! $_inputOnly):
