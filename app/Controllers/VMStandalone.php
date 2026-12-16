@@ -142,9 +142,13 @@ class VMStandalone extends BaseController
     {
         if (! $this->canEditMenu('vm_main')) return redirect()->to('/vm')->with('error', 'Akses ditolak.');
 
-        $post    = $this->request->getPost();
         $vmModel = new EventVMModel();
-        ActivityLog::captureBefore($vmModel->find($id));
+        $item    = $vmModel->find($id);
+        // Hanya item standalone: item milik event diurus lewat tab Dekorasi & VM (ikut kunci Complete Data).
+        if (! $item || ! empty($item['event_id'])) return redirect()->to('/vm')->with('error', 'Item tidak ditemukan.');
+
+        $post    = $this->request->getPost();
+        ActivityLog::captureBefore($item);
         $vmStandaloneData = [
             'nama_item'           => $post['nama_item'],
             'deskripsi_referensi' => $post['deskripsi_referensi'] ?? null,
@@ -165,6 +169,7 @@ class VMStandalone extends BaseController
 
         $db   = db_connect();
         $item = (new EventVMModel())->find($id);
+        if (! $item || ! empty($item['event_id'])) return redirect()->to('/vm')->with('error', 'Item tidak ditemukan.');
 
         $db->transStart();
         (new EventFsPo($db))->lepas('vm', array_column((new EventVMRealisasiModel())->select('id')->where('vm_item_id', $id)->findAll(), 'id'), (int) $this->currentUser()['id']);
@@ -205,8 +210,11 @@ class VMStandalone extends BaseController
         $uploadPath = FCPATH . 'uploads/vm/standalone/';
         $file     = $this->request->getFile('foto');
         if ($file && $file->isValid() && ! $file->hasMoved()) {
+            if ($err = $this->validateUpload($file, self::MIME_IMAGE, 10)) {
+                return redirect()->back()->withInput()->with('error', $err);
+            }
             if (! is_dir($uploadPath)) mkdir($uploadPath, 0755, true);
-            $fotoName = 'real_' . time() . '_' . $file->getRandomName();
+            $fotoName = 'real_' . time() . '_' . bin2hex(random_bytes(8)) . '.' . $this->safeExt($file);
             $fotoOrig = $file->getClientName();
             $file->move($uploadPath, $fotoName);
             \App\Libraries\ImageCompressor::compress($uploadPath . '/' . $fotoName);

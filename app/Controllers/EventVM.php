@@ -17,6 +17,14 @@ class EventVM extends BaseController
         return (new EventModel())->find($eventId);
     }
 
+    /** Pesan error bila tab Dekorasi & VM event ini tidak boleh diubah (event tidak ada / sudah Complete Data). */
+    private function tolakUbah(int $eventId): ?string
+    {
+        if (! (new EventModel())->find($eventId)) return 'Event tidak ditemukan.';
+        if ((new EventCompletionModel())->getByEvent($eventId)['vm'] ?? null) return 'Modul sudah dikunci.';
+        return null;
+    }
+
     public function index(int $eventId)
     {
         $event = $this->getEvent($eventId);
@@ -45,6 +53,7 @@ class EventVM extends BaseController
     public function store(int $eventId)
     {
         if (! $this->canEditMenu('vm')) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Akses ditolak.');
+        if ($tolak = $this->tolakUbah($eventId)) return redirect()->to("/events/{$eventId}/vm")->with('error', $tolak);
 
         $post = $this->request->getPost();
         $vmModel = new EventVMModel();
@@ -65,10 +74,14 @@ class EventVM extends BaseController
     public function update(int $eventId, int $id)
     {
         if (! $this->canEditMenu('vm')) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Akses ditolak.');
+        if ($tolak = $this->tolakUbah($eventId)) return redirect()->to("/events/{$eventId}/vm")->with('error', $tolak);
+
+        $vmModel = new EventVMModel();
+        $item    = $vmModel->find($id);
+        if (! $item || (int) $item['event_id'] !== $eventId) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Item tidak ditemukan.');
 
         $post    = $this->request->getPost();
-        $vmModel = new EventVMModel();
-        ActivityLog::captureBefore($vmModel->find($id));
+        ActivityLog::captureBefore($item);
         $vmData = [
             'nama_item'           => $post['nama_item'],
             'deskripsi_referensi' => $post['deskripsi_referensi'] ?? null,
@@ -86,6 +99,7 @@ class EventVM extends BaseController
     public function delete(int $eventId, int $id)
     {
         if (! $this->canEditMenu('vm')) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Akses ditolak.');
+        if ($tolak = $this->tolakUbah($eventId)) return redirect()->to("/events/{$eventId}/vm")->with('error', $tolak);
 
         $db   = db_connect();
         $item = (new EventVMModel())->find($id);
@@ -109,6 +123,7 @@ class EventVM extends BaseController
     public function storeRealisasi(int $eventId, int $itemId)
     {
         if (! $this->canEditMenu('vm')) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Akses ditolak.');
+        if ($tolak = $this->tolakUbah($eventId)) return redirect()->to("/events/{$eventId}/vm")->with('error', $tolak);
         $item = (new EventVMModel())->find($itemId);
         if (! $item || (int) $item['event_id'] !== $eventId) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Item tidak ditemukan.');
 
@@ -178,6 +193,7 @@ class EventVM extends BaseController
     public function deleteRealisasi(int $eventId, int $itemId, int $rid)
     {
         if (! $this->canEditMenu('vm')) return redirect()->to("/events/{$eventId}/vm")->with('error', 'Akses ditolak.');
+        if ($tolak = $this->tolakUbah($eventId)) return redirect()->to("/events/{$eventId}/vm#item-{$itemId}")->with('error', $tolak);
 
         $entry = (new EventVMRealisasiModel())->where('event_id', $eventId)->where('vm_item_id', $itemId)->find($rid);
         if (! $entry) return redirect()->to("/events/{$eventId}/vm#item-{$itemId}")->with('error', 'Entri realisasi tidak ditemukan.');

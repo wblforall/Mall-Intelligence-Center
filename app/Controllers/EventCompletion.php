@@ -12,6 +12,10 @@ class EventCompletion extends BaseController
         if (! array_key_exists($module, EventCompletionModel::REQUIRED_MODULES)) {
             return redirect()->back()->with('error', 'Modul tidak valid.');
         }
+        // Kunci menu tiap modul event = nama modulnya (content, loyalty, vm, creative, exhibitors, sponsors).
+        if (! $this->canEditMenu($module)) {
+            return redirect()->to("/events/{$eventId}/{$module}")->with('error', 'Akses ditolak.');
+        }
 
         (new EventCompletionModel())->mark($eventId, $module, $this->currentUser()['id']);
         ActivityLog::captureBefore(['status' => 'Belum selesai']);
