@@ -157,6 +157,7 @@ final class BiayaEventDeptTest extends CIUnitTestCase
     public function testDeptLoyaltyEpVmTidakMemakaiTandaEvent(): void
     {
         $this->assertSame('larang', B::aturanDept('Loyalty Program & Sponsorship')['jenis']);
+        $this->assertSame('larang', B::aturanDept('Customer Relation Management')['jenis']);
         $this->assertSame('content', B::aturanDept('Event & Promotion')['modul']);
         $this->assertSame('vm', B::aturanDept('Visual Merchandiser')['modul']);
         $this->assertNull(B::aturanDept('Creative Concept & Design'), 'CCD tetap boleh');

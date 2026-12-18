@@ -22,12 +22,15 @@ class BiayaEventDept
     const AMBANG_SARAN  = 0.5;
     /**
      * Dept yang TIDAK memakai tanda event (keputusan pemilik 4 Des 2026):
-     *  - Loyalty Program & Sponsorship: dilarang (biaya program loyalty dihitung modul Program Loyalty);
+     *  - Customer Relation Management (dulu Loyalty Program & Sponsorship): dilarang (biaya program loyalty dihitung modul Program Loyalty);
      *  - Event & Promotion / Visual Merchandiser: biaya event dicatat lewat Content Event / Dekorasi & VM (Tautkan PO di modul itu).
      */
     const DEPT_TANPA_TANDA = [
+        'Customer Relation Management'  => ['jenis' => 'larang', 'modul' => null,
+            'pesan' => 'Departemen Customer Relation Management tidak menandai PO ke event — biaya program dihitung di modul Program Loyalty.'],
+        // Nama lama (sebelum dipisah 18 Des 2026), tetap berlaku untuk sesi/data yang masih memakainya.
         'Loyalty Program & Sponsorship' => ['jenis' => 'larang', 'modul' => null,
-            'pesan' => 'Departemen Loyalty Program & Sponsorship tidak menandai PO ke event — biaya program dihitung di modul Program Loyalty.'],
+            'pesan' => 'Departemen Customer Relation Management tidak menandai PO ke event — biaya program dihitung di modul Program Loyalty.'],
         'Event & Promotion'             => ['jenis' => 'modul', 'modul' => 'content',
             'pesan' => 'Biaya event Event & Promotion dicatat lewat Content Event (Tautkan PO di modul itu).'],
         'Visual Merchandiser'           => ['jenis' => 'modul', 'modul' => 'vm',
