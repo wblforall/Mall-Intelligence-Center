@@ -129,6 +129,9 @@
     border: 1px solid #e2e8f0; border-radius: 4px; padding: 1px 5px;
     margin-bottom: 2px; display: inline-block; }
 .oc-jab .emp-list { margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0; }
+/* Daftar nama: satu kolom rata kiri (ikon inisial lurus), kolomnya di tengah kotak. */
+.oc-jab .emp-list > .oc-emps { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; margin: 0 auto; }
+.oc-jab .emp-list > .oc-emps .oc-emp { justify-content: flex-start; text-align: left; }
 .oc-emp.rapat { margin-top: 1px; }
 .oc-emp.rapat .oc-avatar { width: 18px; height: 18px; font-size: .55rem; }
 .oc-emp.rapat .oc-emp-name { font-size: .82rem; line-height: 1.2; }
@@ -219,6 +222,7 @@ function jabNode(array $j, bool $hasChildren = false): string
     } else {
         $colors = ['#6366f1','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6'];
         $rapat = count($emps) > 4;   // banyak pemegang → semua nama tampil, baris lebih rapat
+        $html .= '<div class="oc-emps">';
         foreach ($emps as $e) {
             $ini   = implode('', array_map(fn($w) => strtoupper($w[0]),
                             array_slice(array_filter(explode(' ', $e['nama'])), 0, 2)));
@@ -228,6 +232,7 @@ function jabNode(array $j, bool $hasChildren = false): string
                    . '<span class="oc-emp-name">' . esc($e['nama']) . '</span>'
                    . '</div>';
         }
+        $html .= '</div>';
     }
 
     $html .= '</div></div>';
@@ -998,7 +1003,10 @@ function alignGrades() {
         rows[g] = target;
         bawahSebelum = target + tinggiMaks;
     }
-    const urut = Object.entries(rows), tinggi = ocView.scrollHeight;
+    // Pita baris terakhir berhenti tepat di bawah kotak terbawah (bukan sampai dasar area).
+    const semuaKotak = [...ocView.querySelectorAll('.oc-jab')].filter(n => n.offsetParent !== null);
+    const dasar = semuaKotak.length ? Math.max(...semuaKotak.map(n => topOf(n) + n.offsetHeight)) + 24 : ocView.scrollHeight;
+    const urut = Object.entries(rows), tinggi = Math.min(ocView.scrollHeight, dasar);
     urut.forEach(([g, y], i) => {
         const r = document.createElement('div'); r.className = 'oc-row'; r.style.top = (y - 8) + 'px'; r.dataset.g = g;
         const bawah = i + 1 < urut.length ? urut[i + 1][1] - 8 : tinggi;
