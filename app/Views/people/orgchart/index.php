@@ -43,8 +43,8 @@
     border-top: 3px solid #b6c2d2;
     width: 50%; height: 14px;
 }
-.oc-tree li::before { right: 50%; }
-.oc-tree li::after  { left: 50%;  }
+.oc-tree li::before { right: 50%; width: calc(50% + var(--ext-l, 0px)); }
+.oc-tree li::after  { left: 50%;  width: calc(50% + var(--ext-r, 0px)); }
 
 /* Remove connectors for only/first/last children */
 .oc-tree li:first-child::before,
@@ -72,7 +72,7 @@
     border-right: 1px solid var(--bs-border-color); }
 #ocLevels .oc-lvl { position: absolute; left: 8px; right: 8px; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; border: 1px solid var(--bs-border-color); font-size: .8rem; line-height: 1.5;
-    color: var(--bs-secondary-color); transform: translateY(-50%); }
+    color: var(--bs-secondary-color); }
 #ocLevels .oc-lvl b { color: #3b82f6; font-size: .86rem; margin-right: 4px; }
 .oc-wrap { padding-left: 182px !important; }
 .oc-tree { position: relative; z-index: 1; }
@@ -754,13 +754,11 @@ function exportPDF() {
                 const u = ul.getBoundingClientRect(), cx = u.left + u.width / 2;
                 garis(ABU_T, 3); pdf.line(X(cx), Y(u.top), X(cx), Y(u.top + 14));
                 const lis = [...ul.children].filter(li => li.tagName === 'LI' && tampak(li));
-                lis.forEach((li, i) => {
-                    const b = li.getBoundingClientRect(), mid = b.left + b.width / 2;
-                    if (lis.length > 1) {
-                        const kiri = i === 0 ? mid : b.left, kanan = i === lis.length - 1 ? mid : b.right;
-                        garis(ABU_T, 3); pdf.line(X(kiri), Y(b.top), X(kanan), Y(b.top));
-                    }
-                });
+                if (lis.length > 1) {
+                    const tengah = li => { const b = li.getBoundingClientRect(); return b.left + b.width / 2; };
+                    const top = lis[0].getBoundingClientRect().top;
+                    garis(ABU_T, 3); pdf.line(X(Math.min(tengah(lis[0]), cx)), Y(top), X(Math.max(tengah(lis[lis.length - 1]), cx)), Y(top));
+                }
             });
             el.querySelectorAll('.oc-pass').forEach(p => { if (! tampak(p)) return;
                 const b = p.getBoundingClientRect(), cx = b.left + b.width / 2;
@@ -976,7 +974,29 @@ const BIRU = [59, 130, 246], pitaAlpha = i => (i % 2 ? 0 : .065);
 const NAMA_LEVEL = {1:'Direktur Utama',2:'Direktur',3:'General Manager',4:'Deputy GM / Head',5:'Senior Manager',
     6:'Manager',7:'Asst Manager',8:'Supervisor / Koordinator',9:'Staff',10:'Non-Staff / Pelaksana'};
 function topOf(el) { let y = 0; while (el && el !== ocView) { y += el.offsetTop; el = el.offsetParent; } return y; }
+// Bawahan yang hampir tepat di bawah induknya (meleset ≤ 16px karena induk ditengahkan
+// terhadap seluruh deretan bawahan) digeser supaya garisnya lurus; sambungan mendatar diperpanjang.
+function luruskanGaris() {
+    ocView.querySelectorAll('li[data-geser]').forEach(li => {
+        li.style.left = ''; li.style.removeProperty('--ext-l'); li.style.removeProperty('--ext-r'); delete li.dataset.geser; });
+    ocView.querySelectorAll('.oc-tree ul').forEach(ul => {
+        if (ul.offsetParent === null) return;
+        const induk = ul.parentElement.querySelector(':scope > .oc-node'); if (! induk) return;
+        const r = induk.getBoundingClientRect(), px = r.left + r.width / 2;
+        const anak = [...ul.children].filter(li => li.tagName === 'LI' && li.offsetParent !== null);
+        let pilih = null, d = Infinity;
+        anak.forEach(li => { const n = li.querySelector(':scope > .oc-node, :scope > .oc-pass'); if (! n) return;
+            const b = n.getBoundingClientRect(), dx = px - (b.left + b.width / 2);
+            if (Math.abs(dx) < Math.abs(d)) { d = dx; pilih = li; } });
+        if (! pilih || Math.abs(d) < 0.5 || Math.abs(d) > 16 * scale) return;
+        const geser = d / scale, i = anak.indexOf(pilih);
+        pilih.style.position = 'relative'; pilih.style.left = geser + 'px'; pilih.dataset.geser = '1';
+        if (geser < 0 && i < anak.length - 1) pilih.style.setProperty('--ext-r', -geser + 'px');
+        if (geser > 0 && i > 0) pilih.style.setProperty('--ext-l', geser + 'px');
+    });
+}
 function alignGrades() {
+    luruskanGaris();
     ocView.querySelectorAll('.oc-gspace').forEach(s => s.remove());
     ocView.querySelectorAll('.oc-jab').forEach(n => { n.style.minHeight = ''; });
     const ruler = document.getElementById('ocRuler'); ruler.innerHTML = '';
@@ -1033,14 +1053,15 @@ function geserRuler() {
     box.style.background = bg;
     const atas = box.getBoundingClientRect().top;
     box.innerHTML = '';
-    const baris = [...document.querySelectorAll('#ocRuler .oc-row')].map(r => ({ g: r.dataset.g, y: r.getBoundingClientRect().top - atas + 8 * scale }));
+    // y = tepi atas pita baris level (label menempel di dalam pitanya, sejajar batas atasnya)
+    const baris = [...document.querySelectorAll('#ocRuler .oc-row')].map(r => ({ g: r.dataset.g, y: r.getBoundingClientRect().top - atas + 6 }));
     // Baris berdempet saat diperkecil → label ringkas (kodenya saja) untuk semua, supaya tidak saling menimpa
     const rapat = baris.some((b, i) => i && b.y - baris[i - 1].y < 24);
     let akhir = -999;
     baris.forEach(({ g, y }, i) => {
         if (y < 0 || y > box.clientHeight) return;
         const l = document.createElement('div'); l.className = 'oc-lvl'; l.style.background = bg;
-        if (rapat) { y = Math.max(y, akhir + 20); l.style.right = 'auto'; }
+        if (rapat) { y = Math.max(y, akhir + 22); l.style.right = 'auto'; }
         l.style.top = y + 'px'; akhir = y;
         if (pitaAlpha(i)) l.style.background = `linear-gradient(rgba(${BIRU},.10), rgba(${BIRU},.10)), ${bg}`;
         l.innerHTML = '<b>G' + g + '</b>' + (rapat ? '' : NAMA_LEVEL[g]);
