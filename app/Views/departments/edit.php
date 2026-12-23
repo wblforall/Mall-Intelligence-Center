@@ -27,6 +27,18 @@
         <label class="form-label small fw-semibold">Deskripsi</label>
         <input type="text" name="description" class="form-control" value="<?= esc($dept['description']) ?>" placeholder="Opsional">
     </div>
+    <?php if (array_key_exists('induk_id', $dept)): ?>
+    <div class="mb-3">
+        <label class="form-label small fw-semibold">Bagian dari (induk)</label>
+        <select name="induk_id" class="form-select">
+            <option value="">— Departemen mandiri —</option>
+            <?php foreach ($pilihanInduk as $did => $lbl): ?>
+            <option value="<?= $did ?>" <?= (int) ($dept['induk_id'] ?? 0) === (int) $did ? 'selected' : '' ?>><?= esc($lbl) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <div class="form-text">Isi bila departemen ini sub-departemen (mis. CCD bagian dari Event &amp; Promotion). Kepala departemen induk ikut melihat budget &amp; Progress Report sub-departemennya.</div>
+    </div>
+    <?php endif; ?>
     <div class="form-check mb-0">
         <input type="checkbox" class="form-check-input" id="is_outsource" name="is_outsource" value="1" <?= !empty($dept['is_outsource']) ? 'checked' : '' ?>>
         <label class="form-check-label small" for="is_outsource">

@@ -29,8 +29,8 @@ $statusLabel = ucfirst(str_replace('_', ' ', $employee['status']));
         <div class="text-muted small mt-1 d-flex flex-wrap gap-3">
             <?php if ($employee['nik']): ?><span><i class="bi bi-person-badge me-1"></i><?= esc($employee['nik']) ?></span><?php endif; ?>
             <?php if ($employee['jabatan']): ?><span><i class="bi bi-briefcase me-1"></i><?= esc($employee['jabatan']) ?></span><?php endif; ?>
-            <?php if ($employee['dept_name']): ?><span><i class="bi bi-diagram-3 me-1"></i><?= esc($employee['dept_name']) ?></span><?php endif; ?>
-            <span><i class="bi bi-calendar-check me-1"></i>Masuk <?= date('d M Y', strtotime($employee['tanggal_masuk'])) ?> · <?= $employee['masa_kerja'] ?></span>
+            <?php if ($employee['dept_name']): ?><span><i class="bi bi-diagram-3 me-1"></i><?= esc(\App\Models\DepartmentModel::label((int) $employee['dept_id'], $employee['dept_name'])) ?></span><?php endif; ?>
+            <span><i class="bi bi-calendar-check me-1"></i>Masuk <?= ! empty($employee['tanggal_masuk']) ? date('d M Y', strtotime($employee['tanggal_masuk'])) : '—' ?> · <?= $employee['masa_kerja'] ?></span>
         </div>
     </div>
     <button class="btn btn-sm btn-outline-secondary ms-auto" data-bs-toggle="modal" data-bs-target="#editModal">
@@ -65,7 +65,7 @@ $statusLabel = ucfirst(str_replace('_', ' ', $employee['status']));
         </div>
         <div class="col-md-4">
             <div class="text-muted small">Tanggal Masuk</div>
-            <div><?= date('d M Y', strtotime($employee['tanggal_masuk'])) ?></div>
+            <div><?= ! empty($employee['tanggal_masuk']) ? date('d M Y', strtotime($employee['tanggal_masuk'])) : '—' ?></div>
         </div>
         <div class="col-md-4">
             <div class="text-muted small">Masa Kerja</div>
@@ -615,7 +615,7 @@ function appAccessIsiPeran() {
             <select name="dept_id" id="editDeptId" class="form-select" onchange="onDeptChange('editDeptId','editDivId','editJabatanId')">
                 <option value="">— Pilih Dept —</option>
                 <?php foreach ($departments as $d): ?>
-                <option value="<?= $d['id'] ?>" data-division-id="<?= $d['division_id'] ?? '' ?>" <?= $employee['dept_id'] == $d['id'] ? 'selected' : '' ?>><?= esc($d['name']) ?></option>
+                <option value="<?= $d['id'] ?>" data-division-id="<?= $d['division_id'] ?? '' ?>" <?= $employee['dept_id'] == $d['id'] ? 'selected' : '' ?>><?= esc($d['label'] ?? $d['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -803,7 +803,7 @@ function appAccessIsiPeran() {
         <select name="dept_id" class="form-select">
             <option value="">— Pilih Dept —</option>
             <?php foreach ($departments as $d): ?>
-            <option value="<?= $d['id'] ?>" <?= $employee['dept_id'] == $d['id'] ? 'selected' : '' ?>><?= esc($d['name']) ?></option>
+            <option value="<?= $d['id'] ?>" <?= $employee['dept_id'] == $d['id'] ? 'selected' : '' ?>><?= esc($d['label'] ?? $d['name']) ?></option>
             <?php endforeach; ?>
         </select>
     </div>

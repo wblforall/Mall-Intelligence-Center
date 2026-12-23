@@ -24,7 +24,7 @@ $today     = date('Y-m-d');
 $todayTs   = strtotime($today);
 $reqCount  = count($requiredModules ?? []);
 $isAdmin   = ($user['role'] ?? '') === 'admin';
-$canEditEv = in_array($user['role'] ?? '', ['admin', 'manager'], true);
+$canEditEv = \App\Libraries\PeranLevel::manajerial((int) ($user['id'] ?? 0), (string) ($user['role'] ?? ''));
 
 $kpi = ['upcoming' => 0, 'running' => 0, 'waiting' => 0, 'done' => 0];
 $yearOpts = [];

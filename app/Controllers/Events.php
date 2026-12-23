@@ -135,10 +135,10 @@ class Events extends BaseController
         return redirect()->to("/events/{$id}/summary");
     }
 
-    /** Aturan sama dengan tautan "Ubah data event" di daftar event: peran admin atau manager. */
+    /** Aturan sama dengan tautan "Ubah data event" di daftar event: admin atau jabatan Asst Manager ke atas. */
     private function bolehUbahEvent(): bool
     {
-        return in_array((string) (session()->get('user_role') ?? ''), ['admin', 'manager'], true);
+        return \App\Libraries\PeranLevel::manajerial();
     }
 
     public function edit(int $id)

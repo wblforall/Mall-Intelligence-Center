@@ -12,7 +12,7 @@
     display: flex;
     justify-content: center;
     flex-wrap: nowrap;
-    padding-top: 24px;
+    padding-top: 14px;
     position: relative;
 }
 
@@ -20,9 +20,9 @@
 .oc-tree ul::before {
     content: '';
     position: absolute;
-    top: 0; left: 50%;
-    border-left: 2px solid #cbd5e1;
-    width: 0; height: 24px;
+    top: 0; left: 50%; margin-left: -1.5px;
+    border-left: 3px solid #b6c2d2;
+    width: 0; height: 14px;
 }
 
 .oc-tree li {
@@ -38,8 +38,8 @@
     content: '';
     position: absolute;
     top: 0;
-    border-top: 2px solid #cbd5e1;
-    width: 50%; height: 24px;
+    border-top: 3px solid #b6c2d2;
+    width: 50%; height: 14px;
 }
 .oc-tree li::before { right: 50%; }
 .oc-tree li::after  { left: 50%;  }
@@ -52,21 +52,44 @@
 
 /* Pass-through (level kosong) agar node grade lebih rendah turun ke baris grade-nya.
    Hanya garis vertikal di tengah (node-nya transparan). */
-.oc-pass { width: 140px; min-height: 58px; position: relative; }
+.oc-pass { width: 180px; min-height: 58px; position: relative; }
 .oc-pass::before {
     content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
-    border-left: 2px solid #cbd5e1; width: 0;
+    border-left: 3px solid #b6c2d2; width: 0; margin-left: -1.5px;
 }
 
+/* Penjajar baris level G: garis penyambung dari atas ke node yang diturunkan ke barisnya. */
+.oc-gspace { width: 0; border-left: 3px solid #b6c2d2; flex-shrink: 0; }
+/* Kolom level G di kiri (ikut zoom, tetap terlihat saat digeser) */
+#viewport { position: relative; }
+#ocRuler { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+#ocRuler .oc-row { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(148,163,184,.45); }
+[data-bs-theme="dark"] #ocRuler, [data-theme="dark"] #ocRuler { --oc-pita-k: 1.5; }
+/* Label level di kolom kiri area bagan — tidak ikut zoom, tetap di tempat saat digeser */
+#ocLevels { position: absolute; left: 0; top: 0; bottom: 0; width: 168px; pointer-events: none; z-index: 20; overflow: hidden;
+    border-right: 1px solid var(--bs-border-color); }
+#ocLevels .oc-lvl { position: absolute; left: 8px; right: 8px; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; border: 1px solid var(--bs-border-color); font-size: .8rem; line-height: 1.5;
+    color: var(--bs-secondary-color); transform: translateY(-50%); }
+#ocLevels .oc-lvl b { color: #3b82f6; font-size: .86rem; margin-right: 4px; }
+.oc-wrap { padding-left: 182px !important; }
+.oc-tree { position: relative; z-index: 1; }
 /* ── Node cards ── */
 .oc-node {
     position: relative; z-index: 1;
-    border-radius: 10px; border: 2px solid transparent;
+    border-radius: 10px; border: 3px solid transparent;
     text-align: center;
     transition: box-shadow .2s, transform .2s;
 }
 .oc-node.has-children { cursor: pointer; }
-.oc-node.has-children:hover { box-shadow: 0 4px 16px rgba(0,0,0,.13); transform: translateY(-1px); }
+/* Kartu "mengambang": bayangan lembut berlapis, terangkat saat disorot */
+.oc-jab, .oc-dept, .oc-div, .oc-company {
+    box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 10px rgba(15,23,42,.07), 0 10px 24px -8px rgba(15,23,42,.10); }
+[data-bs-theme="dark"] .oc-jab, [data-bs-theme="dark"] .oc-dept, [data-bs-theme="dark"] .oc-div,
+[data-theme="dark"] .oc-jab, [data-theme="dark"] .oc-dept, [data-theme="dark"] .oc-div {
+    box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.35); }
+.oc-node:hover { box-shadow: 0 2px 4px rgba(15,23,42,.08), 0 10px 22px rgba(15,23,42,.14), 0 18px 36px -12px rgba(15,23,42,.18);
+    transform: translateY(-2px); }
 
 /* Company */
 .oc-company {
@@ -78,50 +101,95 @@
 
 /* Division */
 .oc-div {
-    background: #dbeafe; border-color: #93c5fd;
+    background: #dbeafe; border-color: #60a5fa;
     padding: 10px 18px; min-width: 150px; white-space: nowrap;
-    font-weight: 700; font-size: .82rem; color: #1d4ed8;
+    font-weight: 700; font-size: 1rem; color: #1d4ed8;
 }
 .oc-div .kode { font-size: .65rem; background: #bfdbfe; border-radius: 4px;
     padding: 1px 6px; margin-top: 3px; display: inline-block; }
 
 /* Department */
 .oc-dept {
-    background: #f0fdf4; border-color: #86efac;
+    background: #f0fdf4; border-color: #4ade80;
     padding: 8px 16px; min-width: 140px; white-space: nowrap;
-    font-weight: 600; font-size: .78rem; color: #166534;
+    font-weight: 600; font-size: .95rem; color: #166534;
 }
 
 /* Jabatan */
 .oc-jab {
-    background: var(--bs-body-bg); border-color: #e2e8f0;
-    padding: 8px 12px; min-width: 148px; max-width: 190px;
+    background: #ffffff; border-color: #b6c2d2;   /* padat: tema kaca membuat --bs-body-bg transparan */
+    padding: 7px 12px; min-width: 190px; max-width: 250px;
     white-space: normal;
 }
-.oc-jab .jab-name { font-weight: 600; font-size: .75rem; color: var(--bs-body-color); }
-.grade-badge { font-size: .6rem; background: #f1f5f9; color: #64748b;
+.oc-jab .jab-name { font-weight: 600; font-size: 1rem; color: var(--bs-body-color); }
+[data-bs-theme="dark"] .oc-jab, [data-theme="dark"] .oc-jab { background: #13213f; border-color: #33466f; }
+.grade-badge { font-size: .74rem; background: #f1f5f9; color: #64748b;
     border: 1px solid #e2e8f0; border-radius: 4px; padding: 1px 5px;
-    margin-bottom: 4px; display: inline-block; }
-.oc-jab .emp-list { margin-top: 6px; padding-top: 6px; border-top: 1px solid #f1f5f9; }
+    margin-bottom: 2px; display: inline-block; }
+.oc-jab .emp-list { margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0; }
+.oc-emp.rapat { margin-top: 1px; }
+.oc-emp.rapat .oc-avatar { width: 18px; height: 18px; font-size: .55rem; }
+.oc-emp.rapat .oc-emp-name { font-size: .82rem; line-height: 1.2; }
 .oc-emp { display: flex; align-items: center; gap: 5px; margin-top: 3px; justify-content: center; }
-.oc-avatar { width: 20px; height: 20px; border-radius: 50%;
-    color: #fff; font-size: .55rem; font-weight: 700;
+.oc-avatar { width: 26px; height: 26px; border-radius: 50%;
+    color: #fff; font-size: .7rem; font-weight: 700;
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.oc-emp-name { font-size: .68rem; color: #475569;
+.oc-emp-name { font-size: .9rem; color: var(--bs-secondary-color, #475569);
     white-space: normal; overflow-wrap: anywhere; line-height: 1.25; text-align: left; }
-.oc-vacant { font-size: .65rem; color: #94a3b8; font-style: italic; margin-top: 4px; }
+.oc-vacant { font-size: .85rem; color: #94a3b8; font-style: italic; margin-top: 4px; }
 
 /* Collapse state */
 .oc-tree li.collapsed > ul { display: none; }
-.collapse-icon { font-size: .6rem; opacity: .5; margin-left: 5px; }
+.collapse-icon { font-size: .75rem; opacity: .5; margin-left: 5px; }
 
 /* Highlight from search */
 .oc-jab.oc-highlight { border-color: #6366f1 !important; background: #eef2ff !important; }
 
-/* Controls bar */
-.oc-controls { background: var(--bs-body-bg);
-    border-bottom: 1px solid var(--bs-border-color); padding: 8px 16px;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Controls bar — latar padat (tema kaca membuat tombol pudar di atas foto) */
+.oc-controls { background: #ffffff; color: #1e293b; border: 1px solid #dbe3ee; padding: 8px 10px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; position: relative; z-index: 30; }
+[data-bs-theme="dark"] .oc-controls, [data-theme="dark"] .oc-controls { background: #0f1b33; color: #e2e8f0; border-color: #24345a; }
+.oc-grp { display: inline-flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: inherit; }
+[data-bs-theme="dark"] .oc-grp, [data-theme="dark"] .oc-grp { border-color: #33466f; }
+.oc-btn { appearance: none; border: 0; background: transparent; color: inherit; font-size: .85rem; font-weight: 500;
+    padding: 5px 10px; display: inline-flex; align-items: center; gap: 5px; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.oc-btn + .oc-btn { border-left: 1px solid #cbd5e1; }
+[data-bs-theme="dark"] .oc-btn + .oc-btn, [data-theme="dark"] .oc-btn + .oc-btn { border-left-color: #33466f; }
+.oc-btn:hover { background: rgba(59,130,246,.10); }
+.oc-btn:disabled { opacity: .45; cursor: default; background: transparent; }
+.oc-btn.aktif { background: #2563eb; color: #fff; }
+.oc-btn.merah { color: #dc2626; }
+[data-bs-theme="dark"] .oc-btn.merah, [data-theme="dark"] .oc-btn.merah { color: #f87171; }
+#zoomLabel { min-width: 56px; justify-content: center; font-variant-numeric: tabular-nums; }
+.oc-controls select, .oc-controls input { background-color: transparent !important; color: inherit !important; border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important; font-size: .85rem; padding: 4px 8px; height: 32px; }
+[data-bs-theme="dark"] .oc-controls select, [data-bs-theme="dark"] .oc-controls input,
+[data-theme="dark"] .oc-controls select, [data-theme="dark"] .oc-controls input { border-color: #33466f !important; }
+.oc-controls select option, .oc-controls select optgroup { color: #1e293b; background: #fff; }
+/* Panah dropdown sendiri (panah bawaan browser menempel ke tepi kanan) */
+.oc-controls select { -webkit-appearance: none; appearance: none; padding: 4px 34px 4px 10px !important; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 12px 12px !important;
+    text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.oc-cari { display: inline-flex; align-items: center; gap: 4px; }
+#cariInfo { font-size: .78rem; min-width: 44px; text-align: center; color: #64748b; font-variant-numeric: tabular-nums; }
+.oc-sep { width: 1px; align-self: stretch; background: #dbe3ee; margin: 0 2px; }
+[data-bs-theme="dark"] .oc-sep, [data-theme="dark"] .oc-sep { background: #24345a; }
+.oc-kbd { font-size: .72rem; color: #94a3b8; margin-left: auto; white-space: nowrap; }
+/* Hasil cari: yang cocok ditonjolkan, sisanya diredupkan; hasil aktif diberi cincin */
+.oc-tree.mencari .oc-jab:not(.oc-highlight) { opacity: .35; }
+.oc-jab.oc-kini { box-shadow: 0 0 0 4px rgba(245,158,11,.75) !important; }
+.oc-emp.oc-cocok { background: #fef08a !important; color: #1e293b !important; border-radius: 4px; font-weight: 700; }
+/* Fokus per divisi/dept: cabang lain disembunyikan */
+.oc-tree li.oc-sembunyi { display: none !important; }
+/* Layar penuh */
+#ocBox:fullscreen, #ocBox:fullscreen .card, #ocBox:fullscreen .oc-wrap { background: #ffffff !important; backdrop-filter: none !important; }
+#ocBox:fullscreen { padding: 0; overflow: hidden; }
+#ocBox::backdrop { background: #ffffff; }
+[data-bs-theme="dark"] #ocBox:fullscreen, [data-bs-theme="dark"] #ocBox:fullscreen .card, [data-bs-theme="dark"] #ocBox:fullscreen .oc-wrap,
+[data-theme="dark"] #ocBox:fullscreen, [data-theme="dark"] #ocBox:fullscreen .card, [data-theme="dark"] #ocBox:fullscreen .oc-wrap { background: #0b1530 !important; }
+[data-bs-theme="dark"] #ocBox::backdrop, [data-theme="dark"] #ocBox::backdrop { background: #0b1530; }
+#ocBox:fullscreen .oc-wrap { height: calc(100vh - 52px) !important; }
 </style>
 <?= $this->endSection() ?>
 
@@ -138,7 +206,7 @@ function jabNode(array $j, bool $hasChildren = false): string
         ? ' has-children" onclick="toggleNode(this.parentElement)'
         : '';
 
-    $html  = '<div class="oc-node oc-jab' . $extra . '" data-search="' . esc($search) . '">';
+    $html  = '<div class="oc-node oc-jab' . $extra . '" data-grade="' . (int) $j['grade'] . '"' . (! empty($j['pendukung']) ? ' data-pendukung="1"' : '') . ' data-search="' . esc($search) . '">';
     $html .= '<div class="grade-badge">G' . (int)$j['grade'] . '</div>';
     $html .= '<div class="jab-name">' . esc($j['nama']) . '</div>';
     if ($hasChildren) $html .= '<i class="bi bi-chevron-down collapse-icon"></i>';
@@ -148,11 +216,12 @@ function jabNode(array $j, bool $hasChildren = false): string
         $html .= '<div class="oc-vacant"><i class="bi bi-person-dash me-1"></i>Vacant</div>';
     } else {
         $colors = ['#6366f1','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6'];
+        $rapat = count($emps) > 4;   // banyak pemegang → semua nama tampil, baris lebih rapat
         foreach ($emps as $e) {
             $ini   = implode('', array_map(fn($w) => strtoupper($w[0]),
                             array_slice(array_filter(explode(' ', $e['nama'])), 0, 2)));
             $color = $colors[abs(crc32($e['nama'])) % count($colors)];
-            $html .= '<div class="oc-emp">'
+            $html .= '<div class="oc-emp' . ($rapat ? ' rapat' : '') . '">'
                    . '<span class="oc-avatar" style="background:' . $color . '">' . esc($ini) . '</span>'
                    . '<span class="oc-emp-name">' . esc($e['nama']) . '</span>'
                    . '</div>';
@@ -208,21 +277,22 @@ function jabTreeRender(array $j, array $childrenOf, string $nextBranch): string
     // supaya anak grade rendah yang langsung di bawah node ini tidak ter-duplikasi
     // ke tiap sibling grade lebih tinggi. $nextBranch ditempel di node ini.
     $inner = '';
-    if (! empty($kids)) {
+    $sisip = $GLOBALS['ocSisipDept'][$jid] ?? '';   // dept lain yang puncaknya melapor ke jabatan ini
+    if (! empty($kids) || $sisip !== '') {
         $liItems = '';
         foreach ($kids as $kid) {
             $sub = jabTreeRender($kid, $childrenOf, '');
-            // Sisipkan level kosong (pass-through) bila grade anak lompat lebih dari 1
-            // dari parent, supaya kedalaman = grade (G8 lurus dengan G8).
-            $gap = (int) $kid['grade'] - (int) $j['grade'] - 1;
-            for ($s = 0; $s < $gap; $s++) {
-                $sub = '<div class="oc-pass"></div><ul><li>' . $sub . '</li></ul>';
-            }
+            // Baris per level G diratakan di browser (alignGrades), bukan dengan level kosong.
             $liItems .= '<li>' . $sub . '</li>';
         }
-        $inner = '<ul>' . $liItems . '</ul>';
+        $inner = '<ul>' . $liItems . $sisip . '</ul>';
     }
-    return jabNode($j, $inner !== '' || $nextBranch !== '') . $inner . $nextBranch;
+    // Anak & cabang lanjutan (mis. dept di bawah GM) dalam SATU <ul> — dua <ul> berurutan membuat
+    // cabang lanjutan tergambar seolah di bawah anak terakhir (Sekretaris GM tampak membawahi HR & GA).
+    $buka = fn(string $u) => (str_starts_with($u, '<ul>') && str_ends_with($u, '</ul>')) ? substr($u, 4, -5) : '<li>' . $u . '</li>';
+    if ($inner !== '' && $nextBranch !== '') $inner = '<ul>' . $buka($inner) . $buka($nextBranch) . '</ul>';
+    elseif ($nextBranch !== '') $inner = $nextBranch;
+    return jabNode($j, $inner !== '') . $inner;
 }
 
 /**
@@ -247,6 +317,18 @@ function jabTree(array $jabs, string $innerHtml = ''): string
         }
     }
 
+    // Akar yang semuanya melapor ke jabatan di luar cakupan ini (mis. kursi Estate → Corp Chief
+    // Engineering) adalah saudara di bawah atasan itu — jangan dirantai per grade, nanti
+    // Koordinator Parkir tampak di bawah Junior Chief.
+    $lepas = array_filter($roots, fn($j) => (int) ($j['parent_jabatan_id'] ?? 0) > 0);
+    if ($roots && count($lepas) === count($roots)) {
+        usort($roots, fn($a, $b) => (int) $a['grade'] <=> (int) $b['grade']);
+        $liItems = '';
+        foreach ($roots as $j) $liItems .= '<li>' . jabTreeRender($j, $childrenOf, '') . '</li>';
+        if ($innerHtml !== '') $liItems .= (str_starts_with($innerHtml, '<ul>') && str_ends_with($innerHtml, '</ul>')) ? substr($innerHtml, 4, -5) : '<li>' . $innerHtml . '</li>';
+        return '<ul>' . $liItems . '</ul>';
+    }
+
     // Grade-chain roots vertically (same-grade roots become horizontal siblings)
     $rootsByGrade = [];
     foreach ($roots as $j) $rootsByGrade[(int)$j['grade']][] = $j;
@@ -255,8 +337,13 @@ function jabTree(array $jabs, string $innerHtml = ''): string
     $result = $innerHtml;
     foreach (array_reverse($rootsByGrade) as $gradeGroup) {
         $liItems = '';
-        foreach ($gradeGroup as $j) {
-            $liItems .= '<li>' . jabTreeRender($j, $childrenOf, $result) . '</li>';
+        if (count($gradeGroup) > 1 && $result !== '') {
+            // Beberapa akar selevel: rantai di bawahnya jadi saudara, bukan disalin ke tiap akar
+            // (dulu tergambar ganda, mis. SPV Project di bawah tiap Chief).
+            foreach ($gradeGroup as $j) $liItems .= '<li>' . jabTreeRender($j, $childrenOf, '') . '</li>';
+            $liItems .= (str_starts_with($result, '<ul>') && str_ends_with($result, '</ul>')) ? substr($result, 4, -5) : '<li>' . $result . '</li>';
+        } else {
+            foreach ($gradeGroup as $j) $liItems .= '<li>' . jabTreeRender($j, $childrenOf, $result) . '</li>';
         }
         $result = '<ul>' . $liItems . '</ul>';
     }
@@ -273,6 +360,7 @@ function jabRender(array $jabs, string $innerHtml = ''): string
 
     $ids = array_column($jabs, 'id');
     foreach ($jabs as $j) {
+        if (! empty($GLOBALS['ocSisipDept'][(int) $j['id']])) return jabTree($jabs, $innerHtml);
         if (!empty($j['parent_jabatan_id']) && in_array((int)$j['parent_jabatan_id'], $ids)) {
             return jabTree($jabs, $innerHtml);
         }
@@ -312,8 +400,38 @@ function divLi(array $div): string
 
     if ($hasAny) {
         // Departments branch after any division-level jabatan chain
+        // Dept yang semua jabatan puncaknya melapor ke jabatan di dept lain divisi ini
+        // (mis. CCD & VM → Manager Event & Promosi) digambar di bawah jabatan itu.
+        $jabKeDept = [];
+        foreach ($div['departments'] as $dept) foreach ($dept['jabatans'] as $j) $jabKeDept[(int) $j['id']] = (int) $dept['id'];
+        foreach ($div['jabatans'] as $j) $jabKeDept[(int) $j['id']] = 0;          // jabatan tingkat divisi (GM, Deputy)
+        $menumpang = [];                              // dept_id => jabatan induk
+        foreach ($div['departments'] as $dept) {
+            $did = (int) $dept['id']; $induk = [];
+            foreach ($dept['jabatans'] as $j) {
+                $pid = (int) ($j['parent_jabatan_id'] ?? 0);
+                if (($jabKeDept[$pid] ?? null) === $did) continue;          // induk di dept sendiri
+                $induk[] = ($pid && array_key_exists($pid, $jabKeDept)) ? $pid : 0;
+            }
+            $induk = array_unique($induk);
+            if (count($induk) === 1 && $induk[0] !== 0) $menumpang[$did] = $induk[0];
+        }
+        $byDept = array_column($div['departments'], null, 'id');
+        $render = function (int $did, array $jalur = []) use (&$render, $menumpang, $byDept, $jabKeDept): string {
+            foreach ($menumpang as $anak => $jabInduk) {                    // isi dulu dept yang menumpang ke dept ini
+                if (($jabKeDept[$jabInduk] ?? 0) !== $did || in_array($anak, $jalur, true)) continue;
+                $GLOBALS['ocSisipDept'][$jabInduk] = ($GLOBALS['ocSisipDept'][$jabInduk] ?? '') . $render($anak, [...$jalur, $did]);
+            }
+            return deptLi($byDept[$did]);
+        };
         $deptsHtml = '';
-        foreach ($div['departments'] as $dept) $deptsHtml .= deptLi($dept);
+        foreach ($div['departments'] as $dept) {
+            $did = (int) $dept['id'];
+            if (! isset($menumpang[$did])) { $deptsHtml .= $render($did); continue; }
+            if (($jabKeDept[$menumpang[$did]] ?? -1) === 0) {          // menempel ke GM/Deputy divisi
+                $GLOBALS['ocSisipDept'][$menumpang[$did]] = ($GLOBALS['ocSisipDept'][$menumpang[$did]] ?? '') . $render($did);
+            }
+        }
         $deptsBranch = $deptsHtml ? '<ul>' . $deptsHtml . '</ul>' : '';
         $html .= jabRender($div['jabatans'], $deptsBranch);
     }
@@ -350,22 +468,20 @@ function divLi(array $div): string
     </div>
 </div>
 
+<div id="ocBox">
 <!-- Controls -->
-<div class="oc-controls rounded-top border">
-    <button class="btn btn-sm btn-outline-secondary" onclick="zoom(0.15)"><i class="bi bi-plus-lg"></i></button>
-    <button class="btn btn-sm btn-outline-secondary" onclick="zoom(-0.15)"><i class="bi bi-dash-lg"></i></button>
-    <button class="btn btn-sm btn-outline-secondary" onclick="resetZoom()">
-        <i class="bi bi-aspect-ratio me-1"></i>Reset
-    </button>
-    <div class="vr mx-1"></div>
-    <button class="btn btn-sm btn-outline-secondary" onclick="expandAll()">
-        <i class="bi bi-arrows-expand me-1"></i>Expand All
-    </button>
-    <button class="btn btn-sm btn-outline-secondary" onclick="collapseAll()">
-        <i class="bi bi-arrows-collapse me-1"></i>Collapse
-    </button>
-    <div class="vr mx-1"></div>
-    <select id="exportScope" class="form-select form-select-sm" style="max-width:190px" title="Cakupan export">
+<div class="oc-controls rounded-top" title="Pintasan: + / − zoom · 0 = 100% · F = pas layar · / = cari">
+    <div class="oc-grp" title="Zoom (Ctrl/⌘ + scroll, atau tombol + / −)">
+        <button class="oc-btn" onclick="zoom(-0.1)" aria-label="Perkecil"><i class="bi bi-dash-lg"></i></button>
+        <button class="oc-btn" id="zoomLabel" onclick="setZoom(1)" title="Klik: kembali ke 100%">100%</button>
+        <button class="oc-btn" onclick="zoom(0.1)" aria-label="Perbesar"><i class="bi bi-plus-lg"></i></button>
+    </div>
+    <div class="oc-grp">
+        <button class="oc-btn" onclick="fitToView()" title="Pas layar (F)"><i class="bi bi-arrows-angle-contract"></i>Pas</button>
+        <button class="oc-btn" id="btnFull" onclick="layarPenuh()" title="Layar penuh"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+    <div class="oc-sep"></div>
+    <select id="exportScope" title="Tampilkan & export: seluruh struktur, satu divisi, atau satu departemen" style="max-width:180px">
         <option value="all">Seluruh struktur</option>
         <optgroup label="Per Divisi">
             <?php foreach ($divisions as $dv): ?>
@@ -376,28 +492,40 @@ function divLi(array $div): string
             <?php
             $allDepts = $noDivDepts;
             foreach ($divisions as $dv) foreach ($dv['departments'] as $dp) $allDepts[] = $dp;
-            usort($allDepts, fn($a, $b) => strcmp($a['name'], $b['name']));
+            $lbl = \App\Models\DepartmentModel::labelPenuh();
+            usort($allDepts, fn($a, $b) => strcmp($lbl[$a['id']] ?? $a['name'], $lbl[$b['id']] ?? $b['name']));
             foreach ($allDepts as $dp): ?>
-            <option value="dept-<?= (int)$dp['id'] ?>"><?= esc($dp['name']) ?></option>
+            <option value="dept-<?= (int)$dp['id'] ?>"><?= esc($lbl[$dp['id']] ?? $dp['name']) ?></option>
             <?php endforeach; ?>
         </optgroup>
     </select>
-    <button class="btn btn-sm btn-outline-secondary" id="btnPng" onclick="exportPNG()">
-        <i class="bi bi-file-earmark-image me-1"></i>PNG
-    </button>
-    <button class="btn btn-sm btn-outline-danger" id="btnPdf" onclick="exportPDF()">
-        <i class="bi bi-filetype-pdf me-1"></i>PDF
-    </button>
-    <div class="vr mx-1"></div>
-    <input type="text" id="searchBox" class="form-control form-control-sm" style="max-width:200px"
-           placeholder="Cari nama / jabatan...">
-    <span class="text-muted small ms-auto" id="zoomLabel">100%</span>
+    <div class="oc-grp" title="Buka bagan sampai tingkat tertentu">
+        <button class="oc-btn" data-buka="div" onclick="bukaSampai('div')">Divisi</button>
+        <button class="oc-btn" data-buka="dept" onclick="bukaSampai('dept')">Dept</button>
+        <button class="oc-btn aktif" data-buka="semua" onclick="bukaSampai('semua')">Semua</button>
+    </div>
+    <div class="oc-sep"></div>
+    <div class="oc-cari">
+        <input type="search" id="searchBox" style="width:165px" placeholder="Cari nama / jabatan" title="Cari (tekan / )" autocomplete="off">
+        <span id="cariInfo"></span>
+        <div class="oc-grp">
+            <button class="oc-btn" id="cariPrev" onclick="lompat(-1)" disabled title="Sebelumnya (Shift+Enter)"><i class="bi bi-chevron-up"></i></button>
+            <button class="oc-btn" id="cariNext" onclick="lompat(1)" disabled title="Berikutnya (Enter)"><i class="bi bi-chevron-down"></i></button>
+        </div>
+    </div>
+    <div class="oc-sep"></div>
+    <div class="oc-grp">
+        <button class="oc-btn" id="btnPng" onclick="exportPNG()" title="Gambar PNG resolusi tinggi"><i class="bi bi-file-earmark-image"></i>PNG</button>
+        <button class="oc-btn merah" id="btnPdf" onclick="exportPDF()" title="PDF vektor — tetap tajam diperbesar"><i class="bi bi-filetype-pdf"></i>PDF</button>
+    </div>
 </div>
 
 <!-- Chart -->
-<div class="card border-top-0 rounded-top-0">
+<div class="card border-top-0 rounded-top-0" style="position:relative">
+<div id="ocLevels" aria-hidden="true"></div>
 <div class="oc-wrap">
 <div id="viewport" style="transform-origin:top center; transition:transform .2s; display:inline-block; min-width:100%">
+<div id="ocRuler" aria-hidden="true"></div>
 
 <ul class="oc-tree">
 <li>
@@ -409,20 +537,62 @@ function divLi(array $div): string
 </div>
 
 <?php
-// Pisahkan top-jabatan: spine = Direktur/GM (grade ≤ 2), company-level = Sekretaris dkk
-// (grade ≥ 3) yang ditempatkan sebagai sibling divisi di bawah GM (setara deputy).
-$spine = $companyJabs = [];
+// Struktur 2027: Direktur Utama → (jabatan pendukung + divisi milik Dirut + para Direktur);
+// tiap Direktur → jabatan di bawahnya (Advisor, Asst Director, Sekretaris) + divisi direktoratnya.
+// Jabatan puncak tanpa dept/divisi menempel ke induknya (parent_jabatan_id).
+$dirut = null; $direktur = []; $anakTop = [];
 foreach ($topJabs as $tj) {
-    if ((int) $tj['grade'] <= 2) $spine[] = $tj; else $companyJabs[] = $tj;
+    if ((int) $tj['grade'] === 1 && ! $dirut) { $dirut = $tj; continue; }
+    if ((int) $tj['grade'] === 2) { $direktur[] = $tj; continue; }
+    $anakTop[(int) ($tj['parent_jabatan_id'] ?? 0)][] = $tj;
 }
-// Build branch: divisi + dept tanpa divisi + jabatan company-level (Sekretaris)
-$branchHtml = '';
-foreach ($companyJabs as $cj)  $branchHtml .= '<li>' . jabNode($cj) . '</li>';
-foreach ($divisions  as $div)  $branchHtml .= divLi($div);
-foreach ($noDivDepts as $dept) $branchHtml .= deptLi($dept);
-$branch = $branchHtml ? '<ul>' . $branchHtml . '</ul>' : '';
+$divPerDir = [];
+foreach ($divisions as $div) $divPerDir[(int) ($div['direktorat_id'] ?? 0)][] = $div;
 
-echo jabRender($spine ?: $topJabs, $branch);
+// Satu jabatan puncak + anak-anaknya (rekursif: mis. Sekretaris di bawah Asst Director)
+// + divisi direktoratnya bila ia Dirut/Direktur. Kelompok yang terpakai dicatat agar sisanya tetap tampil.
+$dipakaiAnak = []; $dipakaiDir = [];
+$cabang = function (array $j, string $tambahan = '') use (&$cabang, &$dipakaiAnak, &$dipakaiDir, $anakTop, $divPerDir): string {
+    $isi = '';
+    $dipakaiAnak[(int) $j['id']] = true;
+    foreach ($anakTop[(int) $j['id']] ?? [] as $a) $isi .= $cabang($a);
+    if ((int) $j['grade'] <= 2 && ! empty($j['direktorat_id']) && empty($dipakaiDir[(int) $j['direktorat_id']])) {
+        $dipakaiDir[(int) $j['direktorat_id']] = true;
+        foreach ($divPerDir[(int) $j['direktorat_id']] ?? [] as $div) $isi .= divLi($div);
+    }
+    $isi .= $tambahan;
+    return '<li>' . jabNode($j, $isi !== '') . ($isi ? '<ul>' . $isi . '</ul>' : '') . '</li>';
+};
+
+if ($dirut) {
+    $isi = '';
+    $dipakaiAnak[(int) $dirut['id']] = true;
+    foreach ($anakTop[(int) $dirut['id']] ?? [] as $a) $isi .= $cabang($a);
+    if (! empty($dirut['direktorat_id'])) {
+        $dipakaiDir[(int) $dirut['direktorat_id']] = true;
+        foreach ($divPerDir[(int) $dirut['direktorat_id']] ?? [] as $div) $isi .= divLi($div);
+    }
+    foreach ($direktur as $d) $isi .= $cabang($d);
+    // Sisa yang tak menempel ke mana pun tetap tampil di bawah Dirut, supaya tak ada yang hilang diam-diam.
+    foreach ($divPerDir as $dirId => $divs) {
+        if ($dirId === 0 || ! empty($dipakaiDir[$dirId])) continue;
+        foreach ($divs as $div) $isi .= divLi($div);
+    }
+    foreach ($divPerDir[0] ?? [] as $div) $isi .= divLi($div);          // divisi belum masuk direktorat
+    foreach ($noDivDepts as $dept)        $isi .= deptLi($dept);
+    foreach ($anakTop as $induk => $daftar) {
+        if ($induk !== 0 && ! empty($dipakaiAnak[$induk])) continue;    // induknya sudah tergambar
+        // Jabatan berdivisi sudah digambar di dalam divisinya (divLi) — hanya yang tanpa divisi.
+        foreach ($daftar as $a) if (empty($a['division_id']) && empty($dipakaiAnak[(int) $a['id']])) $isi .= $cabang($a);
+    }
+    echo '<ul><li>' . jabNode($dirut, $isi !== '') . ($isi ? '<ul>' . $isi . '</ul>' : '') . '</li></ul>';
+} else {
+    // Cadangan (data lama tanpa Direktur Utama): tampilan sebelumnya.
+    $branchHtml = '';
+    foreach ($divisions  as $div)  $branchHtml .= divLi($div);
+    foreach ($noDivDepts as $dept) $branchHtml .= deptLi($dept);
+    echo jabRender($topJabs, $branchHtml ? '<ul>' . $branchHtml . '</ul>' : '');
+}
 ?>
 
 </li>
@@ -431,6 +601,7 @@ echo jabRender($spine ?: $topJabs, $branch);
 </div>
 </div>
 </div>
+</div><!-- /#ocBox -->
 
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
@@ -443,52 +614,14 @@ let scale = 1;
 
 // Elemen yang diekspor sesuai pilihan scope (seluruh / divisi / dept)
 function scopeTarget() {
-    const v = document.getElementById('exportScope').value;
-    if (v === 'all') return { el: ocView, name: 'struktur-organisasi' };
-    const node = ocView.querySelector('[data-export="' + v + '"]');
-    const label = node ? node.textContent.trim().replace(/[\\/:*?"<>|]+/g, '').slice(0, 60) : v;
-    return { el: node ? node.closest('li') : ocView, name: 'struktur-' + label };
-}
-
-// ── Tangkap elemen → canvas (resolusi setinggi mungkin yg muat) ──
-async function captureChart(el) {
-    el = el || ocView;
-    expandAll();
-    const prevScale = scale, prevH = ocWrap.style.height, prevOv = ocWrap.style.overflow;
-    scale = 1; applyZoom();
-    // lepas batas tinggi/scroll + paksa lebar konten penuh (cegah center melimpah ke kiri)
-    ocWrap.style.height = 'auto'; ocWrap.style.overflow = 'visible';
-    ocView.style.width = 'max-content'; ocView.style.minWidth = '0';
-    await new Promise(r => setTimeout(r, 350));
-
-    const W = el.offsetWidth, H = el.offsetHeight;
-    // Batas kanvas adaptif: Safari ~16 juta px² (konservatif), Chrome/Firefox jauh
-    // lebih besar → resolusi lebih tajam. Skala maksimum juga dinaikkan utk non-Safari.
-    const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
-    const MAXDIM = isSafari ? 16000 : 16384;
-    const AREA   = isSafari ? 16e6  : 130e6;
-    const MAXS   = isSafari ? 2     : 4;
-    let s = Math.min(MAXS, MAXDIM / W, MAXDIM / H, Math.sqrt(AREA / (W * H)));
-    s = Math.max(0.2, Math.round(s * 100) / 100);
-
-    const canvas = await html2canvas(el, {
-        backgroundColor: '#ffffff', scale: s,
-        width: W, height: H, windowWidth: ocView.offsetWidth, windowHeight: ocView.offsetHeight,
-    });
-    ocWrap.style.height = prevH; ocWrap.style.overflow = prevOv;
-    ocView.style.width = ''; ocView.style.minWidth = '';
-    scale = prevScale; applyZoom();
-
-    // Beri margin putih di sekeliling (atas/bawah/kiri/kanan) agar tidak mentok
-    const M = Math.round(40 * s);
-    const out = document.createElement('canvas');
-    out.width = canvas.width + M * 2;
-    out.height = canvas.height + M * 2;
-    const ctx = out.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, M, M);
-    return out;
+    const sel = document.getElementById('exportScope'), v = sel.value;
+    const tgl = new Date().toLocaleDateString('sv-SE');                  // 2026-12-23 (urut rapi di folder)
+    const node = v === 'all' ? null : ocView.querySelector('[data-export="' + v + '"]');
+    // Label dari pilihan dropdown (mis. "Engineering › Estate Management"), bukan isi kotak (ada kode/ikon)
+    const label = v === 'all' ? '' : sel.options[sel.selectedIndex].text.trim();
+    const bersih = s => s.replace(/\s*›\s*/g, ' - ').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const name = 'Struktur Organisasi WBL' + (label ? ' - ' + bersih(label) : '') + ' - ' + tgl;
+    return { el: node ? node.closest('li') : ocView, name, label };
 }
 
 async function runExport(btnId, fn) {
@@ -503,55 +636,269 @@ async function runExport(btnId, fn) {
 function exportPNG() {
     runExport('btnPng', async () => {
         const { el, name } = scopeTarget();
-        const canvas = await captureChart(el);
-        await new Promise(res => canvas.toBlob(blob => {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob); a.download = name + '.png';
-            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); res();
-        }, 'image/png'));
+        const pulihkan = await siapkanCetak();
+        try {
+            const W = el.offsetWidth, H = el.offsetHeight;
+            const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+            const MAXDIM = isSafari ? 16000 : 16384, AREA = isSafari ? 16e6 : 130e6, MAXS = isSafari ? 2 : 4;
+            const s = Math.max(0.2, Math.round(Math.min(MAXS, MAXDIM / (W + 80), MAXDIM / (H + 80), Math.sqrt(AREA / (W * H))) * 100) / 100);
+            const canvas = await html2canvas(el, { backgroundColor: '#ffffff', scale: s, width: W, height: H,
+                windowWidth: ocView.offsetWidth, windowHeight: ocView.offsetHeight });
+            const M = Math.round(40 * s), out = document.createElement('canvas');
+            out.width = canvas.width + M * 2; out.height = canvas.height + M * 2;
+            const ctx = out.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height); ctx.drawImage(canvas, M, M);
+            await new Promise(res => out.toBlob(blob => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob); a.download = name + '.png';
+                a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); res();
+            }, 'image/png'));
+        } finally { pulihkan(); }
     });
 }
 
+// ── PDF VEKTOR: kotak, garis, dan teks digambar langsung (bukan gambar) → tajam di zoom berapa pun ──
+function _rgb(c) {
+    const m = (c || '').match(/rgba?\(([^)]+)\)/); if (! m) return null;
+    const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    const a = p.length > 3 ? p[3] : 1; if (a < 0.05) return null;
+    return [0, 1, 2].map(i => Math.round(p[i] * a + 255 * (1 - a)));   // campur ke latar putih
+}
+async function siapkanCetak() {
+    const html = document.documentElement;
+    const lama = { bs: html.getAttribute('data-bs-theme'), th: html.getAttribute('data-theme'),
+        scale, h: ocWrap.style.height, ov: ocWrap.style.overflow };
+    html.setAttribute('data-bs-theme', 'light'); html.setAttribute('data-theme', 'light');   // cetak selalu terang
+    const tree = ocView.querySelector('.oc-tree'), sedangCari = tree.classList.contains('mencari');
+    tree.classList.remove('mencari'); document.querySelectorAll('.oc-kini').forEach(n => n.classList.add('oc-kini-x'));
+    document.querySelectorAll('.oc-kini, .oc-highlight').forEach(n => n.classList.add('oc-tahan'));
+    document.querySelectorAll('.oc-tahan').forEach(n => n.classList.remove('oc-kini', 'oc-highlight'));
+    document.querySelectorAll('.oc-cocok').forEach(n => n.classList.replace('oc-cocok', 'oc-cocok-x'));
+    lama.cari = sedangCari;
+    expandAll();
+    scale = 1; applyZoom();
+    ocWrap.style.height = 'auto'; ocWrap.style.overflow = 'visible';
+    ocView.style.width = 'max-content'; ocView.style.minWidth = '0';
+    await new Promise(r => setTimeout(r, 350));
+    alignGrades();
+    await new Promise(r => setTimeout(r, 100));
+    return () => {
+        document.querySelectorAll('.oc-tahan').forEach(n => { n.classList.add('oc-highlight'); if (n.classList.contains('oc-kini-x')) n.classList.add('oc-kini'); n.classList.remove('oc-tahan', 'oc-kini-x'); });
+        if (lama.cari) tree.classList.add('mencari');
+        document.querySelectorAll('.oc-cocok-x').forEach(n => n.classList.replace('oc-cocok-x', 'oc-cocok'));
+        if (lama.bs) html.setAttribute('data-bs-theme', lama.bs);
+        if (lama.th) html.setAttribute('data-theme', lama.th);
+        ocWrap.style.height = lama.h; ocWrap.style.overflow = lama.ov;
+        ocView.style.width = ''; ocView.style.minWidth = '';
+        scale = lama.scale; applyZoom();
+        if (tingkat !== 'semua') bukaSampai(tingkat); else alignGrades();
+    };
+}
 function exportPDF() {
     runExport('btnPdf', async () => {
-        const { el, name } = scopeTarget();
-        const canvas = await captureChart(el);
-        const { jsPDF } = window.jspdf;
-        // batas halaman PDF ~14400pt → cap 14000pt, skala gambar agar muat (px→pt ×0.75)
-        let wpt = canvas.width * 0.75, hpt = canvas.height * 0.75;
-        const CAP = 14000, k = Math.min(1, CAP / wpt, CAP / hpt);
-        wpt = Math.round(wpt * k); hpt = Math.round(hpt * k);
-        const pdf = new jsPDF({ orientation: wpt >= hpt ? 'l' : 'p', unit: 'pt', format: [wpt, hpt], compress: true });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wpt, hpt);
-        pdf.save(name + '.pdf');
+        const { el, name, label } = scopeTarget();
+        const pulihkan = await siapkanCetak();
+        try {
+            const R = el.getBoundingClientRect();
+            const KOL = 190, M = 36, JUDUL = 56;                 // kolom level kiri, margin, ruang judul (px)
+            const W = R.width + KOL + M * 2, H = R.height + M * 2 + JUDUL;
+            // halaman PDF maks ±14.400 pt → perkecil seluruhnya bila perlu (tetap vektor, tetap tajam)
+            const k = Math.min(1, 14000 / (W * 0.75), 14000 / (H * 0.75)), f = 0.75 * k;
+            const X = x => (x - R.left + KOL + M) * f, Y = y => (y - R.top + M + JUDUL) * f;
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: W >= H ? 'l' : 'p', unit: 'pt', format: [W * f, H * f], compress: true });
+            const garis = (warna, tebal) => { pdf.setDrawColor(...warna); pdf.setLineWidth(Math.max(0.3, tebal * f)); };
+            const ABU_T = [182, 194, 210];   // garis penghubung tebal (3px), sama dengan layar
+
+            // Judul
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(26 * f); pdf.setTextColor(30, 58, 95);
+            pdf.text('Struktur Organisasi' + (label ? ' — ' + label.replace(/\s*›\s*/g, ' › ') : ''), M * f, (M + 18) * f);
+            pdf.setProperties({ title: name, subject: 'Struktur Organisasi PT. Wulandari Bangun Laksana Tbk.', creator: 'One WBL' });
+            pdf.setFont('helvetica', 'normal'); pdf.setFontSize(13 * f); pdf.setTextColor(100, 116, 139);
+            pdf.text('Dicetak ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), M * f, (M + 40) * f);
+
+            // Baris level G (garis putus-putus + label di kolom kiri)
+            const campur = (c, a) => c.map(v => Math.round(v * a + 255 * (1 - a)));
+            const pita = [...document.querySelectorAll('#ocRuler .oc-row')].map(r => ({ g: r.dataset.g, i: +r.dataset.i, y: r.getBoundingClientRect().top + 8 }))
+                .filter(p => p.y >= R.top - 4 && p.y <= R.bottom);
+            pita.forEach((p, i) => {                                      // arsiran tipis per level
+                const y1 = i + 1 < pita.length ? pita[i + 1].y : R.bottom + M / 2;
+                if (! pitaAlpha(p.i)) return;
+                pdf.setFillColor(...campur(BIRU, pitaAlpha(p.i)));
+                pdf.rect(M * f, Y(p.y), (W - M * 2) * f, (y1 - p.y) * f, 'F');
+            });
+            pdf.setLineDashPattern([3 * f, 3 * f], 0);
+            document.querySelectorAll('#ocRuler .oc-row').forEach(r => {
+                const y = r.getBoundingClientRect().top + 8;
+                if (y < R.top - 4 || y > R.bottom) return;
+                garis([226, 232, 240], 1); pdf.line(M * f, Y(y), (W - M) * f, Y(y));
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(18 * f); pdf.setTextColor(59, 130, 246);
+                pdf.text('G' + r.dataset.g, (M + 6) * f, Y(y) + 20 * f);
+                pdf.setFont('helvetica', 'normal'); pdf.setFontSize(13 * f); pdf.setTextColor(100, 116, 139);
+                pdf.text(NAMA_LEVEL[r.dataset.g] || '', (M + 6) * f, Y(y) + 38 * f);
+            });
+            pdf.setLineDashPattern([], 0);
+
+            // Garis penghubung (pseudo-elemen CSS dihitung ulang dari struktur ul/li)
+            const tampak = n => n.offsetParent !== null && n.getBoundingClientRect().width > 0;
+            el.querySelectorAll('ul').forEach(ul => {
+                if (! tampak(ul) || ul.parentElement.closest('.oc-tree') === null || ul.classList.contains('oc-tree')) return;
+                const u = ul.getBoundingClientRect(), cx = u.left + u.width / 2;
+                garis(ABU_T, 3); pdf.line(X(cx), Y(u.top), X(cx), Y(u.top + 14));
+                const lis = [...ul.children].filter(li => li.tagName === 'LI' && tampak(li));
+                lis.forEach((li, i) => {
+                    const b = li.getBoundingClientRect(), mid = b.left + b.width / 2;
+                    if (lis.length > 1) {
+                        const kiri = i === 0 ? mid : b.left, kanan = i === lis.length - 1 ? mid : b.right;
+                        garis(ABU_T, 3); pdf.line(X(kiri), Y(b.top), X(kanan), Y(b.top));
+                    }
+                });
+            });
+            el.querySelectorAll('.oc-pass').forEach(p => { if (! tampak(p)) return;
+                const b = p.getBoundingClientRect(), cx = b.left + b.width / 2;
+                garis(ABU_T, 3); pdf.line(X(cx), Y(b.top), X(cx), Y(b.bottom)); });
+
+            // Kotak & elemen berlatar/berbingkai (node, badge, avatar, penyambung level)
+            const semua = [el, ...el.querySelectorAll('*')];
+            semua.forEach(n => {
+                if (! tampak(n) || n.matches('ul, li, .oc-tree, .oc-pass, #ocRuler, #ocRuler *')) return;
+                const cs = getComputedStyle(n), b = n.getBoundingClientRect();
+                let isi = _rgb(cs.backgroundColor);
+                if (! isi && cs.backgroundImage.includes('gradient')) { const g = cs.backgroundImage.match(/rgba?\([^)]+\)/); isi = g ? _rgb(g[0]) : null; }
+                const sisi = ['Top', 'Right', 'Bottom', 'Left'].map(s => {
+                    const w = parseFloat(cs['border' + s + 'Width']) || 0;
+                    return { w, c: w && cs['border' + s + 'Style'] !== 'none' ? _rgb(cs['border' + s + 'Color']) : null };
+                });
+                const penuh = sisi.every(s => s.c && s.w === sisi[0].w);
+                if (! isi && ! sisi.some(s => s.c)) return;
+                const bw = penuh ? sisi[0].w : 0;
+                const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, b.width / 2, b.height / 2);
+                if (n.matches('.oc-node')) {                       // bayangan lembut kartu (vektor)
+                    [[3, [232, 236, 242]], [1.5, [221, 227, 236]]].forEach(([d, c]) => {
+                        pdf.setFillColor(...c);
+                        pdf.roundedRect(X(b.left) , Y(b.top) + d * 1.6 * f, b.width * f, b.height * f, rad * f, rad * f, 'F');
+                    });
+                    if (! isi) isi = [255, 255, 255];                 // kartu transparan → putih, menutup bayangan
+                }
+                if (isi || penuh) {
+                    if (isi) pdf.setFillColor(...isi);
+                    if (penuh) garis(sisi[0].c, bw);
+                    const mode = isi && penuh ? 'FD' : (isi ? 'F' : 'S');
+                    if (cs.borderTopLeftRadius.includes('%') && Math.abs(b.width - b.height) < 1) {
+                        pdf.circle(X(b.left + b.width / 2), Y(b.top + b.height / 2), b.width / 2 * f, mode);
+                    } else if (rad > 0) {
+                        pdf.roundedRect(X(b.left + bw / 2), Y(b.top + bw / 2), (b.width - bw) * f, (b.height - bw) * f, rad * f, rad * f, mode);
+                    } else {
+                        pdf.rect(X(b.left + bw / 2), Y(b.top + bw / 2), (b.width - bw) * f, (b.height - bw) * f, mode);
+                    }
+                }
+                if (! penuh) {                                   // bingkai sebagian (mis. garis atas daftar nama, penyambung level)
+                    const [a, k, bwh, ki] = sisi;
+                    if (a.c)   { garis(a.c, a.w);   pdf.line(X(b.left), Y(b.top + a.w / 2), X(b.right), Y(b.top + a.w / 2)); }
+                    if (bwh.c) { garis(bwh.c, bwh.w); pdf.line(X(b.left), Y(b.bottom - bwh.w / 2), X(b.right), Y(b.bottom - bwh.w / 2)); }
+                    if (ki.c)  { garis(ki.c, ki.w); pdf.line(X(b.left + ki.w / 2), Y(b.top), X(b.left + ki.w / 2), Y(b.bottom)); }
+                    if (k.c)   { garis(k.c, k.w);   pdf.line(X(b.right - k.w / 2), Y(b.top), X(b.right - k.w / 2), Y(b.bottom)); }
+                }
+            });
+
+            // Teks: per baris tampilan (dikumpulkan per kata), ukuran & warna mengikuti layar
+            const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            for (let t; (t = tw.nextNode());) {
+                const s = t.nodeValue; if (! s.trim()) continue;
+                const par = t.parentElement; if (! par || ! tampak(par)) continue;
+                const cs = getComputedStyle(par);
+                const fs = parseFloat(cs.fontSize), tebal = parseInt(cs.fontWeight) >= 600, miring = cs.fontStyle === 'italic';
+                const warna = _rgb(cs.color) || [30, 41, 59];
+                const baris = [];
+                for (const m of s.matchAll(/\S+/g)) {
+                    range.setStart(t, m.index); range.setEnd(t, m.index + m[0].length);
+                    const b = range.getBoundingClientRect(); if (! b.width) continue;
+                    const akhir = baris[baris.length - 1];
+                    if (akhir && Math.abs(akhir.top - b.top) < fs * 0.5) { akhir.teks += ' ' + m[0]; akhir.r = b.right; }
+                    else baris.push({ teks: m[0], l: b.left, r: b.right, top: b.top, bot: b.bottom });
+                }
+                pdf.setFont('helvetica', tebal && miring ? 'bolditalic' : tebal ? 'bold' : miring ? 'italic' : 'normal');
+                pdf.setTextColor(...warna);
+                baris.forEach(bs => {
+                    let ukuran = fs * f; pdf.setFontSize(ukuran);
+                    const lebar = (bs.r - bs.l) * f, ukur = pdf.getTextWidth(bs.teks);
+                    if (ukur > lebar * 1.02) { ukuran *= lebar / ukur; pdf.setFontSize(ukuran); }
+                    pdf.text(bs.teks, X((bs.l + bs.r) / 2), Y((bs.top + bs.bot) / 2), { align: 'center', baseline: 'middle' });
+                });
+            }
+            pdf.save(name + '.pdf');
+        } finally { pulihkan(); }
     });
 }
 
 function applyZoom() {
     ocView.style.transform = scale === 1 ? '' : `scale(${scale})`;
     document.getElementById('zoomLabel').textContent = Math.round(scale * 100) + '%';
+    if (typeof geserRuler === 'function') { geserRuler(); setTimeout(geserRuler, 250); }
 }
-function zoom(delta) {
-    scale = Math.min(2.5, Math.max(0.25, Math.round((scale + delta) * 100) / 100));
-    applyZoom();
+// Zoom dengan titik tetap: titik di bawah kursor (atau tengah layar) tidak bergeser.
+function setZoom(baru, cx, cy) {
+    baru = Math.min(2.5, Math.max(0.15, Math.round(baru * 100) / 100));
+    const w = ocWrap.getBoundingClientRect();
+    if (cx === undefined) { cx = w.left + w.width / 2; cy = w.top + w.height / 2; }
+    const r0 = ocView.getBoundingClientRect();
+    const fx = (cx - r0.left) / r0.width, fy = (cy - r0.top) / r0.height;
+    ocView.style.transition = 'none';
+    scale = baru; applyZoom();
+    const r1 = ocView.getBoundingClientRect();
+    ocWrap.scrollLeft += (r1.left + fx * r1.width) - cx;
+    ocWrap.scrollTop  += (r1.top  + fy * r1.height) - cy;
+    requestAnimationFrame(() => { ocView.style.transition = ''; geserRuler(); });
 }
-function resetZoom() { scale = 1; applyZoom(); ocWrap.scrollTop = 0; }
+function zoom(delta, cx, cy) { setZoom(scale + delta, cx, cy); }
+function resetZoom() { setZoom(1); }
 
-// Default: zoom-out otomatis agar seluruh lebar pohon terlihat & ter-center
+// Pas layar: seluruh bagan yang sedang tampak (atau fokus) muat lebar & tinggi area, di tengah.
 function fitToView() {
-    const contentW = ocView.scrollWidth;
-    const wrapW = ocWrap.clientWidth - 48;
-    if (contentW > 0) {
-        scale = Math.min(1, Math.max(0.2, Math.round((wrapW / contentW) * 100) / 100));
-        applyZoom();
-        // transform-origin top center → center = (layoutWidth - viewportWidth)/2
-        requestAnimationFrame(() => {
-            ocWrap.scrollLeft = Math.max(0, (ocView.scrollWidth - ocWrap.clientWidth) / 2);
-            ocWrap.scrollTop = 0;
-        });
-    }
+    // Ukur kotak yang benar-benar tampak (bukan lebar tata letak), lalu muatkan & tengahkan.
+    ocView.style.transition = 'none';
+    scale = 1; applyZoom();
+    const nodes = [...ocView.querySelectorAll('.oc-node')].filter(n => n.offsetParent !== null);
+    if (! nodes.length) return;
+    const v0 = ocView.getBoundingClientRect();
+    let l = Infinity, r = -Infinity, b = -Infinity;
+    nodes.forEach(n => { const q = n.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+    const W = r - l + 40, H = b - v0.top + 40;
+    const wrapW = ocWrap.clientWidth - 200, wrapH = ocWrap.clientHeight - 40;
+    let s = Math.min(1, wrapW / W);
+    if (wrapH / H > 0.3) s = Math.min(s, wrapH / H);          // tinggi ikut dimuatkan bila tidak membuat terlalu kecil
+    setZoomAt(Math.max(0.15, Math.floor(s * 100) / 100), (l + r) / 2 - v0.left, v0.width);
 }
-window.addEventListener('load', () => requestAnimationFrame(fitToView));
+// Zoom lalu geser supaya titik-x tata letak (px dari kiri viewport pada skala 1) berada di tengah area.
+function setZoomAt(s, xLayout, lebarLayout) {
+    scale = s; applyZoom();
+    requestAnimationFrame(() => {
+        const v = ocView.getBoundingClientRect(), w = ocWrap.getBoundingClientRect();
+        const xLayar = v.left + xLayout * (v.width / lebarLayout);
+        ocWrap.scrollLeft += xLayar - (w.left + 168 + (w.width - 168) / 2);
+        ocWrap.scrollTop = 0;
+        ocView.style.transition = ''; geserRuler();
+    });
+}
+window.addEventListener('load', () => requestAnimationFrame(() => { alignGrades(); fitToView(); }));
+
+// ── Tampilkan: seluruh / satu divisi / satu dept (cabang lain disembunyikan, jalur ke atas tetap) ──
+function fokus(v) {
+    ocView.querySelectorAll('li.oc-sembunyi').forEach(li => li.classList.remove('oc-sembunyi'));
+    if (v !== 'all') {
+        const node = ocView.querySelector('[data-export="' + v + '"]');
+        let li = node ? node.closest('li') : null;
+        while (li && li.parentElement) {
+            li.classList.remove('collapsed');
+            [...li.parentElement.children].forEach(s => { if (s !== li && s.tagName === 'LI') s.classList.add('oc-sembunyi'); });
+            li = li.parentElement.closest('li');
+        }
+        if (node) node.closest('li').querySelectorAll('li.collapsed').forEach(x => x.classList.remove('collapsed'));
+    }
+    alignGrades(); fitToView();
+    if (document.getElementById('searchBox').value) cari();
+}
+document.getElementById('exportScope').addEventListener('change', e => fokus(e.target.value));
 
 // ── Drag-to-pan (mouse) — klik biasa tetap bisa collapse node ─────────
 let down = null, dragged = false;
@@ -573,7 +920,7 @@ window.addEventListener('mouseup', () => {
 
 // ── Zoom: Ctrl/⌘ + scroll ────────────────────────────────────────────
 ocWrap.addEventListener('wheel', e => {
-    if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 0.1 : -0.1); }
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 0.08 : -0.08, e.clientX, e.clientY); }
 }, { passive: false });
 
 // ── Touch: 1 jari geser, 2 jari pinch-zoom ───────────────────────────
@@ -599,12 +946,78 @@ ocWrap.addEventListener('touchmove', e => {
 }, { passive: false });
 ocWrap.addEventListener('touchend', e => { if (e.touches.length === 0) { tPan = null; pinch = null; } });
 
+// ── Baris level G: semua jabatan selevel diratakan ke satu baris, G1 paling atas ──
+// Satu warna (biru), berselang-seling per level: level ganjil berarsir, genap polos — batas jelas tanpa ramai.
+// Selang-seling menurut urutan baris yang tampak (bukan nomor G), supaya tetap belang walau ada level kosong.
+const BIRU = [59, 130, 246], pitaAlpha = i => (i % 2 ? 0 : .065);
+const NAMA_LEVEL = {1:'Direktur Utama',2:'Direktur',3:'General Manager',4:'Deputy GM / Head',5:'Senior Manager',
+    6:'Manager',7:'Asst Manager',8:'Supervisor / Koordinator',9:'Staff'};
+function topOf(el) { let y = 0; while (el && el !== ocView) { y += el.offsetTop; el = el.offsetParent; } return y; }
+function alignGrades() {
+    ocView.querySelectorAll('.oc-gspace').forEach(s => s.remove());
+    const ruler = document.getElementById('ocRuler'); ruler.innerHTML = '';
+    const rows = {};
+    for (let g = 1; g <= 9; g++) {
+        const nodes = [...ocView.querySelectorAll('.oc-jab[data-grade="' + g + '"]')].filter(n => n.offsetParent !== null);
+        if (! nodes.length) continue;
+        // Semua jabatan sejajar dengan baris level G-nya; baris dibuat ringkas agar garis tetap pendek.
+        const ratakan = nodes;
+        if (! ratakan.length) continue;
+        const target = Math.max(...ratakan.map(topOf));
+        ratakan.forEach(n => {
+            const d = target - topOf(n);
+            if (d > 1) { const s = document.createElement('div'); s.className = 'oc-gspace'; s.style.height = d + 'px'; n.before(s); }
+        });
+        rows[g] = target;
+    }
+    const urut = Object.entries(rows), tinggi = ocView.scrollHeight;
+    urut.forEach(([g, y], i) => {
+        const r = document.createElement('div'); r.className = 'oc-row'; r.style.top = (y - 8) + 'px'; r.dataset.g = g;
+        const bawah = i + 1 < urut.length ? urut[i + 1][1] - 8 : tinggi;
+        r.style.height = Math.max(0, bawah - (y - 8)) + 'px';
+        r.style.background = pitaAlpha(i) ? `rgba(${BIRU},calc(var(--oc-pita-k,1) * ${pitaAlpha(i)}))` : 'transparent'; r.dataset.i = i;
+        ruler.appendChild(r);
+    });
+    geserRuler();
+}
+// Label level di kolom kiri: posisinya mengikuti garis baris (yang ikut zoom & scroll)
+function geserRuler() {
+    const box = document.getElementById('ocLevels'); if (! box) return;
+    // Latar kartu bisa transparan (tema kaca) → cari warna padat pertama ke atas
+    let bg = '', el = box.parentElement;
+    while (el) {
+        const c = getComputedStyle(el).backgroundColor, m = c.match(/rgba?\(([^)]+)\)/);
+        const alpha = m ? (m[1].split(',')[3] ?? 1) * 1 : 0;
+        if (alpha >= 0.95) { bg = c; break; }
+        el = el.parentElement;
+    }
+    if (! bg) bg = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#0b1530' : '#ffffff';
+    box.style.background = bg;
+    const atas = box.getBoundingClientRect().top;
+    box.innerHTML = '';
+    const baris = [...document.querySelectorAll('#ocRuler .oc-row')].map(r => ({ g: r.dataset.g, y: r.getBoundingClientRect().top - atas + 8 * scale }));
+    // Baris berdempet saat diperkecil → label ringkas (kodenya saja) untuk semua, supaya tidak saling menimpa
+    const rapat = baris.some((b, i) => i && b.y - baris[i - 1].y < 24);
+    let akhir = -999;
+    baris.forEach(({ g, y }, i) => {
+        if (y < 0 || y > box.clientHeight) return;
+        const l = document.createElement('div'); l.className = 'oc-lvl'; l.style.background = bg;
+        if (rapat) { y = Math.max(y, akhir + 20); l.style.right = 'auto'; }
+        l.style.top = y + 'px'; akhir = y;
+        if (pitaAlpha(i)) l.style.background = `linear-gradient(rgba(${BIRU},.10), rgba(${BIRU},.10)), ${bg}`;
+        l.innerHTML = '<b>G' + g + '</b>' + (rapat ? '' : NAMA_LEVEL[g]);
+        box.appendChild(l);
+    });
+}
+ocWrap.addEventListener('scroll', geserRuler, { passive: true });
+
 function toggleNode(li) {
     li.classList.toggle('collapsed');
     const icon = li.querySelector(':scope > .oc-node .collapse-icon');
     if (icon) icon.className = li.classList.contains('collapsed')
         ? 'bi bi-chevron-right collapse-icon'
         : 'bi bi-chevron-down collapse-icon';
+    alignGrades();
 }
 
 function expandAll() {
@@ -613,36 +1026,91 @@ function expandAll() {
         const icon = li.querySelector(':scope > .oc-node .collapse-icon');
         if (icon) icon.className = 'bi bi-chevron-down collapse-icon';
     });
+    alignGrades();
 }
 
-function collapseAll() {
+function ikon(li) {
+    const icon = li.querySelector(':scope > .oc-node .collapse-icon');
+    if (icon) icon.className = li.classList.contains('collapsed') ? 'bi bi-chevron-right collapse-icon' : 'bi bi-chevron-down collapse-icon';
+}
+// Buka sampai: 'div' = sampai kotak divisi, 'dept' = sampai kotak departemen, 'semua' = seluruh jabatan
+let tingkat = 'semua';
+function bukaSampai(t) {
+    tingkat = t;
+    document.querySelectorAll('[data-buka]').forEach(b => b.classList.toggle('aktif', b.dataset.buka === t));
     document.querySelectorAll('.oc-tree li').forEach(li => {
-        if (li.querySelector('ul')) {
-            li.classList.add('collapsed');
-            const icon = li.querySelector(':scope > .oc-node .collapse-icon');
-            if (icon) icon.className = 'bi bi-chevron-right collapse-icon';
-        }
+        const n = li.querySelector(':scope > .oc-node');
+        const tutup = n && li.querySelector(':scope > ul') && (
+            (t === 'div'  && n.classList.contains('oc-div')) ||
+            (t === 'dept' && n.classList.contains('oc-dept')));
+        li.classList.toggle('collapsed', !! tutup);
+        ikon(li);
     });
+    alignGrades(); fitToView();
 }
+function collapseAll() { bukaSampai('div'); }
 
-// Search
-document.getElementById('searchBox').addEventListener('input', function () {
-    const q = this.value.trim().toLowerCase();
-    document.querySelectorAll('.oc-jab').forEach(node => {
-        node.classList.remove('oc-highlight');
-        if (!q) return;
-        if ((node.dataset.search || '').includes(q)) {
-            node.classList.add('oc-highlight');
-            // Expand ancestors
-            let li = node.closest('li');
-            while (li) {
-                li.classList.remove('collapsed');
-                const icon = li.querySelector(':scope > .oc-node .collapse-icon');
-                if (icon) icon.className = 'bi bi-chevron-down collapse-icon';
-                li = li.parentElement?.closest('li');
-            }
-        }
-    });
+// ── Cari: sorot yang cocok, redupkan sisanya, lompat antar-hasil ──
+let hasil = [], posisi = -1;
+const kotakCari = document.getElementById('searchBox');
+function cari() {
+    const q = kotakCari.value.trim().toLowerCase();
+    const tree = ocView.querySelector('.oc-tree');
+    document.querySelectorAll('.oc-jab.oc-highlight, .oc-jab.oc-kini').forEach(n => n.classList.remove('oc-highlight', 'oc-kini'));
+    document.querySelectorAll('.oc-emp.oc-cocok').forEach(n => n.classList.remove('oc-cocok'));
+    hasil = []; posisi = -1;
+    tree.classList.toggle('mencari', !! q);
+    if (q) {
+        document.querySelectorAll('.oc-jab').forEach(node => {
+            if (! (node.dataset.search || '').includes(q) || node.closest('li.oc-sembunyi')) return;
+            node.classList.add('oc-highlight'); hasil.push(node);
+            node.querySelectorAll('.oc-emp').forEach(e => { if (e.textContent.toLowerCase().includes(q)) e.classList.add('oc-cocok'); });
+            for (let li = node.closest('li'); li; li = li.parentElement?.closest('li')) { li.classList.remove('collapsed'); ikon(li); }
+        });
+        alignGrades();
+    }
+    document.getElementById('cariInfo').textContent = q ? (hasil.length ? '' : '0 hasil') : '';
+    document.getElementById('cariPrev').disabled = document.getElementById('cariNext').disabled = hasil.length < 1;
+    if (hasil.length) lompat(1);
+}
+function lompat(arah) {
+    if (! hasil.length) return;
+    hasil[posisi]?.classList.remove('oc-kini');
+    posisi = (posisi + arah + hasil.length) % hasil.length;
+    const n = hasil[posisi]; n.classList.add('oc-kini');
+    document.getElementById('cariInfo').textContent = (posisi + 1) + ' / ' + hasil.length;
+    if (scale < 0.6) setZoom(0.8);
+    const w = ocWrap.getBoundingClientRect(), r = n.getBoundingClientRect();
+    ocWrap.scrollTo({ left: ocWrap.scrollLeft + r.left + r.width / 2 - (w.left + 168 + (w.width - 168) / 2),
+                      top:  ocWrap.scrollTop  + r.top  + r.height / 2 - (w.top + w.height / 2), behavior: 'smooth' });
+    setTimeout(geserRuler, 400);
+}
+let tundaCari;
+kotakCari.addEventListener('input', () => { clearTimeout(tundaCari); tundaCari = setTimeout(cari, 180); });
+kotakCari.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); lompat(e.shiftKey ? -1 : 1); }
+    if (e.key === 'Escape') { kotakCari.value = ''; cari(); kotakCari.blur(); }
+});
+
+// ── Layar penuh ──
+function layarPenuh() {
+    const box = document.getElementById('ocBox');
+    if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => {
+    const on = !! document.fullscreenElement;
+    document.getElementById('btnFull').innerHTML = on ? '<i class="bi bi-fullscreen-exit"></i>Keluar' : '<i class="bi bi-arrows-fullscreen"></i>';
+    setTimeout(() => { alignGrades(); fitToView(); }, 150);
+});
+
+// ── Pintasan keyboard (di luar kotak isian) ──
+document.addEventListener('keydown', e => {
+    if (e.target.closest('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(0.1); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(-0.1); }
+    else if (e.key === '0') { e.preventDefault(); setZoom(1); }
+    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); fitToView(); }
+    else if (e.key === '/') { e.preventDefault(); kotakCari.focus(); kotakCari.select(); }
 });
 </script>
 <?= $this->endSection() ?>

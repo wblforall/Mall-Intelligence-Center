@@ -83,7 +83,7 @@ class PeopleEei extends BaseController
             'completed'   => $completed,
             'deptId'      => $deptId,
             'departments' => $depts,
-            'divisions'   => $deptId ? [] : (new \App\Models\DivisionModel())->orderBy('nama')->findAll(),
+            'divisions'   => $deptId ? [] : (new \App\Models\DivisionModel())->aktif(),
         ]);
     }
 
@@ -154,7 +154,7 @@ class PeopleEei extends BaseController
 
         $data['dimensions']  = (new EeiDimensionModel())->getWithQuestions();
         $data['departments'] = (new \App\Models\DepartmentModel())->selectable();
-        $data['divisions']   = (new \App\Models\DivisionModel())->orderBy('nama')->findAll();
+        $data['divisions']   = (new \App\Models\DivisionModel())->aktif();
         return view('people/eei/public_survey', $data);
     }
 

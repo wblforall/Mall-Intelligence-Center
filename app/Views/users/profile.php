@@ -35,7 +35,7 @@ $infoFields = [
         <?php endif; ?>
         <div>
             <h6 class="mb-0 fw-semibold"><?= esc($employee['nama']) ?></h6>
-            <small class="text-muted"><?= esc($employee['jabatan'] ?? '') ?><?= $employee['dept_name'] ? ' · '.esc($employee['dept_name']) : '' ?> · Masuk <?= date('d M Y', strtotime($employee['tanggal_masuk'])) ?> (<?= $employee['masa_kerja'] ?>)</small>
+            <small class="text-muted"><?= esc($employee['jabatan'] ?? '') ?><?= $employee['dept_name'] ? ' · '.esc($employee['dept_name']) : '' ?> · Masuk <?= ! empty($employee['tanggal_masuk']) ? date('d M Y', strtotime($employee['tanggal_masuk'])) : '—' ?> (<?= $employee['masa_kerja'] ?>)</small>
         </div>
     </div>
     <div class="card-body">

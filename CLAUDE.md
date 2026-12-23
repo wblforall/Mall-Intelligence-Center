@@ -89,7 +89,9 @@ Semua operasi create/update/delete harus memanggil `ActivityLog::write()`. Log d
 
 Notifikasi lintas modul memakai **satu tabel `notifications`**. Kirim lewat `App\Libraries\Notify::send($userIds, $actorId, $module, $type, $title, $body, $linkType, $linkId, $url)` — pengirim otomatis dikecualikan, `insertBatch` (1 query).
 
-Penerima diresolusi lewat `App\Libraries\OrgRecipients`: `deptHead()` (grade terendah ≥5), `deputy()` (grade 3 per divisi), `gm()`, `menuEditors($menuKey)`, `withRolePerm($perm)`, `admins()`.
+**Level jabatan (Struktur 2027):** `jabatans.grade` G1 Direktur Utama, G2 Direktur, G3 GM, G4 Deputy GM/Head, G5 Senior Manager, G6 Manager, G7 Asst Manager, G8 Supervisor/Koordinator, G9 Staff. `jabatans.pendukung=1` (sekretaris/advisor) tidak pernah jadi atasan/penyetuju; `jabatans.dirangkap_oleh` = kursi yang dirangkap. Atasan/kepala/Deputy/GM per dept dihitung `App\Libraries\OrgTree` dari `parent_jabatan_id` — jangan query `grade = N` langsung. Hak manajerial (dulu `role IN ('admin','manager')`) = `App\Libraries\PeranLevel::manajerial()` (admin atau G1–G7 non-pendukung). Pemeriksa: `php spark mic:cek-struktur`.
+
+Penerima diresolusi lewat `App\Libraries\OrgRecipients`: `deptHead()` (kepala dept dari pohon jabatan), `deputy()` (Deputy GM grade 4 per divisi), `gm(?divisi)` (GM grade 3 per divisi — ada beberapa GM), `menuEditors($menuKey)`, `withRolePerm($perm)`, `admins()`.
 
 ⚠️ **Bungkus dengan `OrgRecipients::orAdmins()`** untuk notifikasi yang tak boleh hilang — `department_menu_access` tidak memuat grant `hr_main`/`legal` (akses lewat role admin), sehingga `menuEditors()` bisa mengembalikan kosong dan notifikasi lenyap tanpa jejak.
 
@@ -103,7 +105,7 @@ Lima modul punya laporan bulanan siap cetak (`?bulan=YYYY-MM`, tombol di halaman
 
 Saat menambah laporan modul baru, ikuti pola baku:
 - View standalone A4 landscape **font 11px**; pakai partial bersama `app/Views/_laporan/_style.php` (CSS + aturan page-break: `tbody.prog-block` per item, thead berulang) dan `_laporan/_ttd.php` (blok tanda tangan).
-- Tanda tangan via `App\Libraries\ReportSignatories::resolve(menuKey)` — dept penyusun = **dept pemilik modul** (pemegang `can_edit` di `department_menu_access`, non-outsource), bukan dept si pencetak. Disusun = Dept Head, Diperiksa = Senior Manager divisi (grade 4, bila ada) berdampingan Deputy GM (grade 3) dalam satu kolom, Mengetahui = GM.
+- Tanda tangan via `App\Libraries\ReportSignatories::resolve(menuKey)` — dept penyusun = **dept pemilik modul** (pemegang `can_edit` di `department_menu_access`, non-outsource), bukan dept si pencetak. Disusun = Dept Head, Diperiksa = Senior Manager (grade 5, bila ada) berdampingan Deputy GM (grade 4) di jalur atas dept dalam satu kolom, Mengetahui = GM jalur itu.
 - Struktur isi: KPI (delta vs bulan lalu) → rekap per mall → Ringkasan Analisa (insight rule-based) + 2 grafik Chart.js (`animation:false`, palet CVD-safe) → tabel detail (pembanding `lalu · kum` untuk periode multi-bulan) → ttd.
 
 ### Pest Control — v2.26

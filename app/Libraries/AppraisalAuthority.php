@@ -15,7 +15,7 @@ use App\Models\AppraisalDivisionDeputyModel;
  *    → Deputy divisi (ditunjuk per divisi).
  *  - Deputy ke atas, atau dept tanpa head/deputy → HR (fallback).
  *
- * Catatan: grade makin kecil = makin tinggi (1 Direktur … 7 Staff).
+ * Catatan: grade makin kecil = makin tinggi (1 Direktur Utama … 9 Staff, Struktur 2027).
  */
 class AppraisalAuthority
 {
@@ -54,8 +54,14 @@ class AppraisalAuthority
             return ['level' => 'dept_head', 'user_id' => $head];           // di bawah puncak → dept head
         }
         // posisi puncak dept (selevel head) → Deputy divisi
+        // Penunjukan HR per divisi didahulukan; bila belum ada, Deputy di jalur atas dept
+        // (Struktur 2027: satu divisi bisa punya beberapa Deputy).
         $div    = $this->deptDiv[$deptId] ?? null;
         $deputy = $div !== null ? ($this->deputies[$div] ?? null) : null;
+        if ($deputy === null) {
+            $jalur  = OrgTree::untukDept($deptId, OrgTree::DEPUTY);
+            $deputy = ! empty($jalur['user_id']) ? (int) $jalur['user_id'] : null;
+        }
         return $deputy !== null ? ['level' => 'deputy', 'user_id' => $deputy] : ['level' => 'hr', 'user_id' => null];
     }
 
@@ -69,6 +75,9 @@ class AppraisalAuthority
     /** Apakah user ditunjuk sebagai dept head atau deputy (untuk menu/akses). */
     public function isAssignedAuthor(int $userId): bool
     {
-        return in_array($userId, $this->authors, true) || in_array($userId, $this->deputies, true);
+        if (in_array($userId, $this->authors, true) || in_array($userId, $this->deputies, true)) return true;
+        $emp = $this->db->query('SELECT j.grade, j.pendukung FROM employees e JOIN jabatans j ON j.id = e.jabatan_id
+              WHERE e.user_id = ? AND e.status = "aktif"', [$userId])->getRowArray();
+        return OrgTree::adalahDeputy($emp); // Deputy GM (grade 4) di pohon jabatan
     }
 }

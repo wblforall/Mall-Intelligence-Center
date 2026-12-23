@@ -12,8 +12,13 @@ class PeopleOrgChart extends BaseController
         if (! $this->canViewMenu('people_dev') && ! $this->canViewMenu('hr_main')) return redirect()->to('/events')->with('error', 'Akses ditolak.');
         $db = db_connect();
 
-        $divisions = (new DivisionModel())->orderBy('nama')->findAll();
+        $divisions = (new DivisionModel())->aktif();
         $depts     = (new DepartmentModel())->selectable();
+        // Dept outsource (mis. Security) tetap digambar bila ada jabatan internal di dalamnya (Chief Security).
+        $adaIds = array_map('intval', array_column($depts, 'id'));
+        foreach ($db->query('SELECT DISTINCT d.* FROM departments d JOIN jabatans j ON j.dept_id = d.id')->getResultArray() as $d) {
+            if (! in_array((int) $d['id'], $adaIds, true)) $depts[] = $d;
+        }
 
         $jabatans  = $db->table('jabatans')
             ->orderBy('grade')->orderBy('nama')
@@ -38,8 +43,15 @@ class PeopleOrgChart extends BaseController
         $divJabs  = []; // division_id only
         $deptJabs = []; // dept_id only
 
+        $empById = array_column($employees, null, 'id');
         foreach ($jabatans as $j) {
             $j['employees'] = $empByJab[(int)$j['id']] ?? [];
+            // Kursi tanpa pemegang tetap yang dirangkap orang lain (Struktur 2027).
+            if (! $j['employees'] && ! empty($j['dirangkap_oleh']) && isset($empById[(int) $j['dirangkap_oleh']])) {
+                $r = $empById[(int) $j['dirangkap_oleh']];
+                $r['nama'] .= ' (rangkap)';
+                $j['employees'] = [$r];
+            }
             if (! $j['dept_id'] && ! $j['division_id']) {
                 $topJabs[] = $j;
             } elseif ($j['division_id'] && ! $j['dept_id']) {

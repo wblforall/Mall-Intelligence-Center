@@ -67,7 +67,7 @@
             <?php if (! empty($div['departments'])): ?>
             <div class="d-flex flex-wrap gap-1">
                 <?php foreach ($div['departments'] as $dept): ?>
-                <span class="badge bg-primary-subtle text-primary fw-normal"><?= esc($dept['name']) ?></span>
+                <span class="badge bg-primary-subtle text-primary fw-normal"><?= esc(\App\Models\DepartmentModel::label((int) $dept['id'], $dept['name'])) ?></span>
                 <?php endforeach; ?>
             </div>
             <?php else: ?>
@@ -91,7 +91,7 @@
                 <select name="dept_id" class="form-select form-select-sm" required>
                     <option value="">-- Pilih Departemen --</option>
                     <?php foreach ($departments as $dept): ?>
-                    <option value="<?= $dept['id'] ?>"><?= esc($dept['name']) ?></option>
+                    <option value="<?= $dept['id'] ?>"><?= esc(\App\Models\DepartmentModel::label((int) $dept['id'], $dept['name'])) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

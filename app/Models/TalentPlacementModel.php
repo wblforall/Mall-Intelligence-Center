@@ -21,7 +21,7 @@ class TalentPlacementModel extends Model
 
     /**
      * Builder karyawan yang MASUK CAKUPAN penilaian (dipakai SAAT AKTIVASI periode):
-     * aktif, bukan outsource, di bawah GM (grade > 2; Deputy grade 3 termasuk),
+     * aktif, bukan outsource, di bawah GM (grade > 3; Deputy grade 4 termasuk — skala 9 level Struktur 2027),
      * bukan probation (masuk setelah $cutoff dikecualikan).
      * Catatan: pakai jabatans.grade, BUKAN nama jabatan — kebal rename.
      */
@@ -32,7 +32,7 @@ class TalentPlacementModel extends Model
             ->join('jabatans j', 'j.id = e.jabatan_id', 'left')
             ->where('e.status', 'aktif')
             ->where('(d.is_outsource IS NULL OR d.is_outsource = 0)')
-            ->where('(j.grade IS NULL OR j.grade > 2)') // 1=Direktur, 2=GM dikecualikan
+            ->where('(j.grade IS NULL OR j.grade > 3)') // 1 Dirut, 2 Direktur, 3 GM dikecualikan
             ->where("(e.tanggal_masuk IS NULL OR e.tanggal_masuk <= '" . $cutoff . "')");
     }
 

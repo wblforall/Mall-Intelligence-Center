@@ -7,55 +7,30 @@ namespace App\Libraries;
  * (employees + jabatans + departments) — satu sumber, dipakai lintas modul
  * agar SQL hierarki tidak diduplikasi di banyak controller.
  *
- * Hirarki MIC: Dept Head (grade terendah >= 5 di dept) → Deputy GM (grade 3
- * per divisi) → GM (jabatan mengandung "general manager").
- * Semua method mengembalikan array user_id (karyawan tanpa akun dilewati).
+ * Hirarki (Struktur 2027, lihat OrgTree): Kepala Dept → Deputy GM (grade 4) →
+ * GM (grade 3) jalur/divisi yang bersangkutan. Ada beberapa GM, jadi GM selalu
+ * ditentukan per divisi. Semua method mengembalikan array user_id (karyawan tanpa akun dilewati).
  */
 class OrgRecipients
 {
-    /** Dept Head satu departemen (jabatan grade terendah >= 5, karyawan aktif). */
+    /** Kepala departemen (jabatan non-pendukung grade terkecil >= 4, karyawan aktif). */
     public static function deptHead(int $deptId): array
     {
-        if ($deptId <= 0) return [];
-        $db = db_connect();
-        $row = $db->table('employees e')
-            ->select('MIN(j.grade) AS g')
-            ->join('jabatans j', 'j.id = e.jabatan_id')
-            ->where('e.dept_id', $deptId)->where('e.status', 'aktif')->where('j.grade >=', 5)
-            ->get()->getRowArray();
-        if (! $row || $row['g'] === null) return [];
-
-        return self::userIds($db->table('employees e')
-            ->select('e.user_id')
-            ->join('jabatans j', 'j.id = e.jabatan_id')
-            ->where('e.dept_id', $deptId)->where('e.status', 'aktif')->where('j.grade', (int) $row['g'])
-            ->get()->getResultArray());
+        return OrgTree::userIds(OrgTree::kepalaDept($deptId));
     }
 
-    /** Deputy GM satu divisi (grade 3, bukan Sekretaris GM/CFO). */
+    /** Deputy GM satu divisi (grade 4, bukan pendukung). Bisa lebih dari satu. */
     public static function deputy(int $divisionId): array
     {
-        if ($divisionId <= 0) return [];
-        return self::userIds(db_connect()->table('employees e')
-            ->select('e.user_id')
-            ->join('jabatans j', 'j.id = e.jabatan_id')
-            ->where('e.division_id', $divisionId)->where('e.status', 'aktif')->where('j.grade', 3)
-            ->notLike('LOWER(j.nama)', 'sekretaris')->notLike('LOWER(j.nama)', 'secretary')
-            ->get()->getResultArray());
+        return OrgTree::userIds(OrgTree::deputyDivisi($divisionId));
     }
 
-    /** General Manager (lintas divisi). */
-    public static function gm(): array
+    /** GM sebuah divisi (pemegang atau perangkap). Tanpa divisi: semua GM (cadangan). */
+    public static function gm(?int $divisionId = null): array
     {
-        return self::userIds(db_connect()->table('employees e')
-            ->select('e.user_id')
-            ->join('jabatans j', 'j.id = e.jabatan_id')
-            ->where('e.status', 'aktif')
-            ->like('LOWER(j.nama)', 'general manager')
-            ->get()->getResultArray());
+        if ($divisionId) return OrgTree::userIds([OrgTree::gmDivisi($divisionId)]);
+        return OrgTree::userIds(OrgTree::semuaGm());
     }
-
-
 
     /**
      * user_id atasan langsung seorang USER (lewat employees.atasan_id).
@@ -87,13 +62,26 @@ class OrgRecipients
     {
         if ($atasan = self::supervisorOfUser($userId)) return $atasan;
 
-        $emp = db_connect()->table('employees')->select('division_id')
+        $emp = db_connect()->table('employees')->select('jabatan_id, dept_id, division_id')
             ->where('user_id', $userId)->where('status', 'aktif')->get()->getRowArray();
-        if ($emp && ! empty($emp['division_id'])) {
-            if ($deputy = self::deputy((int) $emp['division_id'])) return $deputy;
+        if ($emp && ! empty($emp['jabatan_id'])) {
+            // Jalur atas jabatannya: pemegang berakun terdekat (melewati kursi kosong/pendukung).
+            foreach (OrgTree::leluhur((int) $emp['jabatan_id']) as $j) {
+                if (! $j['pendukung'] && ($ids = OrgTree::userIds([$j['pemegang']]))) return $ids;
+            }
+        }
+        $div = (int) ($emp['division_id'] ?? 0);
+        if (! $div && ! empty($emp['dept_id'])) {   // divisi kosong → divisi departemennya
+            $div = (int) (db_connect()->table('departments')->select('division_id')->where('id', (int) $emp['dept_id'])
+                ->get()->getRowArray()['division_id'] ?? 0);
+        }
+        if ($div) {
+            if ($deputy = self::deputy($div)) return $deputy;
+            if ($gm = self::gm($div)) return $gm;
         }
 
-        return self::gm();
+        // Divisi tak diketahui: ke admin, bukan ke semua GM (Struktur 2027 punya banyak GM).
+        return self::admins();
     }
 
     /**

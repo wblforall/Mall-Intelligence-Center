@@ -147,7 +147,7 @@ abstract class BaseController extends Controller
     protected function canApproveCreative(bool $perEvent = false): bool
     {
         if ($this->isAdmin()) return true;
-        if (in_array(session()->get('user_role') ?? '', ['admin', 'manager'], true)) return true;
+        if (\App\Libraries\PeranLevel::manajerial()) return true;
         return $this->canApproveMenu($perEvent ? 'creative' : 'creative_main');
     }
 

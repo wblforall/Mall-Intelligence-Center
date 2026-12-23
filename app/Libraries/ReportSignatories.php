@@ -4,10 +4,10 @@ namespace App\Libraries;
 
 /**
  * Penandatangan laporan bulanan modul (Loyalty, Sponsorship, Traffic, dst):
- * Disusun = Dept Head dept penyusun (jabatan grade terendah di dept),
- * Diperiksa = Senior Manager divisi (grade 4, bila ada — tampil di kiri)
- *             berdampingan dengan Deputy GM (grade 3) divisi dept tsb,
- * Mengetahui = GM.
+ * Disusun = Kepala dept penyusun,
+ * Diperiksa = Senior Manager (grade 5, bila ada di jalur atas dept — tampil di kiri)
+ *             berdampingan dengan Deputy GM (grade 4) di jalur atas dept tsb,
+ * Mengetahui = GM jalur dept tsb (Struktur 2027 — lihat OrgTree).
  *
  * Dept penyusun = DEPT PEMILIK MODUL (pemegang hak edit menu di
  * department_menu_access, non-outsource) — laporan modul selalu bertanda
@@ -41,46 +41,24 @@ class ReportSignatories
             $deptId = (int) ($me['dept_id'] ?? 0);
         }
 
-        $deptHead      = null;
-        $deputy        = null;
-        $seniorManager = null;
+        $deptHead = $deputy = $seniorManager = $gm = null;
         if ($deptId) {
-            $deptHead = $db->table('employees e')
-                ->select('e.nama, j.nama AS jabatan_nama')
-                ->join('jabatans j', 'j.id = e.jabatan_id')
-                ->where('e.dept_id', $deptId)
-                ->where('e.status', 'aktif')
-                ->orderBy('j.grade', 'ASC')
-                ->get(1)->getRowArray();
-
-            $divisiId = (int) ($db->table('departments')->select('division_id')
-                ->where('id', $deptId)->get()->getRowArray()['division_id'] ?? 0);
-            if ($divisiId) {
-                $byGrade = function (int $grade) use ($db, $divisiId): ?array {
-                    return $db->table('employees e')
-                        ->select('e.nama, j.nama AS jabatan_nama')
-                        ->join('jabatans j', 'j.id = e.jabatan_id')
-                        ->join('departments d', 'd.id = e.dept_id', 'left')
-                        ->where('j.grade', $grade)
-                        ->where('e.status', 'aktif')
-                        ->groupStart()
-                            ->where('e.division_id', $divisiId)
-                            ->orWhere('d.division_id', $divisiId)
-                        ->groupEnd()
-                        ->get(1)->getRowArray();
-                };
-                $deputy        = $byGrade(3);
-                $seniorManager = $byGrade(4); // pembina divisi (mis. Senior Manager Ops & BM) — null bila divisi tak punya
-            }
+            $deptHead      = OrgTree::kepalaDept($deptId)[0] ?? null;
+            $seniorManager = OrgTree::untukDept($deptId, OrgTree::SR_MGR);
+            $deputy        = OrgTree::untukDept($deptId, OrgTree::DEPUTY);
+            $gm            = OrgTree::untukDept($deptId, OrgTree::GM);
+            // Kepala dept yang sendiri Deputy/Sr Manager tidak menandatangani dua kali.
+            if ($deptHead && $deputy && (int) $deputy['id'] === (int) $deptHead['id']) $deputy = null;
+            if ($deptHead && $seniorManager && (int) $seniorManager['id'] === (int) $deptHead['id']) $seniorManager = null;
+            // Kursi kepala kosong sampai GM: GM cukup di "Mengetahui", slot penyusun dikosongkan.
+            if ($deptHead && $gm && (int) $gm['id'] === (int) $deptHead['id']) $deptHead = null;
         }
-
-        $gm = $db->table('employees e')
-            ->select('e.nama, j.nama AS jabatan_nama')
-            ->join('jabatans j', 'j.id = e.jabatan_id')
-            ->where('LOWER(j.nama) LIKE', '%general manager%')
-            ->where('e.status', 'aktif')
-            ->orderBy('j.grade', 'ASC')
-            ->get(1)->getRowArray();
+        if (! $gm) {
+            // Dept tak dikenali: GM divisi pengguna; bila perusahaan hanya punya satu GM, dia.
+            $me = $db->table('employees')->select('division_id')->where('user_id', $uid)->where('status', 'aktif')->get()->getRowArray();
+            if (! empty($me['division_id'])) $gm = OrgTree::gmDivisi((int) $me['division_id']);
+            if (! $gm && count($semua = OrgTree::semuaGm()) === 1) $gm = $semua[0];
+        }
 
         return [
             'disusun'      => $pick($deptHead),

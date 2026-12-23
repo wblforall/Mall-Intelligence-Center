@@ -111,8 +111,9 @@ class EmployeeModel extends Model
             ->get()->getRowArray();
     }
 
-    public static function getMasaKerja(string $tanggalMasuk): string
+    public static function getMasaKerja(?string $tanggalMasuk): string
     {
+        if (! $tanggalMasuk) return 'tanggal masuk belum diisi'; // pimpinan dari bagan Struktur 2027 bisa belum punya
         $start = new \DateTime($tanggalMasuk);
         $diff  = $start->diff(new \DateTime());
         $parts = [];

@@ -57,16 +57,17 @@ class WorkReportCtrl extends BaseController
             return redirect()->to('/')->with('error', self::pesanTanpaPeran($emp));
         }
 
-        $deptId = (int) $emp['dept_id'];
+        $deptId  = (int) $emp['dept_id'];
+        $cakupan = $this->deptCakupan($emp);            // dept sendiri + sub-departemen bila kepala
         $tab    = (string) $this->request->getGet('tab');
         $scope  = in_array($tab, ['archived', 'deleted'], true) ? $tab : 'active';
-        $items  = $this->m->forDeptHead($deptId, $scope);
-        $counts = $this->m->scopeCountsForDeptHead($deptId);
+        $items  = $this->m->forDeptHead($cakupan, $scope);
+        $counts = $this->m->scopeCountsForDeptHead($cakupan);
         $db     = \Config\Database::connect();
 
         $deptInfo  = $db->table('departments')->where('id', $deptId)->get()->getRowArray();
         $employees = $db->table('employees')
-            ->where('dept_id', $deptId)
+            ->whereIn('dept_id', $cakupan)
             ->where('status', 'aktif')
             ->orderBy('nama')
             ->get()->getResultArray();
@@ -83,7 +84,7 @@ class WorkReportCtrl extends BaseController
         $initiativeIds = array_column(
             $db->table('work_initiatives')->select('id')
                 ->where('is_active', 1)
-                ->groupStart()->where('dept_id', $deptId)->orWhere('assigned_to_dept_id', $deptId)->groupEnd()
+                ->groupStart()->whereIn('dept_id', $cakupan)->orWhereIn('assigned_to_dept_id', $cakupan)->groupEnd()
                 ->get()->getResultArray(),
             'id'
         );
@@ -444,8 +445,10 @@ class WorkReportCtrl extends BaseController
         // Notifikasi ke Deputy GM divisi pemilik inisiatif.
         // Divisi tanpa Deputy → naik ke GM (konsisten dengan aturan v2.20:
         // program kerja divisi tanpa Deputy otomatis tampil di halaman GM).
-        $penerimaKomentar = \App\Libraries\OrgRecipients::deputy((int) $item['divisi_id'])
-            ?: \App\Libraries\OrgRecipients::gm();
+        $depJalur         = ! empty($item['dept_id']) ? \App\Libraries\OrgTree::untukDept((int) $item['dept_id'], \App\Libraries\OrgTree::DEPUTY) : null;
+        $penerimaKomentar = ($depJalur ? \App\Libraries\OrgTree::userIds([$depJalur]) : [])
+            ?: \App\Libraries\OrgRecipients::deputy((int) $item['divisi_id'])
+            ?: \App\Libraries\OrgRecipients::gm((int) $item['divisi_id']);
         \App\Libraries\Notify::send(
             $penerimaKomentar,
             (int) session()->get('user_id'), 'work_report', 'comment',
@@ -581,7 +584,7 @@ class WorkReportCtrl extends BaseController
                     ->with('error', 'Akun Deputy belum terhubung ke divisi — hubungi admin.');
             }
         } else {
-            $deptId = (int) $emp['dept_id'];
+            $deptId = $this->deptCakupan($emp);
         }
 
         $items = $this->m->forAdmin($divisiId, $deptId, 'active');
@@ -678,7 +681,7 @@ class WorkReportCtrl extends BaseController
                 d.name AS dept_name,
                 COALESCE(dv_direct.id, dv_dept.id) AS divisi_id,
                 COALESCE(dv_direct.nama, dv_dept.nama) AS divisi_name,
-                j.grade, j.nama AS jabatan_nama')
+                j.grade, j.pendukung, j.nama AS jabatan_nama')
             ->join('departments d', 'd.id = employees.dept_id', 'left')
             ->join('divisions dv_dept', 'dv_dept.id = d.division_id', 'left')
             ->join('divisions dv_direct', 'dv_direct.id = employees.division_id', 'left')
@@ -689,7 +692,7 @@ class WorkReportCtrl extends BaseController
 
     /**
      * Pesan bagi akun yang tak punya peran Progress Report (bukan GM, Deputy, atau
-     * anggota departemen). Sekretaris GM/CFO (grade 3, tanpa dept) bukan Deputy —
+     * anggota departemen). Sekretaris GM/CFO (jabatan pendukung, tanpa dept) bukan Deputy —
      * dikenali lewat WorkInitiativeModel::jabatanSekretaris() — jadi bukan "belum
      * terhubung", melainkan memang di luar peran.
      */
@@ -707,12 +710,12 @@ class WorkReportCtrl extends BaseController
 
     private function isGm(array $emp): bool
     {
-        return str_contains(strtolower($emp['jabatan_nama'] ?? ''), 'general manager');
+        return \App\Libraries\OrgTree::adalahGm($emp); // GM (grade 3) atau merangkap kursi GM (Struktur 2027)
     }
 
     private function isDeputy(array $emp): bool
     {
-        // Deputy GM (grade 3, bukan sekretaris) ATAU manajer tingkat divisi: punya
+        // Deputy GM (grade 4, bukan pendukung/sekretaris) ATAU manajer tingkat divisi: punya
         // divisi tapi tanpa departemen → view se-divisi. Lihat WorkInitiativeModel::deputy().
         return WorkInitiativeModel::deputy($emp);
     }
@@ -720,7 +723,19 @@ class WorkReportCtrl extends BaseController
     private function canAccessItem(array $item, ?array $emp): bool
     {
         if ($this->isAdmin() || ! $emp) return $this->isAdmin();
-        $deptId = (int) $emp['dept_id'];
-        return (int) $item['dept_id'] === $deptId || (int) ($item['assigned_to_dept_id'] ?? 0) === $deptId;
+        $cakupan = $this->deptCakupan($emp);
+        return in_array((int) $item['dept_id'], $cakupan, true) || in_array((int) ($item['assigned_to_dept_id'] ?? 0), $cakupan, true);
+    }
+
+    /**
+     * Departemen yang dipegang Dept Head: dept sendiri, ditambah sub-departemennya bila ia
+     * kepala dept induk (mis. Manager E&P → CCD & VM). Struktur 2027.
+     */
+    private function deptCakupan(array $emp): array
+    {
+        $deptId = (int) ($emp['dept_id'] ?? 0);
+        if ($deptId <= 0) return [];
+        if (! \App\Libraries\OrgTree::kepalaDeptAdalah($deptId, (int) ($emp['id'] ?? 0))) return [$deptId];
+        return array_merge([$deptId], \App\Models\DepartmentModel::subIds($deptId));
     }
 }
