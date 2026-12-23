@@ -141,8 +141,8 @@ ksort($grouped);
     </div>
     <div class="mb-3">
         <label class="form-label small fw-semibold">Grade <span class="text-danger">*</span></label>
-        <input type="number" name="grade" class="form-control" value="5" min="1" max="9" required>
-        <div class="form-text">1 Direktur Utama · 2 Direktur · 3 GM · 4 Deputy GM/Head · 5 Senior Manager · 6 Manager · 7 Asst Manager · 8 Supervisor/Koordinator · 9 Staff.</div>
+        <input type="number" name="grade" class="form-control" value="5" min="1" max="10" required>
+        <div class="form-text">1 Direktur Utama · 2 Direktur · 3 GM · 4 Deputy GM/Head · 5 Senior Manager · 6 Manager · 7 Asst Manager · 8 Supervisor/Koordinator · 9 Staff · 10 Non-Staff/Pelaksana.</div>
     </div>
     <div class="mb-3">
         <label class="form-label small fw-semibold">Departemen (jika jabatan level dept)</label>
@@ -197,7 +197,7 @@ ksort($grouped);
     </div>
     <div class="mb-3">
         <label class="form-label small fw-semibold">Grade <span class="text-danger">*</span></label>
-        <input type="number" name="grade" id="editJabGrade" class="form-control" min="1" max="9" required>
+        <input type="number" name="grade" id="editJabGrade" class="form-control" min="1" max="10" required>
     </div>
     <div class="mb-3">
         <label class="form-label small fw-semibold">Departemen</label>

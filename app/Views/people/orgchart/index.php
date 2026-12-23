@@ -951,13 +951,13 @@ ocWrap.addEventListener('touchend', e => { if (e.touches.length === 0) { tPan = 
 // Selang-seling menurut urutan baris yang tampak (bukan nomor G), supaya tetap belang walau ada level kosong.
 const BIRU = [59, 130, 246], pitaAlpha = i => (i % 2 ? 0 : .065);
 const NAMA_LEVEL = {1:'Direktur Utama',2:'Direktur',3:'General Manager',4:'Deputy GM / Head',5:'Senior Manager',
-    6:'Manager',7:'Asst Manager',8:'Supervisor / Koordinator',9:'Staff'};
+    6:'Manager',7:'Asst Manager',8:'Supervisor / Koordinator',9:'Staff',10:'Non-Staff / Pelaksana'};
 function topOf(el) { let y = 0; while (el && el !== ocView) { y += el.offsetTop; el = el.offsetParent; } return y; }
 function alignGrades() {
     ocView.querySelectorAll('.oc-gspace').forEach(s => s.remove());
     const ruler = document.getElementById('ocRuler'); ruler.innerHTML = '';
     const rows = {};
-    for (let g = 1; g <= 9; g++) {
+    for (let g = 1; g <= 10; g++) {
         const nodes = [...ocView.querySelectorAll('.oc-jab[data-grade="' + g + '"]')].filter(n => n.offsetParent !== null);
         if (! nodes.length) continue;
         // Semua jabatan sejajar dengan baris level G-nya; baris dibuat ringkas agar garis tetap pendek.

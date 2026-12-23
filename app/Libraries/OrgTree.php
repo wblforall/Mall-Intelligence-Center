@@ -5,9 +5,9 @@ namespace App\Libraries;
 /**
  * Pohon organisasi Struktur 2027 — satu sumber untuk "siapa atasan / Deputy / GM".
  *
- * Dasar: jabatans.parent_jabatan_id (pohon), jabatans.grade (9 level:
+ * Dasar: jabatans.parent_jabatan_id (pohon), jabatans.grade (10 level:
  * 1 Dirut, 2 Direktur, 3 GM, 4 Deputy GM/Head, 5 Sr Manager, 6 Manager,
- * 7 Asst Manager, 8 Supervisor/Koordinator, 9 Staff), jabatans.pendukung
+ * 7 Asst Manager, 8 Supervisor/Koordinator, 9 Staff, 10 Non-Staff/Pelaksana), jabatans.pendukung
  * (Sekretaris/Advisor — di luar garis komando, tidak pernah jadi atasan/penyetuju)
  * dan jabatans.dirangkap_oleh (kursi tanpa pemegang tetap yang dirangkap orang lain).
  *

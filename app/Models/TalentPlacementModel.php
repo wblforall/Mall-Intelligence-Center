@@ -21,7 +21,7 @@ class TalentPlacementModel extends Model
 
     /**
      * Builder karyawan yang MASUK CAKUPAN penilaian (dipakai SAAT AKTIVASI periode):
-     * aktif, bukan outsource, di bawah GM (grade > 3; Deputy grade 4 termasuk — skala 9 level Struktur 2027),
+     * aktif, bukan outsource, di bawah GM (grade > 3; Deputy grade 4 termasuk — skala 10 level Struktur 2027),
      * bukan probation (masuk setelah $cutoff dikecualikan).
      * Catatan: pakai jabatans.grade, BUKAN nama jabatan — kebal rename.
      */

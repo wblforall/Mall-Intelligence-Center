@@ -15,7 +15,7 @@ use App\Models\AppraisalDivisionDeputyModel;
  *    → Deputy divisi (ditunjuk per divisi).
  *  - Deputy ke atas, atau dept tanpa head/deputy → HR (fallback).
  *
- * Catatan: grade makin kecil = makin tinggi (1 Direktur Utama … 9 Staff, Struktur 2027).
+ * Catatan: grade makin kecil = makin tinggi (1 Direktur Utama … 9 Staff, 10 Non-Staff, Struktur 2027).
  */
 class AppraisalAuthority
 {
