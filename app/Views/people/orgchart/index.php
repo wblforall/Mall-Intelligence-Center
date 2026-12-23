@@ -2,7 +2,9 @@
 <?= $this->section('styles') ?>
 <style>
 /* ── Tree structure ── */
-.oc-wrap { overflow: auto; padding: 24px 24px 48px; height: 74vh; cursor: grab; overscroll-behavior: contain; }
+.oc-wrap { overflow: auto; padding: 24px 24px 48px 192px; /* kiri: ruang kolom label level (168px) */ height: 74vh; cursor: grab; overscroll-behavior: none; }
+/* Pembungkus seukuran bagan yang tampak (sesudah zoom): area gulir pas, mentok di tepi — tidak ada ruang kosong untuk digeser. */
+#ocSizer { margin: 0 auto; overflow: clip; }
 .oc-wrap.panning { cursor: grabbing; user-select: none; }
 .oc-wrap.panning .oc-node { pointer-events: none; }
 .oc-tree, .oc-tree ul { list-style: none; margin: 0; padding: 0; }
@@ -118,7 +120,7 @@
 /* Jabatan */
 .oc-jab {
     background: #ffffff; border-color: #b6c2d2;   /* padat: tema kaca membuat --bs-body-bg transparan */
-    padding: 7px 12px; min-width: 190px; max-width: 250px;
+    padding: 7px 12px; width: 220px;   /* lebar seragam: garis & jarak antar-kotak harmonis */
     white-space: normal;
 }
 .oc-jab .jab-name { font-weight: 600; font-size: 1rem; color: var(--bs-body-color); }
@@ -524,7 +526,8 @@ function divLi(array $div): string
 <div class="card border-top-0 rounded-top-0" style="position:relative">
 <div id="ocLevels" aria-hidden="true"></div>
 <div class="oc-wrap">
-<div id="viewport" style="transform-origin:top center; transition:transform .2s; display:inline-block; min-width:100%">
+<div id="ocSizer">
+<div id="viewport" style="transform-origin:0 0; transition:transform .2s; display:inline-block; min-width:100%">
 <div id="ocRuler" aria-hidden="true"></div>
 
 <ul class="oc-tree">
@@ -599,6 +602,7 @@ if ($dirut) {
 </ul>
 
 </div>
+</div><!-- /#ocSizer -->
 </div>
 </div>
 </div><!-- /#ocBox -->
@@ -677,7 +681,7 @@ async function siapkanCetak() {
     expandAll();
     scale = 1; applyZoom();
     ocWrap.style.height = 'auto'; ocWrap.style.overflow = 'visible';
-    ocView.style.width = 'max-content'; ocView.style.minWidth = '0';
+    ocView.style.width = 'max-content'; ocView.style.minWidth = '0'; ocSizer.style.width = ''; ocSizer.style.height = ''; ocSizer.style.overflow = 'visible';
     await new Promise(r => setTimeout(r, 350));
     alignGrades();
     await new Promise(r => setTimeout(r, 100));
@@ -688,7 +692,7 @@ async function siapkanCetak() {
         if (lama.bs) html.setAttribute('data-bs-theme', lama.bs);
         if (lama.th) html.setAttribute('data-theme', lama.th);
         ocWrap.style.height = lama.h; ocWrap.style.overflow = lama.ov;
-        ocView.style.width = ''; ocView.style.minWidth = '';
+        ocView.style.width = ''; ocView.style.minWidth = ''; ocSizer.style.overflow = '';
         scale = lama.scale; applyZoom();
         if (tingkat !== 'semua') bukaSampai(tingkat); else alignGrades();
     };
@@ -831,8 +835,22 @@ function exportPDF() {
     });
 }
 
+// Ukuran area gulir = ukuran bagan yang tampak. Tanpa ini, transform scale menyisakan ruang
+// kosong (zoom kecil) atau memotong sisi kiri (zoom besar), sehingga bagan masih bisa digeser melewati tepi.
+const ocSizer = document.getElementById('ocSizer');
+function ukurSizer() {
+    if (ocWrap.style.overflow === 'visible') return;          // sedang ekspor: ukuran diatur siapkanCetak()
+    const cs = getComputedStyle(ocWrap);
+    const lebarArea = ocWrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    ocView.style.minWidth = Math.max(0, lebarArea / scale) + 'px';   // bagan sempit tetap di tengah, tanpa gulir samping
+    ocSizer.style.width  = (ocView.offsetWidth  * scale) + 'px';
+    ocSizer.style.height = (ocView.offsetHeight * scale) + 'px';
+}
+new ResizeObserver(() => ukurSizer()).observe(ocView);
+window.addEventListener('resize', ukurSizer);
 function applyZoom() {
     ocView.style.transform = scale === 1 ? '' : `scale(${scale})`;
+    ukurSizer();
     document.getElementById('zoomLabel').textContent = Math.round(scale * 100) + '%';
     if (typeof geserRuler === 'function') { geserRuler(); setTimeout(geserRuler, 250); }
 }
@@ -955,20 +973,28 @@ const NAMA_LEVEL = {1:'Direktur Utama',2:'Direktur',3:'General Manager',4:'Deput
 function topOf(el) { let y = 0; while (el && el !== ocView) { y += el.offsetTop; el = el.offsetParent; } return y; }
 function alignGrades() {
     ocView.querySelectorAll('.oc-gspace').forEach(s => s.remove());
+    ocView.querySelectorAll('.oc-jab').forEach(n => { n.style.minHeight = ''; });
     const ruler = document.getElementById('ocRuler'); ruler.innerHTML = '';
     const rows = {};
+    let bawahSebelum = -Infinity;           // tepi bawah baris level sebelumnya
+    const JARAK_BARIS = 44;                 // jarak antar-baris level yang seragam
     for (let g = 1; g <= 10; g++) {
         const nodes = [...ocView.querySelectorAll('.oc-jab[data-grade="' + g + '"]')].filter(n => n.offsetParent !== null);
         if (! nodes.length) continue;
         // Semua jabatan sejajar dengan baris level G-nya; baris dibuat ringkas agar garis tetap pendek.
         const ratakan = nodes;
         if (! ratakan.length) continue;
-        const target = Math.max(...ratakan.map(topOf));
+        // Tinggi kotak seragam per baris level → garis turun ke baris berikutnya sama panjang.
+        const tinggiMaks = Math.max(...ratakan.map(n => n.offsetHeight));
+        ratakan.forEach(n => { if (n.offsetHeight < tinggiMaks) n.style.minHeight = tinggiMaks + 'px'; });
+        // Baris tidak boleh naik sejajar baris di atasnya (mis. G7 di samping kotak G6 yang kosong).
+        const target = Math.max(...ratakan.map(topOf), bawahSebelum + JARAK_BARIS);
         ratakan.forEach(n => {
             const d = target - topOf(n);
             if (d > 1) { const s = document.createElement('div'); s.className = 'oc-gspace'; s.style.height = d + 'px'; n.before(s); }
         });
         rows[g] = target;
+        bawahSebelum = target + tinggiMaks;
     }
     const urut = Object.entries(rows), tinggi = ocView.scrollHeight;
     urut.forEach(([g, y], i) => {
