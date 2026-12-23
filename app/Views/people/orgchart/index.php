@@ -984,9 +984,11 @@ function alignGrades() {
         // Semua jabatan sejajar dengan baris level G-nya; baris dibuat ringkas agar garis tetap pendek.
         const ratakan = nodes;
         if (! ratakan.length) continue;
-        // Tinggi kotak seragam per baris level → garis turun ke baris berikutnya sama panjang.
-        const tinggiMaks = Math.max(...ratakan.map(n => n.offsetHeight));
-        ratakan.forEach(n => { if (n.offsetHeight < tinggiMaks) n.style.minHeight = tinggiMaks + 'px'; });
+        // Kotak yang punya bawahan (garis turun) disamakan tingginya per baris level → garis turun
+        // sama panjang. Kotak tanpa bawahan tetap setinggi isinya (tidak dipanjangkan).
+        const induk = ratakan.filter(n => n.classList.contains('has-children') && n.closest('li')?.querySelector(':scope > ul')?.offsetParent);
+        const tinggiMaks = induk.length ? Math.max(...induk.map(n => n.offsetHeight)) : Math.max(...ratakan.map(n => n.offsetHeight));
+        induk.forEach(n => { if (n.offsetHeight < tinggiMaks) n.style.minHeight = tinggiMaks + 'px'; });
         // Baris tidak boleh naik sejajar baris di atasnya (mis. G7 di samping kotak G6 yang kosong).
         const target = Math.max(...ratakan.map(topOf), bawahSebelum + JARAK_BARIS);
         ratakan.forEach(n => {
