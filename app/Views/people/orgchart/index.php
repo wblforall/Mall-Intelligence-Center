@@ -1001,7 +1001,9 @@ function alignGrades() {
             if (d > 1) { const s = document.createElement('div'); s.className = 'oc-gspace'; s.style.height = d + 'px'; n.before(s); }
         });
         rows[g] = target;
-        bawahSebelum = target + tinggiMaks;
+        // Baris berikutnya mulai di bawah kotak tertinggi baris ini (termasuk kotak tanpa bawahan),
+        // jadi pita baris level menaungi seluruh kotaknya.
+        bawahSebelum = target + Math.max(tinggiMaks, ...ratakan.map(n => n.offsetHeight));
     }
     // Pita baris terakhir berhenti tepat di bawah kotak terbawah (bukan sampai dasar area).
     const semuaKotak = [...ocView.querySelectorAll('.oc-jab')].filter(n => n.offsetParent !== null);
