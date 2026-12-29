@@ -115,6 +115,21 @@ class OrgRecipients
         return self::userIds(array_merge($dept, $perUser));
     }
 
+    /** Semua user yang boleh MEMBUKA sebuah menu (lihat atau ubah), dari grant dept maupun per-user. */
+    public static function menuViewers(string $menuKey): array
+    {
+        $db    = db_connect();
+        $boleh = static fn ($q, string $t) => $q->where($t . '.menu_key', $menuKey)->where('u.is_active', 1)
+            ->groupStart()->where($t . '.can_view', 1)->orWhere($t . '.can_edit', 1)->groupEnd()->get()->getResultArray();
+
+        $dept = $boleh($db->table('users u')->select('u.id AS user_id')
+            ->join('department_menu_access dma', 'dma.department_id = u.department_id')
+            ->join('departments d', 'd.id = u.department_id')->where('d.is_outsource', 0), 'dma');
+        $perUser = $boleh($db->table('user_menu_access uma')->select('uma.user_id')->join('users u', 'u.id = uma.user_id'), 'uma');
+
+        return self::userIds(array_merge($dept, $perUser));
+    }
+
     /**
      * Semua user yang boleh MENYETUJUI pada sebuah menu (`can_approve`),
      * dari grant dept maupun grant per-user — cermin BaseController::canApproveMenu().

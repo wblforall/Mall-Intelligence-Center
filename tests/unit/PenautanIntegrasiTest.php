@@ -22,7 +22,6 @@ final class PenautanIntegrasiTest extends CIUnitTestCase
 
     private $sqlite;
     private int $mulai;
-    private array $kabar = [];
 
     public static function setUpBeforeClass(): void
     {
@@ -101,7 +100,7 @@ final class PenautanIntegrasiTest extends CIUnitTestCase
     {
         $p = new PenautanIntegrasi($this->sqlite, $this->mulai + $menit * 60);
 
-        return $p->jalankan($paksa, function ($judul, $isi) { $this->kabar[] = $judul . ' | ' . $isi; })['opsjobs'];
+        return $p->jalankan($paksa)['opsjobs'];
     }
 
     private function putuskan(int $akun, ?string $k, ?int $orang = null, ?string $catatan = null): ?string
@@ -225,7 +224,7 @@ final class PenautanIntegrasiTest extends CIUnitTestCase
         $this->assertNull($this->keadaan()['error']);
     }
 
-    public function testTidakTerjangkauDaftarTetapDanDiberitahukanSekali(): void
+    public function testTidakTerjangkauDaftarTetap(): void
     {
         $this->putaran();
         $this->pasang('127.0.0.1:1');
@@ -233,12 +232,10 @@ final class PenautanIntegrasiTest extends CIUnitTestCase
         $this->assertSame(date('Y-m-d H:i:s', $this->mulai), $this->keadaan()['ditarik_pada']);
         $this->assertSame('Tidak bisa dihubungi', $this->keadaan()['error']);
         $this->assertSame(3, $this->sqlite->table('integrasi_akun')->where('ada', 1)->countAllResults());
-        $this->assertCount(1, $this->kabar);
-        $this->assertStringContainsString('OpsJobs tidak terhubung lebih dari 1 jam', $this->kabar[0]);
 
         $this->pasang(self::$alamat);
         $this->putaran(300);
-        $this->assertNull($this->keadaan()['diberitahu_pada']);
+        $this->assertNull($this->keadaan()['gagal_sejak']);
     }
 
     public function testBalasanJanggalDanKunciSalah(): void

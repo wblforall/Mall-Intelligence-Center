@@ -6,6 +6,7 @@
  *   TIRUAN_FILE=/lokasi/keadaan.json php -S 127.0.0.1:8102 tests/_support/TiruanSistem.php
  *
  * Isi berkas keadaan: sistem, kunci, karyawan (id yang dikenal), akun (daftar menurut kontrak),
+ * sinkron (isi jawaban status),
  * mode (null | 429 | 500 | 404 | "rusak"), nonce, log. Bukan bagian dari aplikasi.
  */
 if (PHP_SAPI !== 'cli-server') return;
@@ -35,6 +36,9 @@ if (($d['mode'] ?? null) === 'rusak') $jawab(200, ['versi' => 1, 'sistem' => $d[
 
 if ($metode === 'GET' && $jalur === 'api/integrasi/akun') {
     $jawab(200, ['versi' => 1, 'sistem' => $d['sistem'], 'dibuat' => date('c'), 'jumlah' => count($d['akun']), 'akun' => $d['akun']]);
+}
+if ($metode === 'GET' && $jalur === 'api/integrasi/status') {
+    $jawab(200, ['versi' => 1, 'sistem' => $d['sistem'], 'dibuat' => date('c'), 'sinkron' => $d['sinkron']]);
 }
 if ($metode !== 'POST' || $jalur !== 'api/integrasi/tautan') $jawab(404, null);
 

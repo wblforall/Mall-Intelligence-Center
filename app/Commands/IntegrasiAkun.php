@@ -2,8 +2,6 @@
 
 namespace App\Commands;
 
-use App\Libraries\Notify;
-use App\Libraries\OrgRecipients;
 use App\Libraries\PenautanIntegrasi;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
@@ -30,7 +28,7 @@ class IntegrasiAkun extends BaseCommand
         $hasil = [];
         $paksa = array_key_exists('sekarang', $params) || CLI::getOption('sekarang');
         $jalan = PenautanIntegrasi::sendirian($db, static function () use ($db, $paksa, &$hasil) {
-            $hasil = (new PenautanIntegrasi($db))->jalankan((bool) $paksa, [self::class, 'beritahuAdmin']);
+            $hasil = (new PenautanIntegrasi($db))->jalankan((bool) $paksa);
         });
         if (! $jalan) {
             CLI::write('Proses sebelumnya masih berjalan.', 'yellow');
@@ -43,12 +41,5 @@ class IntegrasiAkun extends BaseCommand
                 . ($h['ditarik'] !== null ? $h['ditarik'] . ' akun ditarik, ' : '') . $h['terkirim'] . ' tautan diterapkan, ' . $h['ditolak'] . ' ditolak',
                 $h['error'] !== null ? 'red' : 'green');
         }
-    }
-
-    public static function beritahuAdmin(string $judul, string $isi): void
-    {
-        $admin = OrgRecipients::admins();
-        if (! $admin) throw new \RuntimeException('tidak ada admin aktif');
-        Notify::send($admin, 0, 'integrasi', 'sync_error', $judul, $isi, null, null, 'integrasi/penautan-akun');
     }
 }

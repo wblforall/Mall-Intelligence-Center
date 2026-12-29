@@ -4,7 +4,7 @@ namespace App\Libraries;
 
 /**
  * Pemanggil bertanda tangan ke OpsJobs, FlowStore, dan e-Sign
- * (KONTRAK-PENAUTAN-AKUN.md, repo integrasi).
+ * (KONTRAK-PENAUTAN-AKUN.md dan KONTRAK-PEMANTAUAN.md, repo integrasi).
  *
  * .env: integrasi.akun.url.<sistem> (alamat dasar) dan integrasi.akun.kunci.<sistem>.
  * Kuncinya BERBEDA dari kunci data karyawan; arahnya memang kebalikannya.
@@ -13,6 +13,7 @@ class AkunKlien
 {
     public const JALUR_AKUN   = 'api/integrasi/akun';
     public const JALUR_TAUTAN = 'api/integrasi/tautan';
+    public const JALUR_STATUS = 'api/integrasi/status';
 
     private const MAKS_BYTE = 10 * 1024 * 1024;
 
@@ -30,6 +31,12 @@ class AkunKlien
     public static function daftarAkun(string $sistem): array
     {
         return self::panggil($sistem, 'GET', self::JALUR_AKUN);
+    }
+
+    /** Keadaan sinkron karyawan di sistem itu. @throws \RuntimeException */
+    public static function status(string $sistem): array
+    {
+        return self::panggil($sistem, 'GET', self::JALUR_STATUS);
     }
 
     /** @throws \RuntimeException */

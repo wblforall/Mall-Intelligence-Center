@@ -48,15 +48,16 @@ class PenautanIntegrasi
     /**
      * Satu putaran untuk semua sistem yang kuncinya sudah dipasang.
      *
-     * @param bool                               $paksa     abaikan jadwal (tombol Segarkan)
-     * @param callable(string,string):void|null  $beritahu  (judul, isi) — sistem gagal lebih dari 1 jam, sekali per gangguan
+     * Gangguan yang lama diperingatkan oleh {@see PantauIntegrasi}, bukan di sini.
+     *
+     * @param bool $paksa abaikan jadwal (tombol Segarkan)
      *
      * @return array<string,array{error:?string,ditarik:?int,terkirim:int,ditolak:int}>
      */
-    public function jalankan(bool $paksa = false, ?callable $beritahu = null): array
+    public function jalankan(bool $paksa = false): array
     {
         $hasil = [];
-        foreach (self::SISTEM as $s => $nama) {
+        foreach (array_keys(self::SISTEM) as $s) {
             if (! AkunKlien::siap($s)) continue;
             $k     = $this->keadaan($s);
             $out   = ['error' => null, 'ditarik' => null, 'terkirim' => 0, 'ditolak' => 0];
@@ -89,17 +90,8 @@ class PenautanIntegrasi
             if ($out['error'] !== null) {
                 $k['error'] = mb_substr($out['error'], 0, 255);
                 $k['gagal_sejak'] ??= $this->waktu();
-                if ($beritahu && $k['diberitahu_pada'] === null && strtotime($k['gagal_sejak']) <= $this->sekarang - AntreanSinkron::MACET_DETIK) {
-                    try {
-                        $beritahu($nama . ' tidak terhubung lebih dari 1 jam',
-                            'Daftar akun atau penautan tertahan. Penyebab: ' . $out['error'] . '. Terus dicoba otomatis.');
-                        $k['diberitahu_pada'] = $this->waktu();
-                    } catch (\Throwable $e) {
-                        log_message('error', '[penautan] notifikasi gagal: ' . $e->getMessage());
-                    }
-                }
             } elseif ($out['ditarik'] !== null && (int) $k['kirim_gagal'] === 0) {
-                $k['error'] = $k['gagal_sejak'] = $k['diberitahu_pada'] = null;
+                $k['error'] = $k['gagal_sejak'] = null;
             }
             $this->simpanKeadaan($k);
             $hasil[$s] = $out;
@@ -108,10 +100,10 @@ class PenautanIntegrasi
         return $hasil;
     }
 
-    /** Hanya satu proses kirim/tarik pada satu waktu (cron dan tombol Segarkan). False = sedang ada yang jalan. */
-    public static function sendirian($db, callable $kerja): bool
+    /** Hanya satu proses per $nama pada satu waktu (cron dan tombol Segarkan). False = sedang ada yang jalan. */
+    public static function sendirian($db, callable $kerja, string $nama = 'penautan'): bool
     {
-        $kunci = 'mic_penautan_' . md5($db->getDatabase());
+        $kunci = 'mic_' . $nama . '_' . md5($db->getDatabase());
         if ((int) ($db->query('SELECT GET_LOCK(?, 0) AS k', [$kunci])->getRowArray()['k'] ?? 0) !== 1) return false;
         try {
             $kerja();
@@ -191,6 +183,7 @@ class PenautanIntegrasi
                 'status'       => 'menunggu',
                 'kode'         => self::KODE_BEDA,
                 'alasan'       => null,
+                'antre_sejak'  => $this->waktu(),
             ]);
         }
     }
@@ -311,6 +304,7 @@ class PenautanIntegrasi
             'status'          => 'menunggu',
             'kode'            => null,
             'alasan'          => null,
+            'antre_sejak'     => $this->waktu(),
             'diputuskan_oleh' => $oleh ?: null,
             'diputuskan_pada' => $this->waktu(),
         ];
@@ -500,7 +494,7 @@ class PenautanIntegrasi
     {
         return $this->db->table('integrasi_sistem')->where('sistem', $s)->get()->getRowArray()
             ?? ['sistem' => $s, 'ditarik_pada' => null, 'tarik_lagi_pada' => null, 'kirim_gagal' => 0, 'kirim_lagi_pada' => null,
-                'gagal_sejak' => null, 'diberitahu_pada' => null, 'error' => null];
+                'gagal_sejak' => null, 'error' => null];
     }
 
     private function simpanKeadaan(array $k): void

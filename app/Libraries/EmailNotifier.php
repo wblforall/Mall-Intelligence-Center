@@ -216,4 +216,17 @@ class EmailNotifier
             <p style='color:#6b7280;font-size:9pt'>Link ini bersifat personal. Jangan bagikan ke orang lain.</p>";
         return self::wrap('Persetujuan IDP — ' . $label, $content);
     }
+
+    // ── Integrasi ─────────────────────────────────────────────────────────
+
+    /** @param list<array{judul:string,isi:string}> $kabar */
+    public static function integrasiPantau(array $kabar, string $url): string
+    {
+        $isi = '';
+        foreach ($kabar as $k) {
+            $isi .= '<p style="margin:0 0 14px"><strong>' . htmlspecialchars($k['judul']) . '</strong><br>' . htmlspecialchars($k['isi']) . '</p>';
+        }
+
+        return self::wrap('Pemantauan Integrasi', $isi . self::button($url, 'Buka Pemantauan'));
+    }
 }
