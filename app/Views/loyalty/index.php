@@ -557,6 +557,7 @@ if ($canEdit) {
                         </div>
                         <?php endif; ?>
                         <?php if ($hi['catatan']): ?><div class="ev-desc mt-1"><i class="bi bi-sticky me-1"></i><?= esc($hi['catatan']) ?></div><?php endif; ?>
+                        <?php if (! empty($hi['pembuat'])): ?><div class="ev-desc mt-1"><i class="bi bi-person me-1"></i>Ditambahkan oleh <?= esc($hi['pembuat']) ?><?= ! empty($hi['created_at']) ? ', ' . date('d M Y', strtotime($hi['created_at'])) : '' ?></div><?php endif; ?>
                     </div>
                     <?php if ($canEdit): ?>
                     <div class="ev-sub-act">

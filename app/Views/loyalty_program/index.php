@@ -847,6 +847,9 @@ function renderLoyaltyCard(array $p, array $realisasi, bool $canEdit, array $had
                     <?php if ($item['catatan']): ?>
                     <div class="small text-muted mt-1"><i class="bi bi-sticky me-1"></i><?= esc($item['catatan']) ?></div>
                     <?php endif; ?>
+                    <?php if (! empty($item['pembuat'])): ?>
+                    <div class="small text-muted mt-1"><i class="bi bi-person me-1"></i>Ditambahkan oleh <?= esc($item['pembuat']) ?><?= ! empty($item['created_at']) ? ', ' . date('d M Y', strtotime($item['created_at'])) : '' ?></div>
+                    <?php endif; ?>
                 </div>
                 <?php if ($canManage && !$isInactive): ?>
                 <div class="d-flex gap-1 ms-3 flex-shrink-0">

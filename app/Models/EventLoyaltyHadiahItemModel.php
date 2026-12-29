@@ -6,6 +6,8 @@ use CodeIgniter\Model;
 
 class EventLoyaltyHadiahItemModel extends Model
 {
+    use PembuatItem;
+
     protected $table         = 'event_loyalty_hadiah_items';
     protected $primaryKey    = 'id';
     protected $useTimestamps = true;
@@ -18,7 +20,7 @@ class EventLoyaltyHadiahItemModel extends Model
         if (empty($programIds)) return [];
         $rows = $this->whereIn('program_id', $programIds)->orderBy('program_id')->orderBy('id')->findAll();
         $grouped = [];
-        foreach ($rows as $row) { $grouped[$row['program_id']][] = $row; }
+        foreach ($this->denganPembuat($rows) as $row) { $grouped[$row['program_id']][] = $row; }
         return $grouped;
     }
 }
