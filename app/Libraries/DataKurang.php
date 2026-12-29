@@ -83,10 +83,9 @@ class DataKurang
             }
 
             if (empty($r['atasan_id']) && (int) $r['level'] !== 1) $kurang['atasan'] = 'Belum dipilih';
-            if (empty($r['dept_id'])) {
-                $kurang['departemen'] = ! empty($r['jabatan_id']) && empty($r['jabatan_dept_id'])
-                    ? 'Jabatannya setingkat divisi atau direksi' : 'Belum dipilih';
-            }
+            // Jabatan setingkat divisi atau direksi memang tidak punya departemen.
+            $tanpaDept = ! empty($r['jabatan_id']) && empty($r['jabatan_dept_id']);
+            if (empty($r['dept_id']) && ! $tanpaDept) $kurang['departemen'] = 'Belum dipilih';
             if (empty($r['jabatan_id'])) {
                 $kurang['jabatan'] = self::rapi($r['jabatan']) === '' ? 'Belum dipilih' : 'Tertulis "' . trim($r['jabatan']) . '", belum dipilih dari daftar';
             }

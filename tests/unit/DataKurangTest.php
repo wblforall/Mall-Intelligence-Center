@@ -71,6 +71,8 @@ final class DataKurangTest extends CIUnitTestCase
         $isi(['id' => 3, 'nik' => '20260002', 'email' => 'Pribadi@contoh.test', 'status' => 'resign']);
         $isi(['id' => 4, 'nik' => '00000000', 'user_id' => 1, 'gedung_tugas' => '["EWALK"]']);
         $isi(['id' => 5, 'uji' => 1]);
+        // Jabatan setingkat divisi/direksi memang tanpa departemen: bukan kekurangan.
+        $isi(['id' => 6, 'nik' => '20260006', 'email_akun' => 'enam@contoh.test', 'gedung_tugas' => '["*"]', 'jabatan_id' => 100]);
 
         $baris = DataKurang::periksa(DataKurang::ambil($db));
         $this->assertSame([4, 2], array_map(static fn ($r) => (int) $r['id'], $baris));   // punya akun lebih dulu; lengkap, resign, uji tidak ikut
