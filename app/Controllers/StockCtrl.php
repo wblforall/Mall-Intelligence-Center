@@ -64,10 +64,10 @@ class StockCtrl extends BaseController
         }
         $barang = (new StockBarangModel())->find($id);
         if (! $barang) return redirect()->to('/stock/summary')->with('error', 'Barang tidak ditemukan.');
-        [$from, $to] = $this->period();
+        [$from, $to] = $this->period(); // hanya untuk tautan kembali; kartu stok menampilkan seluruh riwayat
 
-        $entries = (new StockBarangLogModel())->getByBarangAsc($id, $from, $to);
-        $entries = $this->attachRealisasi($entries, $id, $from, $to);
+        $entries = (new StockBarangLogModel())->getByBarangAsc($id);
+        $entries = $this->attachRealisasi($entries, $id);
         return view('stock/kartu_barang', [
             'user'    => $this->currentUser(),
             'barang'  => $barang,
@@ -86,7 +86,7 @@ class StockCtrl extends BaseController
      *  - 'ambigu' : selain itu → semua penerima kelompok itu ditampilkan, tanpa dipasangkan.
      * Hanya baca; tanpa ubah data/skema.
      */
-    private function attachRealisasi(array $entries, int $barangId, string $from, string $to): array
+    private function attachRealisasi(array $entries, int $barangId): array
     {
         $db  = \Config\Database::connect();
         $src = [
@@ -99,7 +99,6 @@ class StockCtrl extends BaseController
                 ->select('r.id, r.program_id, r.tanggal, r.jumlah_dibagikan, r.nama_penerima, r.foto')
                 ->join($it . ' i', 'i.id = r.item_id')
                 ->where('i.barang_id', $barangId)->where('r.kode_id', null)->where('r.jumlah_dibagikan >', 0)
-                ->where('r.tanggal >=', $from)->where('r.tanggal <=', $to)
                 ->orderBy('r.id', 'ASC')->get()->getResultArray();
             foreach ($rows as $r) {
                 $r['foto_ada'] = ! empty($r['foto']) && is_file(FCPATH . 'uploads/loyalty-realisasi/' . $r['foto']);
@@ -136,10 +135,9 @@ class StockCtrl extends BaseController
         }
         $batch = (new StockVoucherBatchModel())->find($batchId);
         if (! $batch) return redirect()->to('/stock/summary')->with('error', 'Batch tidak ditemukan.');
-        [$from, $to] = $this->period();
+        [$from, $to] = $this->period(); // hanya untuk tautan kembali; kartu stok menampilkan seluruh riwayat
 
-        $all     = (new StockVoucherLogModel())->getByBatch($batchId);
-        $entries = array_filter($all, fn($e) => $e['tanggal'] >= $from && $e['tanggal'] <= $to);
+        $entries = (new StockVoucherLogModel())->getByBatch($batchId);
 
         // Resolusi nama program untuk entri yg referensinya program loyalty
         $progIds = [];
@@ -158,7 +156,7 @@ class StockCtrl extends BaseController
         return view('stock/kartu_voucher', [
             'user'      => $this->currentUser(),
             'batch'     => $batch,
-            'entries'   => array_values($entries),
+            'entries'   => $entries,
             'progNames' => $progNames,
             'from'      => $from,
             'to'        => $to,
