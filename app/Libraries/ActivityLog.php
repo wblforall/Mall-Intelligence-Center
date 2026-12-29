@@ -131,6 +131,7 @@ class ActivityLog
         'app_sync'                      => 'Kiriman ke Aplikasi Lain',
         'integrasi_tautan'              => 'Penautan Akun (Integrasi)',
         'integrasi_akun'                => 'Daftar Akun (Integrasi)',
+        'integrasi_padanan'             => 'Padanan Departemen (Integrasi)',
     ];
 
     // Label ramah-baca untuk sebuah module key; fallback humanize bila tak terdaftar

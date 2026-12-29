@@ -10,7 +10,7 @@ class SkemaIntegrasi
         $p = $db->DBPrefix;
         foreach ([
             "{$p}divisions (id INTEGER PRIMARY KEY, nama TEXT)",
-            "{$p}departments (id INTEGER PRIMARY KEY, name TEXT, division_id INT)",
+            "{$p}departments (id INTEGER PRIMARY KEY, name TEXT, division_id INT, uji INT DEFAULT 0)",
             "{$p}jabatans (id INTEGER PRIMARY KEY, nama TEXT, grade INT, dept_id INT)",
             "{$p}users (id INTEGER PRIMARY KEY, email TEXT, is_active INT DEFAULT 1, role TEXT)",
             "{$p}employees (id INTEGER PRIMARY KEY, nik TEXT, nama TEXT, email TEXT, email_kerja TEXT,
@@ -33,6 +33,8 @@ class SkemaIntegrasi
             "{$p}integrasi_tautan (id INTEGER PRIMARY KEY AUTOINCREMENT, sistem TEXT, akun_id INT, keputusan TEXT, karyawan_id INT, catatan TEXT,
                 tautan_versi INT DEFAULT 0, lepas_dulu INT DEFAULT 0, status TEXT DEFAULT 'menunggu', kode TEXT, alasan TEXT, antre_sejak TEXT, dikirim_pada TEXT,
                 diputuskan_oleh INT, diputuskan_pada TEXT, UNIQUE (sistem, akun_id), UNIQUE (sistem, karyawan_id))",
+            "{$p}integrasi_padanan (id INTEGER PRIMARY KEY AUTOINCREMENT, sistem TEXT, nama_lama TEXT DEFAULT '', cara TEXT, dept_id INT, catatan TEXT,
+                diputuskan_oleh INT, diputuskan_pada TEXT, UNIQUE (sistem, nama_lama))",
             "{$p}activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INT, user_name TEXT, user_role TEXT, action TEXT, module TEXT,
                 target_id TEXT, target_label TEXT, detail TEXT, ip_address TEXT, computer_name TEXT, created_at TEXT)",
         ] as $t) {
