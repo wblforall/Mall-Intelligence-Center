@@ -55,21 +55,32 @@ class BudgetDept extends BaseController
 
         $userId = (int) session()->get('user_id');
         $emp = db_connect()->table('employees e')
-            ->select('e.division_id, j.grade, j.nama AS jabatan')
+            ->select('e.id, e.division_id, j.grade, j.pendukung, j.nama AS jabatan')
             ->join('jabatans j', 'j.id = e.jabatan_id', 'left')
             ->where('e.user_id', $userId)->where('e.status', 'aktif')
             ->get()->getRowArray();
 
         $out = [];
-        if ($emp && str_contains(strtolower((string) $emp['jabatan']), 'general manager')) {
-            $out = $semua;                                          // GM: lintas divisi
-        } elseif ($emp && (int) $emp['grade'] === 3 && ! empty($emp['division_id'])) {
+        $divGm = $emp ? \App\Libraries\OrgTree::divisiGm((int) $emp['id']) : [];
+        if ($emp && $emp['grade'] !== null && (int) $emp['grade'] <= 2 && empty($emp['pendukung'])) {
+            $out = $semua;                                          // Direksi: lintas divisi
+        } elseif ($divGm) {
+            foreach ($semua as $id => $d) {                         // GM: divisi yang dipimpin (termasuk rangkap)
+                if (in_array((int) $d['division_id'], $divGm, true)) $out[$id] = $d;
+            }
+        } elseif ($emp && $emp['grade'] !== null && (int) $emp['grade'] === \App\Libraries\OrgTree::DEPUTY && empty($emp['pendukung']) && ! empty($emp['division_id'])) {
             foreach ($semua as $id => $d) {                         // Deputy: satu divisi
                 if ((int) $d['division_id'] === (int) $emp['division_id']) $out[$id] = $d;
             }
         }
         $sendiri = (int) session()->get('dept_id');
         if ($sendiri && isset($semua[$sendiri])) $out = [$sendiri => $semua[$sendiri]] + $out;
+        // Kepala departemen induk ikut melihat sub-departemennya (mis. Manager E&P → CCD & VM).
+        if ($sendiri && $emp && \App\Libraries\OrgTree::kepalaDeptAdalah($sendiri, (int) $emp['id'])) {
+            foreach (DepartmentModel::subIds($sendiri) as $sub) {
+                if (isset($semua[$sub])) $out[$sub] = $semua[$sub];
+            }
+        }
 
         return $this->_terlihat = $out;
     }

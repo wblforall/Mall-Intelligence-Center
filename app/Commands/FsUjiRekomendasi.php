@@ -25,7 +25,7 @@ class FsUjiRekomendasi extends BaseCommand
     public function run(array $params)
     {
         $db = db_connect();
-        $dept = $db->table('departments')->where('name', 'IT / EDP')->get()->getRowArray();
+        $dept = $db->table('departments')->whereIn('name', ['IT', 'IT / EDP'])->get()->getRowArray();
         $berkas = WRITEPATH . 'flowstore-fixture.json';
         if (! $dept || ! is_file($berkas)) { CLI::error('Dept IT atau fixture tidak ada.'); return EXIT_ERROR; }
         $deptId = (int) $dept['id'];

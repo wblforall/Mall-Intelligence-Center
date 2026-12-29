@@ -1305,7 +1305,7 @@ $prospekLabel = [
 <div class="p-5 text-center text-muted">
     <i class="bi bi-inbox display-4 d-block mb-2 opacity-25"></i>
     Belum ada event.
-    <?php if (in_array($user['role'], ['admin', 'manager'])): ?>
+    <?php if (\App\Libraries\PeranLevel::manajerial((int) ($user['id'] ?? 0), (string) ($user['role'] ?? ''))): ?>
     <div class="mt-2"><a href="<?= base_url('events/create') ?>">Buat event pertama</a></div>
     <?php endif; ?>
 </div>

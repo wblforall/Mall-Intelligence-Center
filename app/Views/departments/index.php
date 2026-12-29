@@ -27,6 +27,9 @@
         <div class="d-flex justify-content-between align-items-start mb-2">
             <div>
                 <h6 class="fw-bold mb-0"><?= esc($d['name']) ?></h6>
+                <?php if (($d['label'] ?? $d['name']) !== $d['name']): ?>
+                <small class="d-block text-secondary"><i class="bi bi-diagram-2 me-1"></i>Bagian dari <?= esc(substr($d['label'], 0, strrpos($d['label'], ' › '))) ?></small>
+                <?php endif; ?>
                 <?php if ($d['description']): ?>
                 <small class="text-muted"><?= esc($d['description']) ?></small>
                 <?php endif; ?>

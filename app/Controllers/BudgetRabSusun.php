@@ -34,7 +34,7 @@ class BudgetRabSusun extends BudgetRab
     private function bolehUbahHeader(array $ev, array $terkunci): bool
     {
         foreach ($ev['_item_ids'] ?? [] as $i) if (isset($terkunci[$i])) return false;    // biaya event sudah di RAB aktif lain
-        if (in_array((string) (session()->get('user_role') ?? ''), ['admin', 'manager'], true)) return true;
+        if (\App\Libraries\PeranLevel::manajerial()) return true;
         return ($ev['approval_status'] ?? '') !== 'approved' && (int) ($ev['created_by'] ?? 0) === (int) session()->get('user_id');
     }
 

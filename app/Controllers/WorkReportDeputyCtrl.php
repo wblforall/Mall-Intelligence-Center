@@ -317,7 +317,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         $emp  = $this->currentEmployee();
         $item = $this->m->find($id);
-        // Flag = state bersama per-program kerja → hanya Deputy GM asli (grade 3) /
+        // Flag = state bersama per-program kerja → hanya Deputy GM asli (grade 4) /
         // admin yang boleh. Manajer divisi (view-only Deputy) tidak boleh flag.
         if (! $item || ! $this->isCurator($emp)) {
             return redirect()->to('/work-report/division')->with('error', 'Hanya Deputy GM yang dapat mem-flag program kerja ke GM.');
@@ -335,7 +335,7 @@ class WorkReportDeputyCtrl extends BaseController
         // Notifikasi ke GM saat program kerja dinaikkan ke radar beliau
         if ($flagged) {
             \App\Libraries\Notify::send(
-                \App\Libraries\OrgRecipients::gm(), (int) $uid, 'work_report', 'flag',
+                \App\Libraries\OrgRecipients::gm((int) $item['divisi_id']), (int) $uid, 'work_report', 'flag',
                 'Program kerja diangkat ke Anda: ' . $item['judul'],
                 ($emp['nama'] ?? 'Deputy') . ' menandai program ini untuk perhatian GM.',
                 'work_initiative', $id, 'work-report/gm#initiative-' . $id
@@ -423,7 +423,7 @@ class WorkReportDeputyCtrl extends BaseController
 
         // Notifikasi balasan Deputy ke GM
         \App\Libraries\Notify::send(
-            \App\Libraries\OrgRecipients::gm(), (int) session()->get('user_id'), 'work_report', 'comment',
+            \App\Libraries\OrgRecipients::gm((int) $item['divisi_id']), (int) session()->get('user_id'), 'work_report', 'comment',
             ($emp['nama'] ?? 'Deputy') . ' membalas catatan Anda: ' . $item['judul'],
             mb_substr($body, 0, 200), 'work_initiative', $id, 'work-report/gm#initiative-' . $id
         );
@@ -504,7 +504,7 @@ class WorkReportDeputyCtrl extends BaseController
                 d.name AS dept_name,
                 COALESCE(dv_direct.id, dv_dept.id) AS divisi_id,
                 COALESCE(dv_direct.nama, dv_dept.nama) AS divisi_name,
-                j.grade, j.nama AS jabatan_nama')
+                j.grade, j.pendukung, j.nama AS jabatan_nama')
             ->join('departments d', 'd.id = employees.dept_id', 'left')
             ->join('divisions dv_dept', 'dv_dept.id = d.division_id', 'left')
             ->join('divisions dv_direct', 'dv_direct.id = employees.division_id', 'left')
@@ -513,11 +513,11 @@ class WorkReportDeputyCtrl extends BaseController
             ->get()->getRowArray();
     }
 
-    // View se-divisi + komentar: Deputy GM (grade 3) ATAU manajer divisi (punya
+    // View se-divisi + komentar: Deputy GM (grade 4) ATAU manajer divisi (punya
     // divisi, tanpa dept).
     private function isDeputy(?array $emp): bool
     {
-        // Sekretaris GM/CFO (grade 3) dikecualikan — lihat WorkInitiativeModel::deputy().
+        // Sekretaris GM/CFO (jabatan pendukung) dikecualikan — lihat WorkInitiativeModel::deputy().
         return WorkInitiativeModel::deputy($emp);
     }
 
@@ -529,7 +529,7 @@ class WorkReportDeputyCtrl extends BaseController
         return $emp && ! empty($emp['divisi_id']) && (int) $item['divisi_id'] === (int) $emp['divisi_id'];
     }
 
-    // Kurator (boleh flag ke GM): HANYA Deputy GM asli (grade 3). Manajer divisi
+    // Kurator (boleh flag ke GM): HANYA Deputy GM asli (grade 4). Manajer divisi
     // view-only tidak mengubah flag karena flag = state bersama per-program kerja.
     private function isCurator(?array $emp): bool
     {

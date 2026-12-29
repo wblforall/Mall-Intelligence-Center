@@ -89,16 +89,20 @@ class BudgetRab extends BudgetDept
         return RabSusun::snapshot(...[...$this->kumpul($dept, $mulai, $selesai), $mulai, $selesai]);
     }
 
-    /** Nama & jabatan penanda tangan: Manager dept → Deputy GM divisinya → GM. */
+    /** Nama & jabatan penanda tangan: Kepala dept → Deputy GM di jalur atasnya → GM jalurnya (OrgTree). */
     private function penandaTangan(array $dept): array
     {
-        $q = fn (string $where, array $p) => db_connect()->query(
-            "SELECT e.nama, j.nama AS jabatan FROM employees e JOIN jabatans j ON j.id = e.jabatan_id
-              WHERE e.status = 'aktif' AND $where ORDER BY j.grade, e.id LIMIT 1", $p)->getRowArray();
+        $id   = (int) $dept['id'];
+        $pick = fn (?array $e, string $kosong) => $e ? ['nama' => $e['nama'], 'jabatan' => $e['jabatan_nama']] : ['nama' => '', 'jabatan' => $kosong];
+        $kepala = \App\Libraries\OrgTree::kepalaDept($id)[0] ?? null;
+        $deputy = \App\Libraries\OrgTree::untukDept($id, \App\Libraries\OrgTree::DEPUTY);
+        $gm     = \App\Libraries\OrgTree::untukDept($id, \App\Libraries\OrgTree::GM);
+        if ($kepala && $deputy && (int) $deputy['id'] === (int) $kepala['id']) $deputy = null;
+        if ($kepala && $gm && (int) $gm['id'] === (int) $kepala['id']) $kepala = null;   // kursi kepala kosong sampai GM
         return [
-            'Diajukan oleh'  => $q("e.dept_id = ? AND j.nama LIKE 'Manager%'", [(int) $dept['id']]) ?? ['nama' => '', 'jabatan' => 'Manager ' . $dept['name']],
-            'Diketahui oleh' => $q("j.grade = 3 AND e.division_id = ?", [(int) ($dept['division_id'] ?? 0)]) ?? ['nama' => '', 'jabatan' => 'Deputy GM'],
-            'Disetujui oleh' => $q("LOWER(j.nama) LIKE '%general manager%'", []) ?? ['nama' => '', 'jabatan' => 'General Manager'],
+            'Diajukan oleh'  => $pick($kepala, 'Kepala ' . $dept['name']),
+            'Diketahui oleh' => $pick($deputy, 'Deputy GM'),
+            'Disetujui oleh' => $pick($gm, 'General Manager'),
         ];
     }
 

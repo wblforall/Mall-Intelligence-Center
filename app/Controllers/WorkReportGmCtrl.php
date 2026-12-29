@@ -34,8 +34,9 @@ class WorkReportGmCtrl extends BaseController
         // bisa dilihat GM — tidak hilang diam-diam dari laporan.
         $deputyDivs = $this->m->divisionsWithDeputy();
         $scope      = $this->request->getGet('tab') === 'archived' ? 'archived' : 'active';
-        $items      = $this->m->forGm($deputyDivs, $scope);
-        $scopeCounts = $this->m->scopeCountsForGm($deputyDivs);
+        $gmDivs     = $this->isAdmin() ? null : \App\Libraries\OrgTree::divisiGm((int) $emp['id']); // GM: divisi yang dipimpin saja
+        $items      = $this->m->forGm($deputyDivs, $scope, $gmDivs);
+        $scopeCounts = $this->m->scopeCountsForGm($deputyDivs, $gmDivs);
 
         // Kelompokkan per divisi → per dept (program level divisi paling atas)
         $byDivisi = [];
@@ -127,6 +128,9 @@ class WorkReportGmCtrl extends BaseController
         if (! $emp || ! $this->isGm($emp) || ! $item) {
             return redirect()->to('/work-report/gm')->with('error', 'Akses ditolak.');
         }
+        if (! $this->isAdmin() && ! empty($item['divisi_id']) && ! in_array((int) $item['divisi_id'], \App\Libraries\OrgTree::divisiGm((int) $emp['id']), true)) {
+            return redirect()->to('/work-report/gm')->with('error', 'Program kerja ini di luar divisi Anda.');
+        }
 
         $body = trim($this->request->getPost('body') ?? '');
         if ($body === '') return redirect()->to('/work-report/gm')->with('error', 'Catatan tidak boleh kosong.');
@@ -144,7 +148,9 @@ class WorkReportGmCtrl extends BaseController
         // catatan diteruskan ke Dept Head pemilik program kerja agar tak hilang.
         // Tautan mengikuti penerima: Dept Head tidak punya akses ke halaman Divisi,
         // jadi diarahkan ke detail program kerjanya (catatan GM tampil di sana).
-        $penerimaCatatan = \App\Libraries\OrgRecipients::deputy((int) $item['divisi_id']);
+        // Deputy di jalur dept program kerja (satu divisi bisa punya beberapa Deputy); tanpa dept → semua Deputy divisi.
+        $depJalur        = ! empty($item['dept_id']) ? \App\Libraries\OrgTree::untukDept((int) $item['dept_id'], \App\Libraries\OrgTree::DEPUTY) : null;
+        $penerimaCatatan = $depJalur ? \App\Libraries\OrgTree::userIds([$depJalur]) : \App\Libraries\OrgRecipients::deputy((int) $item['divisi_id']);
         $tautan          = 'work-report/division#initiative-' . $id;
         if (! $penerimaCatatan) {
             $penerimaCatatan = \App\Libraries\OrgRecipients::deptHead((int) $item['dept_id']);
@@ -167,7 +173,7 @@ class WorkReportGmCtrl extends BaseController
         if (! $uid) return null;
         return \Config\Database::connect()
             ->table('employees')
-            ->select('employees.*, j.grade, j.nama AS jabatan_nama')
+            ->select('employees.*, j.grade, j.pendukung, j.nama AS jabatan_nama')
             ->join('jabatans j', 'j.id = employees.jabatan_id', 'left')
             ->where('employees.user_id', $uid)
             ->get()->getRowArray();
@@ -175,6 +181,6 @@ class WorkReportGmCtrl extends BaseController
 
     private function isGm(array $emp): bool
     {
-        return str_contains(strtolower($emp['jabatan_nama'] ?? ''), 'general manager');
+        return \App\Libraries\OrgTree::adalahGm($emp); // grade 3 atau merangkap kursi GM (Struktur 2027)
     }
 }

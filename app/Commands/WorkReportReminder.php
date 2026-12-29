@@ -29,10 +29,10 @@ class WorkReportReminder extends BaseCommand
                 SELECT u2.id FROM users u2
                 INNER JOIN employees e2 ON e2.user_id = u2.id
                 INNER JOIN jabatans j2 ON j2.id = e2.jabatan_id
-                WHERE e2.dept_id = wi.dept_id AND e2.status = "aktif" AND j2.grade = (
+                WHERE e2.dept_id = wi.dept_id AND e2.status = "aktif" AND j2.pendukung = 0 AND j2.grade = (
                     SELECT MIN(j3.grade) FROM employees e3
                     INNER JOIN jabatans j3 ON j3.id = e3.jabatan_id
-                    WHERE e3.dept_id = wi.dept_id AND e3.status = "aktif" AND j3.grade >= 5
+                    WHERE e3.dept_id = wi.dept_id AND e3.status = "aktif" AND j3.pendukung = 0 AND j3.grade >= 4
                 )
                 LIMIT 1
             )', 'left')

@@ -12,6 +12,10 @@ class Departments extends BaseController
     public function index()
     {
         $depts = (new DepartmentModel())->getAllWithMenuCount();
+        $label = DepartmentModel::labelPenuh();
+        foreach ($depts as &$d) { $d['label'] = $label[(int) $d['id']] ?? $d['name']; }
+        unset($d);
+        usort($depts, fn($a, $b) => strcasecmp($a['label'], $b['label']));   // sub-departemen tepat di bawah induknya
         return view('departments/index', [
             'user'       => $this->currentUser(),
             'depts'      => $depts,
@@ -44,9 +48,17 @@ class Departments extends BaseController
             return redirect()->to('/departments')->with('error', 'Departemen tidak ditemukan.');
         }
 
+        // Pilihan induk: semua departemen kecuali dirinya & turunannya (cegah lingkaran).
+        $larang = array_merge([$id], DepartmentModel::subIds($id));
+        $pilihanInduk = [];
+        foreach (DepartmentModel::labelPenuh() as $did => $lbl) {
+            if (! in_array($did, $larang, true)) $pilihanInduk[$did] = $lbl;
+        }
+        asort($pilihanInduk, SORT_NATURAL | SORT_FLAG_CASE);
         return view('departments/edit', [
             'user'          => $this->currentUser(),
             'dept'          => $dept,
+            'pilihanInduk'  => $pilihanInduk,
             'menuLabels'    => SectionConfig::MENU_LABELS,
             'sectionLabels' => SectionConfig::SECTION_LABELS,
         ]);
@@ -66,7 +78,15 @@ class Departments extends BaseController
             'description'  => $this->request->getPost('description'),
             'is_outsource' => $this->request->getPost('is_outsource') ? 1 : 0,
         ];
+        if (db_connect()->fieldExists('induk_id', 'departments')) {
+            $induk = (int) $this->request->getPost('induk_id');
+            if ($induk === $id || in_array($induk, DepartmentModel::subIds($id), true) || ($induk && ! $deptModel->find($induk))) {
+                return redirect()->back()->withInput()->with('error', 'Induk departemen tidak valid (tidak boleh dirinya sendiri atau sub-departemennya).');
+            }
+            $deptData['induk_id'] = $induk ?: null;
+        }
         $deptModel->update($id, $deptData);
+        DepartmentModel::resetCache();
         ActivityLog::captureAfter($deptData);
 
         // Save menu access

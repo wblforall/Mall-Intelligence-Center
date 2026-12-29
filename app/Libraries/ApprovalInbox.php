@@ -321,9 +321,9 @@ class ApprovalInbox
             // saja TIDAK cukup: desainer yang hanya boleh mengunggah materi
             // akan melihat item yang tak bisa ia putuskan, dan item itu tak
             // akan pernah hilang dari kotaknya.
-            'can_creative'            => $isAdmin || in_array($u['role'] ?? '', ['admin', 'manager'], true)
+            'can_creative'            => $isAdmin || PeranLevel::manajerial((int) ($u['id'] ?? 0), (string) ($u['role'] ?? ''))
                                          || $canApprove('creative_main'),
-            'can_creative_event'      => $isAdmin || in_array($u['role'] ?? '', ['admin', 'manager'], true)
+            'can_creative_event'      => $isAdmin || PeranLevel::manajerial((int) ($u['id'] ?? 0), (string) ($u['role'] ?? ''))
                                          || $canApprove('creative'),
         ]);
     }

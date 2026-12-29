@@ -50,7 +50,7 @@ class WorkInitiativeModel extends Model
     // Semua inisiatif yang bisa dilihat oleh Dept Head:
     // 1. Inisiatif milik dept sendiri (dept_id = X, assigned_to_dept_id IS NULL)
     // 2. Inisiatif yang di-assign Deputy ke dept ini (assigned_to_dept_id = X)
-    public function forDeptHead(int $deptId, string $scope = 'active'): array
+    public function forDeptHead(int|array $deptId, string $scope = 'active'): array
     {
         $b = $this->select('work_initiatives.*, d.name AS dept_name, dv.nama AS divisi_name,
                 e.nama AS pic_name,
@@ -72,8 +72,8 @@ class WorkInitiativeModel extends Model
                 'u_latest.id = (SELECT id FROM work_initiative_updates WHERE initiative_id = work_initiatives.id ORDER BY created_at DESC LIMIT 1)',
                 'left')
             ->groupStart()
-                ->where('work_initiatives.dept_id', $deptId)
-                ->orWhere('work_initiatives.assigned_to_dept_id', $deptId)
+                ->whereIn('work_initiatives.dept_id', (array) $deptId)
+                ->orWhereIn('work_initiatives.assigned_to_dept_id', (array) $deptId)
             ->groupEnd()
             ->orderBy('work_initiatives.created_at', 'DESC');
 
@@ -115,7 +115,7 @@ class WorkInitiativeModel extends Model
     // Untuk GM: program kerja yang di-flag Deputy, ATAU (Opsi C) program kerja dari
     // divisi yang TIDAK punya Deputy GM → otomatis tampil tanpa perlu di-flag.
     // $deputyDivisionIds = daftar id divisi yang punya Deputy efektif (dihitung di controller).
-    public function forGm(array $deputyDivisionIds = [], string $scope = 'active'): array
+    public function forGm(array $deputyDivisionIds = [], string $scope = 'active', ?array $gmDivisionIds = null): array
     {
         $b = $this->select('work_initiatives.*, d.name AS dept_name, dv.nama AS divisi_name,
                 e.nama AS pic_name,
@@ -142,7 +142,7 @@ class WorkInitiativeModel extends Model
             ->join('work_initiative_updates u_latest',
                 'u_latest.id = (SELECT id FROM work_initiative_updates WHERE initiative_id = work_initiatives.id ORDER BY created_at DESC LIMIT 1)',
                 'left');
-        $this->gmVisibility($b, $deputyDivisionIds);
+        $this->gmVisibility($b, $deputyDivisionIds, $gmDivisionIds);
         $this->applyScope($b, $scope);
 
         return $b->orderBy('dv.nama')
@@ -154,8 +154,14 @@ class WorkInitiativeModel extends Model
     // Filter tampilan GM: yang di-flag ATAU dari divisi tanpa Deputy. Bila TIDAK ada
     // satupun divisi ber-Deputy, seluruh program kerja tampil (semua = tanpa Deputy).
     // Builder harus sudah punya join work_initiative_flags dengan alias f.
-    private function gmVisibility($builder, array $deputyDivisionIds): void
+    // $gmDivisionIds (Struktur 2027): GM hanya melihat divisi yang dipimpinnya; null = semua (admin).
+    private function gmVisibility($builder, array $deputyDivisionIds, ?array $gmDivisionIds = null): void
     {
+        if ($gmDivisionIds !== null) {
+            // Program tanpa divisi tetap tampil (sama seperti cabang "divisi tanpa Deputy" di bawah).
+            $ids = implode(',', array_map('intval', $gmDivisionIds ?: [0]));
+            $builder->where("(work_initiatives.divisi_id IS NULL OR work_initiatives.divisi_id IN ($ids))");
+        }
         if (! empty($deputyDivisionIds)) {
             $ids = implode(',', array_map('intval', $deputyDivisionIds));
             $builder->groupStart()
@@ -165,7 +171,7 @@ class WorkInitiativeModel extends Model
         }
     }
 
-    /** Kata kunci nama jabatan sekretaris (grade 3 tapi BUKAN Deputy) — keputusan user 4 Des 2026. */
+    /** Kata kunci nama jabatan sekretaris (jabatan pendukung, BUKAN Deputy) — keputusan user 4 Des 2026. */
     public const KATA_SEKRETARIS = ['sekretaris', 'secretary'];
 
     /** Jabatan sekretaris (mis. "Sekretaris GM", "Sekretaris CFO")? Dikenali dari nama, bukan orang. */
@@ -182,25 +188,26 @@ class WorkInitiativeModel extends Model
      * Peran Progress Report untuk satu karyawan (baris currentEmployee():
      * grade, jabatan_nama/jabatan, dept_id, divisi_id).
      *
-     * deputyGm  = Deputy GM asli: grade 3 dan bukan sekretaris → boleh Flag ke GM.
+     * deputyGm  = Deputy GM asli: grade 4 (Struktur 2027) dan bukan pendukung/sekretaris → boleh Flag ke GM.
      * deputy    = view se-divisi + komentar: Deputy GM ATAU manajer divisi
      *             (punya divisi, tanpa dept). Sekretaris GM/CFO DIKECUALIKAN
-     *             sepenuhnya meski grade 3.
+     *             sepenuhnya (jabatan pendukung).
      */
     public static function deputyGm(?array $emp): bool
     {
-        if (! $emp || self::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) return false;
-        return (int) ($emp['grade'] ?? 99) === 3;
+        if (! $emp || ! empty($emp['pendukung']) || self::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) return false;
+        return (int) ($emp['grade'] ?? 99) === \App\Libraries\OrgTree::DEPUTY;
     }
 
     public static function deputy(?array $emp): bool
     {
-        if (! $emp || self::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) return false;
+        if (! $emp || ! empty($emp['pendukung']) || self::jabatanSekretaris($emp['jabatan_nama'] ?? $emp['jabatan'] ?? null)) return false;
         if (self::deputyGm($emp)) return true;
-        return empty($emp['dept_id']) && ! empty($emp['divisi_id']);
+        // Manajer tingkat divisi (punya divisi, tanpa dept) — GM/Direksi (grade <= 3) tidak termasuk.
+        return empty($emp['dept_id']) && ! empty($emp['divisi_id']) && (int) ($emp['grade'] ?? 99) > \App\Libraries\OrgTree::GM;
     }
 
-    // Daftar id divisi yang punya Deputy GM efektif (karyawan aktif grade-3 + akun aktif,
+    // Daftar id divisi yang punya Deputy GM efektif (karyawan aktif grade-4 + akun aktif,
     // bukan sekretaris).
     public function divisionsWithDeputy(): array
     {
@@ -210,7 +217,8 @@ class WorkInitiativeModel extends Model
             ->join('departments d', 'd.id = e.dept_id', 'left')
             ->join('users u', 'u.id = e.user_id', 'inner')
             ->where('e.status', 'aktif')
-            ->where('j.grade', 3)
+            ->where('j.grade', \App\Libraries\OrgTree::DEPUTY)
+            ->where('j.pendukung', 0)
             ->notLike('LOWER(j.nama)', 'sekretaris')
             ->notLike('LOWER(j.nama)', 'secretary')
             ->where('u.is_active', 1)
@@ -220,7 +228,7 @@ class WorkInitiativeModel extends Model
     }
 
     // Semua inisiatif aktif (untuk Admin — lintas dept & divisi)
-    public function forAdmin(?int $divisiId = null, ?int $deptId = null, string $scope = 'active'): array
+    public function forAdmin(?int $divisiId = null, int|array|null $deptId = null, string $scope = 'active'): array
     {
         $q = $this->select('work_initiatives.*, d.name AS dept_name, dv.nama AS divisi_name,
                 e.nama AS pic_name, cb.nama AS created_by_name,
@@ -252,13 +260,13 @@ class WorkInitiativeModel extends Model
 
     // Filter divisi/dept yang konsisten dengan daftar Dept Head: program yang
     // di-assign ke sebuah dept (assigned_to_dept_id) ikut terhitung milik dept itu.
-    private function orgFilter($builder, ?int $divisiId, ?int $deptId): void
+    private function orgFilter($builder, ?int $divisiId, int|array|null $deptId): void
     {
         if ($divisiId) $builder->where('work_initiatives.divisi_id', $divisiId);
         if ($deptId) {
             $builder->groupStart()
-                ->where('work_initiatives.dept_id', $deptId)
-                ->orWhere('work_initiatives.assigned_to_dept_id', $deptId)
+                ->whereIn('work_initiatives.dept_id', (array) $deptId)
+                ->orWhereIn('work_initiatives.assigned_to_dept_id', (array) $deptId)
             ->groupEnd();
         }
     }
@@ -286,11 +294,11 @@ class WorkInitiativeModel extends Model
         return $counts;
     }
 
-    public function scopeCountsForDeptHead(int $deptId): array
+    public function scopeCountsForDeptHead(int|array $deptId): array
     {
         return $this->scopeCountsWhere(fn($b) => $b->groupStart()
-            ->where('work_initiatives.dept_id', $deptId)
-            ->orWhere('work_initiatives.assigned_to_dept_id', $deptId)
+            ->whereIn('work_initiatives.dept_id', (array) $deptId)
+            ->orWhereIn('work_initiatives.assigned_to_dept_id', (array) $deptId)
         ->groupEnd());
     }
 
@@ -304,18 +312,18 @@ class WorkInitiativeModel extends Model
         return $this->scopeCountsWhere(fn($b) => $this->orgFilter($b, $divisiId, $deptId));
     }
 
-    public function scopeCountsForGm(array $deputyDivisionIds): array
+    public function scopeCountsForGm(array $deputyDivisionIds, ?array $gmDivisionIds = null): array
     {
-        return $this->scopeCountsWhere(function ($b) use ($deputyDivisionIds) {
+        return $this->scopeCountsWhere(function ($b) use ($deputyDivisionIds, $gmDivisionIds) {
             $b->join('work_initiative_flags f', 'f.initiative_id = work_initiatives.id AND f.is_active = 1', 'left');
-            $this->gmVisibility($b, $deputyDivisionIds);
+            $this->gmVisibility($b, $deputyDivisionIds, $gmDivisionIds);
         });
     }
 
     // ── Tren update mingguan untuk dashboard ─────────────────────────────
     // Scope 'active' diterapkan pada PROGRAM-nya (exclude arsip manual & auto)
     // agar chart konsisten dengan KPI tiles yang juga ber-scope aktif.
-    public function weeklyUpdateTrend(?int $divisiId, ?int $deptId, string $since): array
+    public function weeklyUpdateTrend(?int $divisiId, int|array|null $deptId, string $since): array
     {
         $b = $this->db->table('work_initiative_updates u')
             ->select('YEARWEEK(u.created_at, 1) AS yw, u.status, COUNT(*) AS c')

@@ -66,7 +66,7 @@ $resign = count(array_filter($employees, fn($e) => $e['status'] === 'resign'));
         <select id="filterDept" class="form-select form-select-sm" style="min-width:140px">
             <option value="">Semua Dept</option>
             <?php foreach ($departments as $d): ?>
-            <option value="<?= esc($d['name']) ?>"><?= esc($d['name']) ?></option>
+            <option value="<?= esc($d['name']) ?>"><?= esc($d['label'] ?? $d['name']) ?></option>
             <?php endforeach; ?>
         </select>
     </div>
@@ -119,7 +119,7 @@ $resign = count(array_filter($employees, fn($e) => $e['status'] === 'resign'));
     </td>
     <td class="fw-semibold cardify-title"><?= esc($e['nama']) ?></td>
     <td class="small text-muted" data-label="NIK"><?= esc($e['nik'] ?? '—') ?></td>
-    <td class="small" data-label="Departemen"><?= esc($e['dept_name'] ?? '—') ?></td>
+    <td class="small" data-label="Departemen"><?= esc(\App\Models\DepartmentModel::label(isset($e['dept_id']) ? (int) $e['dept_id'] : null, $e['dept_name'] ?? '—') ?: '—') ?></td>
     <td class="small" data-label="Jabatan"><?= esc($e['jabatan'] ?? '—') ?></td>
     <td class="small text-muted" data-label="Masa Kerja"><?= $e['masa_kerja'] ?></td>
     <td class="text-center" data-label="Status">
@@ -178,7 +178,7 @@ $resign = count(array_filter($employees, fn($e) => $e['status'] === 'resign'));
             <select name="dept_id" id="addDeptId" class="form-select" onchange="onDeptChange('addDeptId','addDivId','addJabatanId')">
                 <option value="">— Pilih Dept —</option>
                 <?php foreach ($departments as $d): ?>
-                <option value="<?= $d['id'] ?>" data-division-id="<?= $d['division_id'] ?? '' ?>"><?= esc($d['name']) ?></option>
+                <option value="<?= $d['id'] ?>" data-division-id="<?= $d['division_id'] ?? '' ?>"><?= esc($d['label'] ?? $d['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

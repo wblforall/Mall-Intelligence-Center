@@ -57,6 +57,10 @@ $routes->group('api', function ($routes) {
     // Verifikasi password copot (copot.ps1): bandingkan hash ke password
     // copot terkini di dashboard. Butuh token perangkat (Bearer).
     $routes->post('ai-monitor/verify-copot', 'Api\AiMonitorController::verifyCopot');
+
+    // Integrasi baca-saja data karyawan untuk sistem lain (OpsJobs). Pengaman HMAC +
+    // IP izin + HTTPS + nonce ada di dalam controller; mati bila kunci .env kosong.
+    $routes->get('integrasi/karyawan', 'Api\IntegrasiKaryawanController::index');
 });
 
 // Auth

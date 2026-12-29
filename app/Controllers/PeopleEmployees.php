@@ -36,7 +36,7 @@ class PeopleEmployees extends BaseController
             'user'        => $this->currentUser(),
             'employees'   => $employees,
             'departments' => (new DepartmentModel())->selectable(),
-            'divisions'   => (new DivisionModel())->orderBy('nama')->findAll(),
+            'divisions'   => (new DivisionModel())->aktif(array_column($employees, 'division_id')),
             'jabatanMap'  => (new JabatanModel())->getAllAsMap(),
             'allEmployees'=> $employees,
         ]);
@@ -692,7 +692,7 @@ class PeopleEmployees extends BaseController
             'trainings'         => (new TrainingProgramModel())->getByEmployee($id),
             'employeeTrainings' => (new EmployeeTrainingModel())->getByEmployee($id),
             'departments'       => $departments,
-            'divisions'         => (new DivisionModel())->orderBy('nama')->findAll(),
+            'divisions'         => (new DivisionModel())->aktif([(int) ($employee['division_id'] ?? 0)]),
             'jabatanMap'        => (new JabatanModel())->getAllAsMap(),
             'allEmployees'      => $allEmployees,
             'currentDivisionId' => $currentDivisionId,
@@ -920,8 +920,15 @@ class PeopleEmployees extends BaseController
             'foto'          => $fotoName,
             'catatan'       => trim($post['catatan'] ?? '') ?: null,
         ] + $this->profileData($post);
+        // Struktur 2027: jabatan menentukan departemen & divisi (bila jabatannya punya dept).
+        if (! empty($jab['dept_id'])) {
+            $employeeData['dept_id']     = (int) $jab['dept_id'];
+            $employeeData['division_id'] = $jab['division_id'] ?? (db_connect()->table('departments')->select('division_id')
+                ->where('id', (int) $jab['dept_id'])->get()->getRowArray()['division_id'] ?? $employeeData['division_id']);
+        }
         $model->update($id, $employeeData);
         ActivityLog::captureAfter($employeeData);
+        $this->sinkronDeptAkun($id, $employee['dept_id'] ?? null);
 
         ActivityLog::write('update', 'employee', (string)$id, trim($post['nama'] ?? ''));
 
@@ -1033,13 +1040,36 @@ class PeopleEmployees extends BaseController
         ]);
 
         // Sync jabatan & dept di tabel employees
+        $deptLama = (new EmployeeModel())->find($id)['dept_id'] ?? null;
         (new EmployeeModel())->update($id, [
             'jabatan' => trim($post['jabatan']),
             'dept_id' => $post['dept_id'] ?: null,
         ]);
 
+        $this->sinkronDeptAkun($id, $deptLama);
         ActivityLog::write('create', 'employee_position', (string)$id, trim($post['jabatan']));
         return redirect()->to('/people/employees/' . $id . '#positions')->with('success', 'Riwayat jabatan ditambahkan.');
+    }
+
+    /**
+     * Departemen akun (users.department_id — dasar hak menu per dept) mengikuti
+     * departemen karyawannya. Sebelumnya hanya diisi saat akun dibuat, sehingga
+     * orang yang pindah dept tetap memegang menu dept lamanya.
+     * Hanya bila departemen karyawan BERUBAH pada penyimpanan ini — departemen akun
+     * yang sengaja dibedakan admin di menu Users tidak tertimpa oleh edit biasa.
+     */
+    private function sinkronDeptAkun(int $empId, $deptLama): void
+    {
+        $db  = db_connect();
+        $emp = $db->table('employees')->select('user_id, dept_id')->where('id', $empId)->get()->getRowArray();
+        if (! $emp || empty($emp['user_id']) || empty($emp['dept_id'])) return;
+        if ((int) $deptLama === (int) $emp['dept_id']) return;
+        $u = $db->table('users')->select('department_id')->where('id', (int) $emp['user_id'])->get()->getRowArray();
+        if ($u && (int) $u['department_id'] !== (int) $emp['dept_id']) {
+            $db->table('users')->where('id', (int) $emp['user_id'])
+                ->update(['department_id' => (int) $emp['dept_id'], 'perms_changed_at' => date('Y-m-d H:i:s')]);
+            ActivityLog::write('update', 'user', (string) $emp['user_id'], 'Departemen akun mengikuti data karyawan', ['dept_id' => (int) $emp['dept_id']]);
+        }
     }
 
     public function deletePosition(int $id, int $pid)

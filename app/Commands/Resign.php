@@ -30,34 +30,50 @@ class Resign extends BaseCommand
     protected $group       = 'MIC';
     protected $name        = 'mic:resign';
     protected $description = 'Nonaktifkan akun + tandai karyawan resign + antrekan pencabutan akses aplikasi lain.';
-    protected $usage       = 'mic:resign <email> [--ya] [--oleh <email pelaku>]';
+    protected $usage       = 'mic:resign <email> [--ya] [--oleh <email pelaku>]  |  mic:resign --karyawan <id> [--ya] [--oleh <email>]';
     protected $arguments   = ['email' => 'Email akun MIC karyawan yang resign'];
     protected $options     = [
         '--ya'   => 'Jalankan sungguhan (tanpa ini hanya menampilkan)',
         '--oleh' => 'Email akun MIC yang bertanggung jawab (untuk Activity Log)',
+        '--karyawan' => 'ID karyawan, untuk karyawan yang tidak punya akun (email tidak perlu)',
     ];
 
     public function run(array $params)
     {
         $email = strtolower(trim((string) ($params[0] ?? '')));
-        if ($email === '') {
-            CLI::error('Sebutkan email akunnya.');
-            return EXIT_ERROR;
+        $idKar = (int) CLI::getOption('karyawan');
+        $db    = db_connect();
+
+        if ($idKar > 0) {
+            // Karyawan tanpa akun (mis. staf lapangan): cukup tandai resign + antre pencabutan.
+            $emp = $db->table('employees')->where('id', $idKar)->get()->getRowArray();
+            if (! $emp) {
+                CLI::error("Tidak ada karyawan #{$idKar}.");
+                return EXIT_ERROR;
+            }
+            $u = ! empty($emp['user_id']) ? $db->table('users')->where('id', $emp['user_id'])->get()->getRowArray() : null;
+            if ($u && ($u['role'] ?? '') === 'admin') {
+                CLI::error('Akun admin tidak diproses lewat perintah ini.');
+                return EXIT_ERROR;
+            }
+        } else {
+            if ($email === '') {
+                CLI::error('Sebutkan email akunnya, atau --karyawan <id> untuk karyawan tanpa akun.');
+                return EXIT_ERROR;
+            }
+            $u = $db->table('users')->where('LOWER(email)', $email)->get()->getRowArray();
+            if (! $u) {
+                CLI::error("Tidak ada akun dengan email {$email}.");
+                return EXIT_ERROR;
+            }
+            if (($u['role'] ?? '') === 'admin') {
+                CLI::error('Akun admin tidak diproses lewat perintah ini.');
+                return EXIT_ERROR;
+            }
+            $emp = $db->table('employees')->where('user_id', $u['id'])->get()->getRowArray();
         }
 
-        $db = db_connect();
-        $u  = $db->table('users')->where('LOWER(email)', $email)->get()->getRowArray();
-        if (! $u) {
-            CLI::error("Tidak ada akun dengan email {$email}.");
-            return EXIT_ERROR;
-        }
-        if (($u['role'] ?? '') === 'admin') {
-            CLI::error('Akun admin tidak diproses lewat perintah ini.');
-            return EXIT_ERROR;
-        }
-        $emp = $db->table('employees')->where('user_id', $u['id'])->get()->getRowArray();
-
-        CLI::write("Akun     : #{$u['id']} {$u['name']} ({$u['email']}) — " . ($u['is_active'] ? 'aktif' : 'sudah nonaktif'));
+        CLI::write('Akun     : ' . ($u ? "#{$u['id']} {$u['name']} ({$u['email']}) — " . ($u['is_active'] ? 'aktif' : 'sudah nonaktif') : '(tidak punya akun)'));
         CLI::write('Karyawan : ' . ($emp ? "#{$emp['id']} {$emp['nama']} — status {$emp['status']}" : '(tidak tertaut data karyawan)'));
 
         if (! CLI::getOption('ya')) {
@@ -76,7 +92,7 @@ class Resign extends BaseCommand
         }
 
         $now = date('Y-m-d H:i:s');
-        if ($u['is_active']) {
+        if ($u && $u['is_active']) {
             $db->table('users')->where('id', $u['id'])->update(['is_active' => 0, 'perms_changed_at' => $now]);
             ActivityLog::captureBefore(['is_active' => 'Aktif']);
             ActivityLog::captureAfter(['is_active' => 'Nonaktif']);

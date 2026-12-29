@@ -12,16 +12,29 @@ class PeopleOrgChart extends BaseController
         if (! $this->canViewMenu('people_dev') && ! $this->canViewMenu('hr_main')) return redirect()->to('/events')->with('error', 'Akses ditolak.');
         $db = db_connect();
 
-        $divisions = (new DivisionModel())->orderBy('nama')->findAll();
+        $divisions = (new DivisionModel())->aktif();
+        // Data uji (akun uji devmic) tidak digambar di bagan.
+        $adaUji = fn(string $tabel) => $db->fieldExists('uji', $tabel);
         $depts     = (new DepartmentModel())->selectable();
+        if ($adaUji('departments')) $depts = array_values(array_filter($depts, fn($d) => empty($d['uji'])));
+        // Dept outsource (mis. Security) tetap digambar bila ada jabatan internal di dalamnya (Chief Security).
+        $adaIds = array_map('intval', array_column($depts, 'id'));
+        foreach ($db->query('SELECT DISTINCT d.* FROM departments d JOIN jabatans j ON j.dept_id = d.id'
+            . ($adaUji('departments') ? ' WHERE d.uji = 0' : ''))->getResultArray() as $d) {
+            if (! in_array((int) $d['id'], $adaIds, true)) $depts[] = $d;
+        }
 
-        $jabatans  = $db->table('jabatans')
+        $qJab = $db->table('jabatans');
+        if ($adaUji('jabatans')) $qJab->where('uji', 0);
+        $jabatans  = $qJab
             ->orderBy('grade')->orderBy('nama')
             ->get()->getResultArray();
 
-        $employees = $db->table('employees')
+        $qEmp = $db->table('employees')
             ->select('id, nama, jabatan_id, dept_id, foto')
-            ->where('status', 'aktif')
+            ->where('status', 'aktif');
+        if ($adaUji('employees')) $qEmp->where('uji', 0);
+        $employees = $qEmp
             ->orderBy('nama')
             ->get()->getResultArray();
 
@@ -38,8 +51,15 @@ class PeopleOrgChart extends BaseController
         $divJabs  = []; // division_id only
         $deptJabs = []; // dept_id only
 
+        $empById = array_column($employees, null, 'id');
         foreach ($jabatans as $j) {
             $j['employees'] = $empByJab[(int)$j['id']] ?? [];
+            // Kursi tanpa pemegang tetap yang dirangkap orang lain (Struktur 2027).
+            if (! $j['employees'] && ! empty($j['dirangkap_oleh']) && isset($empById[(int) $j['dirangkap_oleh']])) {
+                $r = $empById[(int) $j['dirangkap_oleh']];
+                $r['nama'] .= ' (rangkap)';
+                $j['employees'] = [$r];
+            }
             if (! $j['dept_id'] && ! $j['division_id']) {
                 $topJabs[] = $j;
             } elseif ($j['division_id'] && ! $j['dept_id']) {
