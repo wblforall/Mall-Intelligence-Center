@@ -212,6 +212,7 @@ $resign = count(array_filter($employees, fn($e) => $e['status'] === 'resign'));
             <label class="form-label small fw-semibold">Email</label>
             <input type="email" name="email" class="form-control">
         </div>
+        <?= view('people/employees/_akun_gedung', ['karyawan' => null, 'gedung' => $gedung, 'awalan' => 'add']) ?>
         <div class="col-md-6">
             <label class="form-label small fw-semibold">Status</label>
             <select name="status" class="form-select">
@@ -426,4 +427,5 @@ document.getElementById('addModal').addEventListener('shown.bs.modal', () => {
     loadJabatans('addDeptId', 'addDivId', 'addJabatanId');
 });
 </script>
+<?= view('people/employees/_skrip_form', ['modal' => 'addModal', 'awalan' => 'add', 'kunci' => 'tambah', 'kecuali' => 0]) ?>
 <?= $this->endSection() ?>

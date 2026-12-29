@@ -14,9 +14,54 @@ class EmployeeModel extends Model
         'no_hp', 'email', 'email_kerja', 'status', 'status_kontrak', 'tanggal_akhir_kontrak', 'project',
         'pendidikan', 'institusi', 'jurusan', 'ipk', 'tahun_lulus',
         'status_pernikahan', 'agama', 'jabatan_sebelumnya', 'alamat', 'alamat_non_bpn',
-        'foto', 'user_id', 'catatan',
+        'foto', 'user_id', 'catatan', 'email_akun', 'gedung_tugas',
     ];
     protected $useTimestamps = true;
+    protected $beforeInsert  = ['kosongJadiNull'];
+    protected $beforeUpdate  = ['kosongJadiNull'];
+
+    /** Status yang dianggap masih bekerja (kontrak data karyawan). */
+    public const MASIH_BEKERJA = ['aktif', 'cuti_panjang'];
+
+    /**
+     * `email_akun` unik, jadi string kosong harus menjadi NULL: dua karyawan
+     * tanpa email akun bukan dua karyawan dengan email yang sama.
+     */
+    protected function kosongJadiNull(array $event): array
+    {
+        if (array_key_exists('email_akun', $event['data'] ?? [])) {
+            $event['data']['email_akun'] = self::normalEmailAkun($event['data']['email_akun']);
+        }
+        if (array_key_exists('gedung_tugas', $event['data'] ?? []) && trim((string) $event['data']['gedung_tugas']) === '') {
+            $event['data']['gedung_tugas'] = null;
+        }
+
+        return $event;
+    }
+
+    public static function normalEmailAkun(?string $v): ?string
+    {
+        $v = strtolower(trim((string) $v));
+
+        return $v === '' ? null : $v;
+    }
+
+    /** Pesan kesalahan untuk email akun, atau null bila boleh dipakai karyawan ini. */
+    public function periksaEmailAkun(?string $v, int $karyawanId = 0): ?string
+    {
+        $v = self::normalEmailAkun($v);
+        if ($v === null) return null;
+        if (strlen($v) > 150 || ! filter_var($v, FILTER_VALIDATE_EMAIL)) {
+            return 'Format email akun tidak benar. Contoh: nama@wbl-bsb.com.';
+        }
+        $lain = $this->builder()->select('nama, status')->where('email_akun', $v)->where('id !=', $karyawanId)->get()->getRowArray();
+        if ($lain) {
+            return 'Email akun ' . esc($v) . ' sudah dipakai ' . esc($lain['nama']) . ' (' . str_replace('_', ' ', $lain['status'])
+                . '). Satu email akun hanya untuk satu orang.';
+        }
+
+        return null;
+    }
 
     /**
      * Status akun & login tiap karyawan aktif — untuk memantau sejauh mana

@@ -20,6 +20,9 @@ use App\Models\CompanyModel;
 use App\Models\EmployeeAppAccessModel;
 use App\Libraries\ActivityLog;
 use App\Libraries\AppSync;
+use App\Libraries\DataKurang;
+use App\Libraries\GedungTugas;
+use App\Libraries\SimpleXlsx;
 
 class PeopleEmployees extends BaseController
 {
@@ -39,6 +42,7 @@ class PeopleEmployees extends BaseController
             'divisions'   => (new DivisionModel())->aktif(array_column($employees, 'division_id')),
             'jabatanMap'  => (new JabatanModel())->getAllAsMap(),
             'allEmployees'=> $employees,
+            'gedung'      => GedungTugas::daftar(),
         ]);
     }
 
@@ -58,8 +62,13 @@ class PeopleEmployees extends BaseController
      * (Users::validasiFieldPengajuan) supaya HR dan karyawan tidak tunduk pada
      * batasan yang berbeda untuk data yang sama.
      */
-    private function validasiDataHr(array $post): ?string
+    private function validasiDataHr(array $post, int $karyawanId = 0): ?string
     {
+        if ($err = (new EmployeeModel())->periksaEmailAkun($post['email_akun'] ?? null, $karyawanId)) return $err;
+        if (GedungTugas::takDikenal($post['gedung_tugas'] ?? [], array_keys(GedungTugas::daftar(true)))) {
+            return 'Pilihan gedung tugas tidak dikenal. Muat ulang halaman, lalu pilih lagi.';
+        }
+
         // Nomor identitas: aturan sama persis dengan jalur ESS.
         foreach (['nik_ktp', 'no_kk', 'no_npwp', 'no_npwp16'] as $f) {
             $v = trim($post[$f] ?? '');
@@ -126,6 +135,15 @@ class PeopleEmployees extends BaseController
             $data['ipk'] = $this->normalIpk($f('ipk'));
         } elseif ($jen !== null && in_array(strtoupper($jen), $M::JENJANG, true)) {
             $data['ipk'] = null;   // jenjang dikenal dan memang tidak ber-IPK
+        }
+
+        // Hanya bila isiannya memang ada di form yang dikirim — halaman yang
+        // terbuka sejak sebelum rilis tidak boleh mengosongkan keduanya.
+        if (array_key_exists('email_akun', $post)) {
+            $data['email_akun'] = EmployeeModel::normalEmailAkun($post['email_akun']);
+        }
+        if (! empty($post['gedung_tugas_ada'])) {
+            $data['gedung_tugas'] = GedungTugas::tulis($post['gedung_tugas'] ?? [], array_keys(GedungTugas::daftar(true)));
         }
 
         return $data;
@@ -361,6 +379,61 @@ class PeopleEmployees extends BaseController
             ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
             ->setHeader('Content-Disposition', 'attachment; filename="status_login_karyawan_' . date('Ymd') . '.csv"')
             ->setBody($csv);
+    }
+
+    /**
+     * Data Kurang — data karyawan yang harus dilengkapi sebelum dipakai bersama
+     * oleh sistem lain. Hak akses sama dengan Data Karyawan.
+     */
+    public function dataKurang()
+    {
+        if (! $this->canViewMenu('people_dev') && ! $this->canViewMenu('hr_main')) {
+            return redirect()->to('/events')->with('error', 'Akses ditolak.');
+        }
+
+        $dept  = (int) $this->request->getGet('dept');
+        $jenis = (string) $this->request->getGet('jenis');
+        $akun  = (string) $this->request->getGet('akun');
+        if (! isset(DataKurang::JENIS[$jenis])) $jenis = '';
+        if (! in_array($akun, ['ada', 'belum'], true)) $akun = '';
+
+        // Kartu dihitung sebelum disaring per jenis, supaya tetap bisa berpindah jenis.
+        $diDept = static fn ($r) => (! $dept || (int) $r['dept_id'] === $dept)
+            && ($akun === '' || DataKurang::punyaAkun($r) === ($akun === 'ada'));
+        $semua   = DataKurang::ambil(db_connect());
+        $rows    = array_values(array_filter(DataKurang::periksa($semua), $diDept));
+        $ringkas = DataKurang::ringkas($rows);
+        $jumlahKurang  = count($rows);
+        $jumlahBerakun = count(array_filter($rows, [DataKurang::class, 'punyaAkun']));
+        if ($jenis !== '') $rows = array_values(array_filter($rows, static fn ($r) => isset($r['kurang'][$jenis])));
+
+        $labelDept = static fn (array $r) => DepartmentModel::label((int) $r['dept_id'], $r['departemen'] ?? '') ?: '—';
+
+        if ($this->request->getGet('export') === 'xlsx') {
+            return $this->response
+                ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                ->setHeader('Content-Disposition', 'attachment; filename="data-karyawan-kurang-' . date('Ymd') . '.xlsx"')
+                ->setBody(SimpleXlsx::build(DataKurang::lembar($rows, $ringkas, GedungTugas::daftar(true), $labelDept), [
+                    'Ringkasan' => [36, 18, 22],
+                    'Daftar'    => [6, 8, 14, 32, 30, 32, 14, 32, 32, 32, 32, 26, 48, 70],
+                ]));
+        }
+
+        return view('people/data_kurang', [
+            'user'           => $this->currentUser(),
+            'rows'           => $rows,
+            'ringkas'        => $ringkas,
+            'jumlahKurang'   => $jumlahKurang,
+            'jumlahBerakun'  => $jumlahBerakun,
+            'jumlahKaryawan' => count(array_filter($semua, static fn ($r) => $diDept($r)
+                && in_array($r['status'], EmployeeModel::MASIH_BEKERJA, true))),
+            'departments'    => (new DepartmentModel())->selectable(),
+            'labelDept'      => $labelDept,
+            'bolehEdit'      => $this->canEditMenu('people_dev') || $this->canEditMenu('hr_main'),
+            'fDept'          => $dept,
+            'fJenis'         => $jenis,
+            'fAkun'          => $akun,
+        ]);
     }
 
     // Serve file sertifikat karyawan lewat auth (HR/People Dev atau karyawan pemilik).
@@ -628,7 +701,8 @@ class PeopleEmployees extends BaseController
                  'Departemen', 'Divisi', 'Jabatan', 'Grade', 'Atasan', 'Status Kontrak', 'Project (Sumber Gaji)',
                  'Pendidikan', 'Sekolah/Perguruan Tinggi', 'Jurusan/Fakultas', 'IPK', 'Tahun Lulus',
                  'Status Pernikahan', 'Agama', 'Jabatan Sebelumnya',
-                 'No HP', 'Email', 'Alamat', 'Alamat Non-BPN', 'Status', 'Catatan'];
+                 'No HP', 'Email', 'Alamat', 'Alamat Non-BPN', 'Status', 'Catatan', 'Email Akun', 'Gedung Tugas'];
+        $gedung = GedungTugas::daftar(true);
         $esc = fn($v) => '"' . str_replace('"', '""', (string) ($v ?? '')) . '"';
 
         $csv = "\xEF\xBB\xBF" . implode(',', array_map($esc, $cols)) . "\r\n";
@@ -645,6 +719,7 @@ class PeopleEmployees extends BaseController
                 $e['pendidikan'] ?? '', $e['institusi'] ?? '', $e['jurusan'] ?? '', $e['ipk'] ?? '', $e['tahun_lulus'] ?? '',
                 $e['status_pernikahan'] ?? '', $e['agama'] ?? '', $e['jabatan_sebelumnya'] ?? '',
                 $e['no_hp'] ?? '', $e['email'] ?? '', $e['alamat'] ?? '', $e['alamat_non_bpn'] ?? '', $e['status'] ?? '', $e['catatan'] ?? '',
+                $e['email_akun'] ?? '', GedungTugas::label($e['gedung_tugas'] ?? null, $gedung),
             ];
             $csv .= implode(',', array_map($esc, $row)) . "\r\n";
         }
@@ -672,6 +747,13 @@ class PeopleEmployees extends BaseController
 
         $allEmployees = (new EmployeeModel())->getWithDept();
         $departments  = (new DepartmentModel())->selectable();
+        // Departemen karyawan ini harus selalu ada di pilihan (mis. departemen
+        // outsource, yang tidak ada di selectable()). Kalau tidak, menyimpan
+        // form apa adanya diam-diam mengosongkan departemen dan jabatannya.
+        if ($employee['dept_id'] && ! in_array((int) $employee['dept_id'], array_map('intval', array_column($departments, 'id')), true)
+            && ($dept = (new DepartmentModel())->find($employee['dept_id']))) {
+            $departments[] = $dept + ['label' => DepartmentModel::label((int) $dept['id'], $dept['name'])];
+        }
 
         // Derive current division for the edit form — employees.division_id takes precedence (Deputy case)
         $currentDivisionId = $employee['division_id'] ?? null;
@@ -717,6 +799,8 @@ class PeopleEmployees extends BaseController
             // memindahkan kredensialnya. HR tetap MELIHAT bagian ini —
             // hanya tidak bisa mengubahnya.
             'canEditAppAccess'  => $this->canEditMenu('app_access'),
+            'gedung'            => GedungTugas::daftar(),
+            'gedungNama'        => GedungTugas::daftar(true),
             'langkahTertahan'   => $this->langkahTertahanTerkait($id, $employee['status'] ?? ''),
         ]);
     }
@@ -813,7 +897,9 @@ class PeopleEmployees extends BaseController
     {
         if (! $this->canEditMenu('people_dev') && ! $this->canEditMenu('hr_main')) return redirect()->to('/events')->with('error', 'Akses ditolak.');
         $post = $this->request->getPost();
-        if ($err = $this->validasiDataHr($post)) return redirect()->back()->withInput()->with('error', $err);
+        if ($err = $this->validasiDataHr($post)) {
+            return redirect()->to('/people/employees')->withInput()->with('error', $err)->with('isi_ulang', 'tambah');
+        }
         $model = new EmployeeModel();
 
         $fotoName = null;
@@ -873,8 +959,8 @@ class PeopleEmployees extends BaseController
     {
         if (! $this->canEditMenu('people_dev') && ! $this->canEditMenu('hr_main')) return redirect()->to('/events')->with('error', 'Akses ditolak.');
         $post = $this->request->getPost();
-        if ($err = $this->validasiDataHr($post)) {
-            return redirect()->to('/people/employees/' . $id)->withInput()->with('error', $err);
+        if ($err = $this->validasiDataHr($post, $id)) {
+            return redirect()->to('/people/employees/' . $id)->withInput()->with('error', $err)->with('isi_ulang', 'edit-' . $id);
         }
         $model = new EmployeeModel();
         $employee = $model->find($id);

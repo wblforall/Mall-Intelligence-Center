@@ -603,6 +603,9 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
         <a href="<?= base_url('appraisal') ?>" class="nav-link <?= str_starts_with(uri_string(), 'appraisal') && !str_starts_with(uri_string(), 'appraisal/saya') ? 'active' : '' ?>">
             <i class="bi bi-clipboard-data-fill"></i> Appraisal
         </a>
+        <a href="<?= base_url('people/data-kurang') ?>" class="nav-link <?= str_starts_with(uri_string(), 'people/data-kurang') ? 'active' : '' ?>">
+            <i class="bi bi-clipboard-x"></i> Data Kurang
+        </a>
         <a href="<?= base_url('people/status-login') ?>" class="nav-link <?= str_starts_with(uri_string(), 'people/status-login') ? 'active' : '' ?>">
             <i class="bi bi-door-open"></i> Status Login
         </a>
@@ -647,6 +650,9 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
         </a>
         <a href="<?= base_url('people/orgchart') ?>" class="nav-link <?= str_starts_with(uri_string(), 'people/orgchart') ? 'active' : '' ?>">
             <i class="bi bi-diagram-3-fill"></i> Struktur Organisasi
+        </a>
+        <a href="<?= base_url('people/data-kurang') ?>" class="nav-link <?= str_starts_with(uri_string(), 'people/data-kurang') ? 'active' : '' ?>">
+            <i class="bi bi-clipboard-x"></i> Data Kurang
         </a>
         <a href="<?= base_url('people/status-login') ?>" class="nav-link <?= str_starts_with(uri_string(), 'people/status-login') ? 'active' : '' ?>">
             <i class="bi bi-door-open"></i> Status Login

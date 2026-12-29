@@ -58,8 +58,8 @@ $routes->group('api', function ($routes) {
     // copot terkini di dashboard. Butuh token perangkat (Bearer).
     $routes->post('ai-monitor/verify-copot', 'Api\AiMonitorController::verifyCopot');
 
-    // Integrasi baca-saja data karyawan untuk sistem lain (OpsJobs). Pengaman HMAC +
-    // IP izin + HTTPS + nonce ada di dalam controller; mati bila kunci .env kosong.
+    // Integrasi baca-saja data karyawan untuk sistem lain (OpsJobs, FlowStore, e-Sign). Pengaman HMAC +
+    // IP izin + HTTPS + nonce ada di dalam controller; mati bila kunci .env sistem itu kosong.
     $routes->get('integrasi/karyawan', 'Api\IntegrasiKaryawanController::index');
 });
 
@@ -617,6 +617,7 @@ $routes->get('appraisal/saya',                         'AppraisalForm::saya',   
 
 // HR: approval pengajuan perubahan data
 $routes->get('people/status-login',                    'PeopleEmployees::statusLogin',      ['filter' => 'auth']);
+$routes->get('people/data-kurang',                     'PeopleEmployees::dataKurang',       ['filter' => 'auth']);
 $routes->get('people/change-requests',                 'PeopleEmployees::changeRequests',   ['filter' => 'auth']);
 $routes->post('people/change-requests/(:num)/approve', 'PeopleEmployees::approveChange/$1', ['filter' => 'auth']);
 $routes->post('people/change-requests/(:num)/reject',  'PeopleEmployees::rejectChange/$1',  ['filter' => 'auth']);

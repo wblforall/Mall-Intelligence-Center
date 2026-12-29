@@ -3,6 +3,8 @@
 <style>
 .emp-photo { width:80px; height:80px; border-radius:50%; object-fit:cover; }
 .emp-photo-placeholder { width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; background:var(--c-avatar-bg); color:var(--c-avatar-fg); }
+.emp-photo, .emp-photo-placeholder { flex-shrink:0; }
+@media (max-width: 575.98px) { .emp-photo, .emp-photo-placeholder { width:48px; height:48px; font-size:1.25rem; } }
 </style>
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
@@ -62,6 +64,14 @@ $statusLabel = ucfirst(str_replace('_', ' ', $employee['status']));
         <div class="col-md-4">
             <div class="text-muted small">Email Kerja</div>
             <div><?= $employee['email_kerja'] ? esc($employee['email_kerja']) : '—' ?></div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-muted small">Email Akun</div>
+            <div><?= ! empty($employee['email_akun']) ? esc($employee['email_akun']) : '—' ?></div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-muted small">Gedung Tugas</div>
+            <div><?= esc(\App\Libraries\GedungTugas::label($employee['gedung_tugas'] ?? null, $gedungNama)) ?></div>
         </div>
         <div class="col-md-4">
             <div class="text-muted small">Tanggal Masuk</div>
@@ -129,7 +139,7 @@ $statusLabel = ucfirst(str_replace('_', ' ', $employee['status']));
 <?php if (! empty($linkedUser)): ?>
     <div class="d-flex align-items-center gap-2">
         <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Terhubung</span>
-        <span class="small text-muted">Email login: <strong><?= esc($linkedUser['email']) ?></strong> · Role: <strong><?= esc(ucfirst($linkedUser['role'] ?? '-')) ?></strong><?= empty($linkedUser['is_active']) ? ' · <span class="text-danger">nonaktif</span>' : '' ?></span>
+        <span class="small text-muted text-break" style="min-width:0">Email login: <strong><?= esc($linkedUser['email']) ?></strong> · Role: <strong><?= esc(ucfirst($linkedUser['role'] ?? '-')) ?></strong><?= empty($linkedUser['is_active']) ? ' · <span class="text-danger">nonaktif</span>' : '' ?></span>
     </div>
 <?php else: ?>
     <p class="small text-muted mb-3">Karyawan ini belum punya akun untuk login ke sistem. Buatkan akun di bawah — password awal <strong>acak</strong> akan dikirim ke email karyawan & ditampilkan ke Anda, dan wajib diganti saat login pertama.</p>
@@ -654,6 +664,7 @@ function appAccessIsiPeran() {
             <label class="form-label small fw-semibold">Email Kerja</label>
             <input type="email" name="email_kerja" class="form-control" value="<?= esc($employee['email_kerja'] ?? '') ?>" placeholder="nama@wbl-bsb.com">
         </div>
+        <?= view('people/employees/_akun_gedung', ['karyawan' => $employee, 'gedung' => $gedung, 'awalan' => 'edit']) ?>
         <div class="col-md-6">
             <label class="form-label small fw-semibold">Status</label>
             <select name="status" class="form-select">
@@ -934,6 +945,7 @@ function filterAtasan(jabSelectId, atasanSelectId, excludeEmpId = 0, selectedAta
     employeeList
         .filter(e => {
             if (e.id === excludeEmpId) return false;
+            if (e.id === selectedAtasanId) return true; // atasan tersimpan selalu tampil, agar Simpan tidak menghapusnya
             if (!grade) return false;
             if (e.jabatan_grade !== null && e.jabatan_grade >= grade) return false;
             if (deptId && e.dept_id !== null && e.dept_id !== deptId) return false; // beda dept (non level-divisi) → buang
@@ -987,6 +999,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (deptSel.value) divSel.disabled = true;
     loadJabatans('editDeptId', 'editDivId', 'editJabatanId', <?= (int)($employee['jabatan_id'] ?? 0) ?>);
     filterAtasan('editJabatanId', 'editAtasanId', <?= $employee['id'] ?>, <?= (int)($employee['atasan_id'] ?? 0) ?>);
+    // Datang dari halaman lain untuk mengedit (mis. Data Kurang).
+    if (new URLSearchParams(location.search).get('edit') === '1') {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('editModal')).show();
+    }
 });
 </script>
+<?= view('people/employees/_skrip_form', ['modal' => 'editModal', 'awalan' => 'edit', 'kunci' => 'edit-' . $employee['id'], 'kecuali' => (int) $employee['id']]) ?>
 <?= $this->endSection() ?>
