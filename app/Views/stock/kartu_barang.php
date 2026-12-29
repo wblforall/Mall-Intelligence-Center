@@ -30,22 +30,10 @@ $kartuNama = 'barang';
     <a href="<?= $backUrl ?>" class="btn btn-sm btn-outline-secondary" title="<?= $backLbl ?>"><i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline"><?= $backLbl ?></span></a>
     <div>
         <h4 class="fw-bold mb-0"><i class="bi bi-card-list me-2"></i>Kartu Stok — <?= esc($barang['nama_barang']) ?></h4>
-        <small class="text-muted">Satuan <?= esc($barang['satuan']) ?> · Stok tersedia saat ini: <strong><?= sf_n((int)$barang['stok_tersedia']) ?></strong></small>
+        <small class="text-muted">Satuan <?= esc($barang['satuan']) ?> · Stok tersedia saat ini: <strong><?= sf_n((int)$barang['stok_tersedia']) ?></strong> · <?= sf_n(count($entries)) ?> mutasi</small>
     </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto no-print" onclick="window.print()" title="Cetak"><i class="bi bi-printer"></i><span class="d-none d-sm-inline ms-1">Cetak</span></button>
 </div>
-
-<div class="d-none d-print-block small mb-2">Periode: <?= date('d M Y', strtotime($from)) ?> – <?= date('d M Y', strtotime($to)) ?></div>
-<div class="card mb-3 no-print"><div class="card-body py-2">
-<form method="GET" class="row g-2 align-items-end">
-    <input type="hidden" name="ret" value="<?= esc($ret) ?>">
-    <div class="col-auto"><label class="form-label small fw-semibold mb-1">Dari</label>
-        <input type="date" name="from" value="<?= esc($from) ?>" class="form-control form-control-sm"></div>
-    <div class="col-auto"><label class="form-label small fw-semibold mb-1">Sampai</label>
-        <input type="date" name="to" value="<?= esc($to) ?>" class="form-control form-control-sm"></div>
-    <div class="col-auto"><button class="btn btn-sm btn-primary">Terapkan</button></div>
-    <div class="col-auto ms-auto"><button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak</button></div>
-</form>
-</div></div>
 
 <div class="card">
 <div class="table-responsive">
@@ -62,7 +50,7 @@ $kartuNama = 'barang';
     </tr></thead>
     <tbody>
     <?php if (empty($entries)): ?>
-    <tr><td colspan="8" class="text-center text-muted py-4 kb-empty">Belum ada mutasi pada periode ini.</td></tr>
+    <tr><td colspan="8" class="text-center text-muted py-4 kb-empty">Belum ada mutasi untuk barang ini.</td></tr>
     <?php endif; ?>
     <?php foreach ($entries as $e):
         $masuk = $e['tipe'] === 'masuk';

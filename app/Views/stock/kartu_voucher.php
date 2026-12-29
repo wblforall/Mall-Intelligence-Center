@@ -30,20 +30,9 @@ $kartuNama = 'voucher';
     <a href="<?= $backUrl ?>" class="btn btn-sm btn-outline-secondary" title="<?= $backLbl ?>"><i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline"><?= $backLbl ?></span></a>
     <div>
         <h4 class="fw-bold mb-0"><i class="bi bi-card-list me-2"></i>Kartu Stok — <?= esc($batch['nama_voucher']) ?></h4>
-        <small class="text-muted">Total kode <?= sf_n((int)$batch['total_kode']) ?> · Tersedia saat ini: <strong><?= sf_n((int)$batch['sisa_kode']) ?></strong></small>
+        <small class="text-muted">Total kode <?= sf_n((int)$batch['total_kode']) ?> · Tersedia saat ini: <strong><?= sf_n((int)$batch['sisa_kode']) ?></strong> · <?= sf_n(count($entries)) ?> mutasi</small>
     </div>
 </div>
-
-<div class="card mb-3"><div class="card-body py-2">
-<form method="GET" class="row g-2 align-items-end">
-    <input type="hidden" name="ret" value="<?= esc($ret) ?>">
-    <div class="col-auto"><label class="form-label small fw-semibold mb-1">Dari</label>
-        <input type="date" name="from" value="<?= esc($from) ?>" class="form-control form-control-sm"></div>
-    <div class="col-auto"><label class="form-label small fw-semibold mb-1">Sampai</label>
-        <input type="date" name="to" value="<?= esc($to) ?>" class="form-control form-control-sm"></div>
-    <div class="col-auto"><button class="btn btn-sm btn-primary">Terapkan</button></div>
-</form>
-</div></div>
 
 <div class="card">
 <div class="table-responsive">
@@ -59,7 +48,7 @@ $kartuNama = 'voucher';
     </tr></thead>
     <tbody>
     <?php if (empty($entries)): ?>
-    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada mutasi pada periode ini.</td></tr>
+    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada mutasi untuk voucher ini.</td></tr>
     <?php endif; ?>
     <?php
     $tipeBadge = ['masuk' => ['success','Masuk'], 'keluar' => ['danger','Keluar'], 'retur' => ['info','Retur']];
