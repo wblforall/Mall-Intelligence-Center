@@ -21,6 +21,16 @@ class SkemaIntegrasi
             "{$p}app_sync_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, app_id INT, employee_id INT, id_lokal TEXT,
                 aksi TEXT, alasan TEXT, status TEXT DEFAULT 'pending', attempts INT DEFAULT 0, last_error TEXT,
                 coba_lagi_pada TEXT, diberitahu_pada TEXT, created_at TEXT, sent_at TEXT)",
+            "{$p}integrasi_sistem (sistem TEXT PRIMARY KEY, ditarik_pada TEXT, tarik_lagi_pada TEXT, kirim_gagal INT DEFAULT 0,
+                kirim_lagi_pada TEXT, gagal_sejak TEXT, diberitahu_pada TEXT, error TEXT)",
+            "{$p}integrasi_akun (id INTEGER PRIMARY KEY AUTOINCREMENT, sistem TEXT, akun_id INT, nama TEXT, nama_pengguna TEXT, email TEXT,
+                peran TEXT, departemen TEXT, gedung TEXT, aktif INT DEFAULT 1, login_terakhir TEXT, ada INT DEFAULT 1,
+                versi_di_sana INT DEFAULT 0, UNIQUE (sistem, akun_id))",
+            "{$p}integrasi_tautan (id INTEGER PRIMARY KEY AUTOINCREMENT, sistem TEXT, akun_id INT, keputusan TEXT, karyawan_id INT, catatan TEXT,
+                tautan_versi INT DEFAULT 0, lepas_dulu INT DEFAULT 0, status TEXT DEFAULT 'menunggu', kode TEXT, alasan TEXT, dikirim_pada TEXT,
+                diputuskan_oleh INT, diputuskan_pada TEXT, UNIQUE (sistem, akun_id), UNIQUE (sistem, karyawan_id))",
+            "{$p}activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INT, user_name TEXT, user_role TEXT, action TEXT, module TEXT,
+                target_id TEXT, target_label TEXT, detail TEXT, ip_address TEXT, computer_name TEXT, created_at TEXT)",
         ] as $t) {
             $db->query('DROP TABLE IF EXISTS ' . strtok($t, ' '));
             $db->query('CREATE TABLE ' . $t);
