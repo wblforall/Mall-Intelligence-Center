@@ -151,12 +151,14 @@ class AppSync
 
     /**
      * 4xx = permintaannya sendiri ditolak, mengulang tidak menolong — kecuali
-     * 408 (habis waktu) dan 429 (terlalu sering). Selebihnya sementara: tidak
+     * 408 (habis waktu), 429 (terlalu sering), dan 401/403: token atau daftar IP
+     * yang salah dibetulkan orang, dan pencabutan akses tidak boleh hilang
+     * selagi menunggu itu. Selebihnya sementara: tidak
      * terjangkau (0), 5xx, dan 503 (sedang mati atau token di sana belum diset).
      */
     public static function permanen(int $httpKode): bool
     {
-        return $httpKode >= 400 && $httpKode < 500 && ! in_array($httpKode, [408, 429], true);
+        return $httpKode >= 400 && $httpKode < 500 && ! in_array($httpKode, [401, 403, 408, 429], true);
     }
 
     /**

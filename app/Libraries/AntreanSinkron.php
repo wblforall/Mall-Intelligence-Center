@@ -5,7 +5,7 @@ namespace App\Libraries;
 /**
  * Aturan antrean kiriman ke aplikasi lain (`app_sync_queue`).
  *
- *  - Gagal sementara (tidak terjangkau, 5xx, 408, 429) → tetap `pending` dan
+ *  - Gagal sementara (tidak terjangkau, 5xx, 401, 403, 408, 429) → tetap `pending` dan
  *    diulang TERUS dengan jeda makin panjang: 5, 10, 20, 40, 60 menit, lalu
  *    tiap 60 menit. Dulu berhenti setelah 3 kali (±15 menit), sehingga aplikasi
  *    tujuan yang mati setengah jam membuat pencabutan akses hilang.

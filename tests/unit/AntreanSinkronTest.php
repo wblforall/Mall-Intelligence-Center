@@ -135,7 +135,7 @@ final class AntreanSinkronTest extends CIUnitTestCase
 
     public function testKesalahanPermanen(): void
     {
-        foreach ([400, 401, 403, 404, 422] as $k) $this->assertTrue(AppSync::permanen($k), (string) $k);
-        foreach ([0, 301, 408, 429, 500, 502, 503] as $k) $this->assertFalse(AppSync::permanen($k), (string) $k);
+        foreach ([400, 404, 422] as $k) $this->assertTrue(AppSync::permanen($k), (string) $k);
+        foreach ([0, 301, 401, 403, 408, 429, 500, 502, 503] as $k) $this->assertFalse(AppSync::permanen($k), (string) $k);
     }
 }
