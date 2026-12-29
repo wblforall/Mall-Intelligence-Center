@@ -39,7 +39,10 @@ class SectionConfig
         // FlowStore, dan OpsJobs — termasuk peran `unit_admin` yang bisa
         // mengubah template alur persetujuan di sana. Nama yang terlalu
         // jinak membuatnya diberikan tanpa dipikir saat menyusun izin.
-        'app_access'         => 'Akses Aplikasi & Penautan Akun (lintas sistem)',
+        'app_access'         => 'Akses Aplikasi & Penautan Akses (lintas sistem)',
+        // Menentukan akun mana milik siapa di tiga sistem. Tanpa bawaan ke
+        // departemen mana pun: hanya admin sistem sampai diberikan per orang.
+        'integrasi'          => 'Integrasi — Penautan Akun OpsJobs, FlowStore, e-Sign',
     ];
 
     // Per-Event (Event Sub-menu)

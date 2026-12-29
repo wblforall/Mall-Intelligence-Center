@@ -781,7 +781,14 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
             <i class="bi bi-grid-3x3-gap"></i> Akses Aplikasi
         </a>
         <a href="<?= base_url('penautan-akun') ?>" class="nav-link <?= str_starts_with(uri_string(), 'penautan-akun') ? 'active' : '' ?>">
-            <i class="bi bi-link-45deg"></i> Penautan Akun
+            <i class="bi bi-link-45deg"></i> Penautan Akses
+        </a>
+        <?php endif; ?>
+
+        <?php if ($navCanView('integrasi')): ?>
+        <div class="nav-label">Integrasi</div>
+        <a href="<?= base_url('integrasi/penautan-akun') ?>" class="nav-link <?= str_starts_with(uri_string(), 'integrasi/penautan-akun') ? 'active' : '' ?>">
+            <i class="bi bi-person-lines-fill"></i> Penautan Akun
         </a>
         <?php endif; ?>
 

@@ -3,7 +3,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4 fade-up" style="animation-delay:.05s">
     <div>
-        <h4 class="fw-bold mb-0"><i class="bi bi-link-45deg me-2"></i>Penautan Akun</h4>
+        <h4 class="fw-bold mb-0"><i class="bi bi-link-45deg me-2"></i>Penautan Akses</h4>
         <small class="text-muted">Sandingkan akun aplikasi lain dengan data karyawan. Sistem mengusulkan, admin memutuskan.</small>
     </div>
 </div>

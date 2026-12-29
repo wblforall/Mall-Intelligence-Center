@@ -105,7 +105,7 @@ class CekPenautan extends BaseCommand
         }
 
         CLI::newLine();
-        CLI::write('Penautan dilakukan di layar: Portal → Penautan Akun.', 'yellow');
+        CLI::write('Penautan dilakukan di layar: Portal → Penautan Akses.', 'yellow');
         CLI::write('Perintah ini tidak menulis apa pun.');
     }
 
