@@ -116,19 +116,22 @@ class AppSync
      * Kirim satu baris antrian.
      *
      * @param  array<string,mixed>  $baris  satu baris app_sync_queue (sudah di-join dengan apps.kode)
-     * @return array{0:string, 1:?string}   [status baru, pesan galat bila ada]
+     * Unsur ketiga (true = gagal permanen, tidak perlu diulang) hanya berarti
+     * untuk `failed`. Kapan diulang diatur {@see AntreanSinkron}.
+     *
+     * @return array{0:string, 1:?string, 2:bool}   [status, pesan error bila ada, permanen]
      */
     public static function kirim(array $baris): array
     {
         $kode = (string) ($baris['app_kode'] ?? '');
 
         if (! self::terkonfigurasi($kode)) {
-            return ['skipped', 'belum dikonfigurasi (apps.url dan/atau sync.token.' . $kode . ')'];
+            return ['skipped', 'belum dikonfigurasi (apps.url dan/atau sync.token.' . $kode . ')', false];
         }
 
         $url = self::jalur($kode, (string) $baris['aksi'], (string) $baris['id_lokal']);
         if ($url === null) {
-            return ['failed', 'aksi tidak dikenali: ' . $baris['aksi']];
+            return ['failed', 'aksi tidak dikenali: ' . $baris['aksi'], true];
         }
 
         [$httpKode, $isi] = self::http($url, json_encode([
@@ -140,17 +143,20 @@ class AppSync
         ]);
 
         if ($httpKode >= 200 && $httpKode < 300) {
-            return ['sent', null];
+            return ['sent', null, false];
         }
 
-        // 503 dari tujuan = di sana pun belum dikonfigurasi. Ditandai skipped,
-        // bukan failed: bukan kesalahan data, dan mencoba ulang terus-menerus
-        // tidak akan menolong sampai tokennya diset di sisi sana.
-        if ($httpKode === 503) {
-            return ['skipped', 'tujuan belum dikonfigurasi (503)'];
-        }
+        return ['failed', 'HTTP ' . $httpKode . ': ' . mb_substr((string) $isi, 0, 180), self::permanen($httpKode)];
+    }
 
-        return ['failed', 'HTTP ' . $httpKode . ': ' . mb_substr((string) $isi, 0, 180)];
+    /**
+     * 4xx = permintaannya sendiri ditolak, mengulang tidak menolong — kecuali
+     * 408 (habis waktu) dan 429 (terlalu sering). Selebihnya sementara: tidak
+     * terjangkau (0), 5xx, dan 503 (sedang mati atau token di sana belum diset).
+     */
+    public static function permanen(int $httpKode): bool
+    {
+        return $httpKode >= 400 && $httpKode < 500 && ! in_array($httpKode, [408, 429], true);
     }
 
     /**

@@ -128,6 +128,7 @@ class ActivityLog
         'company'                       => 'Unit Bisnis',
         'department_app_access'         => 'Akses Aplikasi Departemen',
         'employee_app_access'           => 'Akses Aplikasi Karyawan',
+        'app_sync'                      => 'Kiriman ke Aplikasi Lain',
     ];
 
     // Label ramah-baca untuk sebuah module key; fallback humanize bila tak terdaftar
