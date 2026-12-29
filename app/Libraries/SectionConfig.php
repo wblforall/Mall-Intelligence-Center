@@ -42,7 +42,8 @@ class SectionConfig
         'app_access'         => 'Akses Aplikasi & Penautan Akses (lintas sistem)',
         // Menentukan akun mana milik siapa di tiga sistem. Tanpa bawaan ke
         // departemen mana pun: hanya admin sistem sampai diberikan per orang.
-        'integrasi'          => 'Integrasi — Penautan Akun OpsJobs, FlowStore, e-Sign',
+        // Pemegangnya juga menerima peringatan saat sinkron terganggu (mic:integrasi-pantau).
+        'integrasi'          => 'Integrasi — Penautan Akun & Pemantauan OpsJobs, FlowStore, e-Sign',
     ];
 
     // Per-Event (Event Sub-menu)

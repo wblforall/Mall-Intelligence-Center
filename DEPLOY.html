@@ -305,6 +305,10 @@ xcopy /E E:\uploads_mic C:\xampp\htdocs\mall-intelligence-center\public\uploads<
 <span class="comment"># Antrean sinkronisasi akses antar sistem — tiap 5 menit</span>
 0,5,10,15,20,25,30,35,40,45,50,55 * * * * cd ~/public_html/mic &amp;&amp; php spark mic:sync-dispatch
 
+<span class="comment"># Penautan akun dan pemantauan sinkron OpsJobs, FlowStore, e-Sign — tiap 5 menit</span>
+0,5,10,15,20,25,30,35,40,45,50,55 * * * * cd ~/public_html/mic &amp;&amp; php spark mic:integrasi-akun
+0,5,10,15,20,25,30,35,40,45,50,55 * * * * cd ~/public_html/mic &amp;&amp; php spark mic:integrasi-pantau
+
 <span class="comment"># Snapshot parkir SPI — okupansi tiap 10 menit, + dashboard home tiap 30 menit</span>
 10,20,40,50 * * * * cd ~/public_html/mic &amp;&amp; php spark mic:spi-snapshot --prune-days 120
 0,30 * * * * cd ~/public_html/mic &amp;&amp; php spark mic:spi-snapshot --flows

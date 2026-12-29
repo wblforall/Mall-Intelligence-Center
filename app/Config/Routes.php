@@ -460,6 +460,7 @@ $routes->get('app-access', 'AppAccess::index', ['filter' => 'auth']);
 $routes->get('penautan-akun', 'PenautanAkun::index', ['filter' => 'auth']);
 $routes->get('penautan-akun/([a-z0-9_-]+)', 'PenautanAkun::tinjau/$1', ['filter' => 'auth']);
 $routes->post('penautan-akun/([a-z0-9_-]+)', 'PenautanAkun::simpan/$1', ['filter' => 'auth']);
+$routes->get('integrasi/pemantauan', 'IntegrasiPemantauan::index', ['filter' => 'auth']);
 // Penautan akun OpsJobs, FlowStore, e-Sign ke karyawan (integrasi tahap 2).
 $routes->group('integrasi/penautan-akun', ['filter' => 'auth'], static function ($routes) {
     $routes->get('/', 'IntegrasiPenautan::index');
