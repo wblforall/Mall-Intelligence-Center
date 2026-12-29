@@ -672,6 +672,13 @@ class PeopleEmployees extends BaseController
 
         $allEmployees = (new EmployeeModel())->getWithDept();
         $departments  = (new DepartmentModel())->selectable();
+        // Departemen karyawan ini harus selalu ada di pilihan (mis. departemen
+        // outsource, yang tidak ada di selectable()). Kalau tidak, menyimpan
+        // form apa adanya diam-diam mengosongkan departemen dan jabatannya.
+        if ($employee['dept_id'] && ! in_array((int) $employee['dept_id'], array_map('intval', array_column($departments, 'id')), true)
+            && ($dept = (new DepartmentModel())->find($employee['dept_id']))) {
+            $departments[] = $dept + ['label' => DepartmentModel::label((int) $dept['id'], $dept['name'])];
+        }
 
         // Derive current division for the edit form — employees.division_id takes precedence (Deputy case)
         $currentDivisionId = $employee['division_id'] ?? null;

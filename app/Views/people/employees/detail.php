@@ -934,6 +934,7 @@ function filterAtasan(jabSelectId, atasanSelectId, excludeEmpId = 0, selectedAta
     employeeList
         .filter(e => {
             if (e.id === excludeEmpId) return false;
+            if (e.id === selectedAtasanId) return true; // atasan tersimpan selalu tampil, agar Simpan tidak menghapusnya
             if (!grade) return false;
             if (e.jabatan_grade !== null && e.jabatan_grade >= grade) return false;
             if (deptId && e.dept_id !== null && e.dept_id !== deptId) return false; // beda dept (non level-divisi) → buang
