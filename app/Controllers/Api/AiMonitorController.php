@@ -33,12 +33,19 @@ class AiMonitorController extends BaseApiController
      * setelah IT menekan "Setujui" di dashboard. Token kirim per-laptop tetap
      * diterbitkan unik di sini dan hanya dikembalikan SEKALI ke agen pemasang.
      *
-     * Idempoten lewat machine_id: pemasangan ulang pada mesin yang sama HANYA
-     * MEROTASI token (hash baru) — aktif, disetujui_at, employee_id, dan label
-     * tak disentuh, sehingga status persetujuan dan alias dari IT tak hilang.
+     * Idempoten lewat machine_id. Karena machine_id bukan rahasia, pemasangan
+     * ulang pada mesin yang SUDAH disetujui tidak langsung mendapat token yang
+     * berlaku: token barunya menunggu persetujuan IT, dan token lama tetap
+     * hidup. Perangkat yang belum pernah disetujui cukup dirotasi.
      */
     public function enroll()
     {
+        // Rem per IP. Satu kantor bisa satu IP, jadi longgar; agen yang
+        // tertolak mencoba lagi sendiri pada putaran berikutnya.
+        if (service('throttler')->check('ai_enroll_' . md5($this->request->getIPAddress()), 30, MINUTE) === false) {
+            return $this->error('Terlalu banyak permintaan. Coba lagi sebentar.', 429);
+        }
+
         $body = json_decode((string) $this->request->getBody(), true);
         if (! is_array($body)) {
             return $this->error('Body JSON tidak valid.', 400);
@@ -65,16 +72,23 @@ class AiMonitorController extends BaseApiController
         $existing = $model->where('machine_id', $machineId)->first();
 
         if ($existing) {
-            // ROTASI TOKEN SAJA. aktif/disetujui_at/employee_id/label TIDAK
-            // disentuh — pemasangan ulang tak boleh mengubah status persetujuan
-            // atau menghapus tautan/alias yang sudah dibuat IT. (host/akun pun
-            // dibiarkan; nanti diperbarui sendiri lewat ingest.)
-            $model->update((int) $existing['id'], [
-                'token_hash'  => hash('sha256', $token),
-                'enrolled_at' => $now,
-            ]);
+            // aktif/disetujui_at/employee_id/label TIDAK disentuh — pemasangan
+            // ulang tak boleh mengubah status persetujuan atau menghapus
+            // tautan/alias yang sudah dibuat IT.
             $deviceId = (int) $existing['id'];
-            $disetujui = ! empty($existing['disetujui_at']);
+            if (! empty($existing['disetujui_at']) || ! empty($existing['aktif'])) {
+                // Sudah dipercaya: token pengganti menunggu IT, yang lama tetap berlaku.
+                $model->update($deviceId, [
+                    'token_hash_baru' => hash('sha256', $token),
+                    'token_baru_at'   => $now,
+                    'token_baru_asal' => mb_substr(($host ?: '-') . ' · ' . $this->request->getIPAddress(), 0, 160),
+                ]);
+            } else {
+                $model->update($deviceId, [
+                    'token_hash'  => hash('sha256', $token),
+                    'enrolled_at' => $now,
+                ]);
+            }
         } else {
             // Perangkat BARU → menunggu persetujuan: aktif=0, disetujui_at NULL.
             $deviceId = (int) $model->insert([
@@ -88,18 +102,16 @@ class AiMonitorController extends BaseApiController
                 'akun_terakhir' => $account,
                 'enrolled_at'   => $now,
             ], true);
-            $disetujui = false;
         }
 
         // Token mentah hanya dikembalikan di respons ini, tak pernah lagi.
-        // copot_hash disalurkan agar agen bisa memvalidasi password copot
-        // secara offline (hash aman dikirim; perangkat dikelola IT).
+        // Hash password copot TIDAK ikut dikirim: penerimanya belum dipercaya.
+        // Agen menerimanya lewat ingest setelah perangkatnya aktif.
         return $this->json([
             'success'      => true,
             'device_token' => $token,
             'device_id'    => $deviceId,
-            'copot_hash'   => AiCopotPassword::hashNow(),
-            'status'       => $disetujui ? 'aktif' : 'pending',
+            'status'       => 'pending',
         ]);
     }
 
@@ -131,6 +143,19 @@ class AiMonitorController extends BaseApiController
         return $this->json(['success' => true, 'ok' => $ok]);
     }
 
+    /** Balasan 200 untuk token yang dikenal tapi belum disetujui; tanpa hash copot. */
+    private function belumDisetujui()
+    {
+        return $this->json([
+            'success'       => true,
+            'status'        => 'pending',
+            'diterima'      => 0,
+            'sesi'          => 0,
+            'blokir'        => false,
+            'blokir_alasan' => null,
+        ]);
+    }
+
     public function ingest()
     {
         // ── Auth perangkat ───────────────────────────────────────────────
@@ -145,6 +170,11 @@ class AiMonitorController extends BaseApiController
         $hash   = hash('sha256', $token);
         $device = (new AiDeviceModel())->where('token_hash', $hash)->first();
         if (! $device) {
+            // Token pengganti yang belum disetujui: bukan 401 (agen akan
+            // membuangnya dan enroll lagi tanpa henti), cukup "pending".
+            if ((new AiDeviceModel())->where('token_hash_baru', $hash)->first()) {
+                return $this->belumDisetujui();
+            }
             return $this->error('Token perangkat tidak dikenal.', 401);
         }
 
@@ -153,15 +183,7 @@ class AiMonitorController extends BaseApiController
         // menghapus tokennya — ia hanya menunggu IT menekan "Setujui". Begitu
         // aktif=1, kiriman berikutnya diproses normal.
         if (empty($device['aktif'])) {
-            return $this->json([
-                'success'       => true,
-                'status'        => 'pending',
-                'diterima'      => 0,
-                'sesi'          => 0,
-                'blokir'        => false,
-                'blokir_alasan' => null,
-                'copot_hash'    => AiCopotPassword::hashNow(),
-            ]);
+            return $this->belumDisetujui();
         }
 
         // ── Batas ukuran ─────────────────────────────────────────────────

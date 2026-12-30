@@ -24,6 +24,8 @@ class AiDeviceModel extends Model
         'diblokir', 'alasan_blokir', 'blokir_oleh', 'blokir_at',
         // Enrollment berbasis persetujuan (migrasi 2026-10-02-000003).
         'disetujui_at',
+        // Token pengganti menunggu persetujuan (migrasi 2026-12-30-000001).
+        'token_hash_baru', 'token_baru_at', 'token_baru_asal',
     ];
 
     // Tabel ini punya created_at & updated_at → biarkan CI4 mengisinya.

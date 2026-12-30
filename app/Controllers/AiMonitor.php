@@ -526,7 +526,7 @@ class AiMonitor extends BaseController
         $devices = db_connect()->table('ai_devices d')
             ->select('d.id, d.label, d.aktif, d.host_terakhir, d.akun_terakhir,
                       d.lapor_at, d.employee_id, d.machine_id, d.enrolled_at,
-                      d.disetujui_at, d.diblokir, d.alasan_blokir, d.blokir_at,
+                      d.disetujui_at, d.token_baru_at, d.token_baru_asal, d.diblokir, d.alasan_blokir, d.blokir_at,
                       emp.nama AS nama, dept.name AS dept')
             ->join('employees emp', 'emp.id = d.employee_id', 'left')
             ->join('departments dept', 'dept.id = emp.dept_id', 'left')
@@ -577,10 +577,22 @@ class AiMonitor extends BaseController
         if (empty($dev['disetujui_at'])) {
             $upd['disetujui_at'] = date('Y-m-d H:i:s');
         }
+        // Pemasangan ulang: token pengganti baru berlaku di sini, dan token
+        // lama mati. enrolled_at ikut maju ke waktu pemasangan ulangnya.
+        $ganti = ! empty($dev['token_hash_baru']);
+        if ($ganti) {
+            $upd += [
+                'token_hash'      => $dev['token_hash_baru'],
+                'enrolled_at'     => $dev['token_baru_at'],
+                'token_hash_baru' => null,
+                'token_baru_at'   => null,
+                'token_baru_asal' => null,
+            ];
+        }
         $model->update($deviceId, $upd);
 
         ActivityLog::write('approve', 'ai_monitor', (string) $deviceId,
-            'Setujui perangkat: ' . $dev['label']);
+            ($ganti ? 'Setujui token baru perangkat: ' : 'Setujui perangkat: ') . $dev['label']);
 
         return redirect()->to('/ai-monitor/perangkat')
             ->with('success', 'Perangkat "' . $dev['label'] . '" disetujui dan diaktifkan.');

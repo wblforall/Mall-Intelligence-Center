@@ -155,6 +155,11 @@
             <?php else: ?>
             <span class="badge bg-secondary">Dinonaktifkan</span>
             <?php endif; ?>
+            <?php if (! empty($d['token_baru_at'])): ?>
+            <span class="badge bg-warning text-dark mt-1"><i class="bi bi-arrow-repeat me-1"></i>Minta token baru</span>
+            <span class="d-block small text-muted"><?= tgl_indo($d['token_baru_at'], true) ?></span>
+            <span class="d-block small text-muted text-break"><?= esc($d['token_baru_asal'] ?? '') ?></span>
+            <?php endif; ?>
             <?php if ($diblokir): ?>
             <?php if (! empty($d['alasan_blokir'])): ?>
             <span class="d-block small text-danger mt-1"><?= esc($d['alasan_blokir']) ?></span>
@@ -175,6 +180,15 @@
                     <button class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i>Setujui</button>
                 </form>
                 <?php else: ?>
+                <?php if (! empty($d['token_baru_at'])): ?>
+                <?php // Pemasangan ulang di mesin yang sudah disetujui: token lama tetap berlaku sampai ini ditekan. ?>
+                <form method="POST" action="<?= base_url('ai-monitor/perangkat/setujui') ?>"
+                      onsubmit="return confirm('Setujui token baru? Tekan hanya bila agen memang baru dipasang ulang di laptop ini. Token lama akan mati.')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="device_id" value="<?= (int) $d['id'] ?>">
+                    <button class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i>Setujui token baru</button>
+                </form>
+                <?php endif; ?>
                 <?php if (empty($d['diblokir'])): ?>
                 <form method="POST" action="<?= base_url('ai-monitor/perangkat/blokir') ?>"
                       onsubmit="var a=prompt('Alasan menghentikan akses AI untuk &quot;<?= esc($d['label'], 'js') ?>&quot;:'); if(a===null||a.trim()===''){return false;} this.alasan.value=a; return true;">
