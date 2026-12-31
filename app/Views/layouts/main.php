@@ -1434,7 +1434,7 @@ if (typeof Chart !== 'undefined') {
 })();
 </script>
 <?php endif; ?>
-<?php if (time() < strtotime('2027-01-06 00:00:00 +0800')): /* Ucapan Tahun Baru 2027, berhenti sendiri */ ?>
+<?php if (time() < strtotime('2027-01-09 00:00:00 +0800')): /* Ucapan Tahun Baru 2027, berhenti sendiri */ ?>
 <script src="<?= base_url('js/tahun-baru.js') ?>?v=<?= @filemtime(FCPATH.'js/tahun-baru.js') ?: 1 ?>" data-uid="<?= (int) session()->get('user_id') ?>"></script>
 <?php endif; ?>
 <!-- ── PWA service worker ── -->

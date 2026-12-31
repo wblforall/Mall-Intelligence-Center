@@ -1,10 +1,10 @@
 (function () {
 'use strict';
 // Ucapan Tahun Baru 2027: kembang api layar penuh, sekali per akun di tiap perangkat.
-// Tampil 1–5 Januari 2027 (WITA) lalu berhenti sendiri; aman dihapus sesudahnya.
+// Tampil 1–8 Januari 2027 (WITA) lalu berhenti sendiri; aman dihapus sesudahnya.
 // Pratinjau kapan saja: tambahkan ?tahunbaru=1 pada alamat (tidak dihitung sudah dilihat).
 const MULAI = Date.parse('2027-01-01T00:00:00+08:00');
-const SELESAI = Date.parse('2027-01-06T00:00:00+08:00');
+const SELESAI = Date.parse('2027-01-09T00:00:00+08:00');
 const LAMA_MS = 11000;
 const WARNA = ['#f6d47a', '#ffb84d', '#7dd3fc', '#f9a8d4', '#86efac', '#c4b5fd', '#ffffff'];
 
