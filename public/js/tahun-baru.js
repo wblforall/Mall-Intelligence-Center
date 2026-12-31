@@ -94,9 +94,9 @@ function ucapanTahunBaru(idAkun) {
   const gaya = document.createElement('style'); gaya.textContent = GAYA;
   const layar = document.createElement('div');
   layar.className = 'tb27';
-  layar.setAttribute('role', 'dialog'); layar.setAttribute('aria-modal', 'true'); layar.setAttribute('aria-label', 'Selamat Tahun Baru 2027');
-  layar.innerHTML = '<canvas aria-hidden="true"></canvas><div class="tb27-isi"><p class="tb27-atas">Selamat Tahun Baru</p><p class="tb27-tahun">2027</p>'
-    + '<p class="tb27-pesan">Terima kasih atas kerja kerasnya sepanjang 2026.</p></div><button type="button" class="tb27-tutup">Tutup</button>';
+  layar.setAttribute('role', 'dialog'); layar.setAttribute('aria-modal', 'true'); layar.setAttribute('aria-label', 'Happy New Year 2027');
+  layar.innerHTML = '<canvas aria-hidden="true"></canvas><div class="tb27-isi"><p class="tb27-atas">Happy New Year</p><p class="tb27-tahun">2027</p>'
+    + '<p class="tb27-pesan">Thank you for your hard work throughout 2026.</p></div><button type="button" class="tb27-tutup">Close</button>';
   document.head.append(gaya); document.body.append(layar);
 
   const fokusLama = document.activeElement, tombol = layar.querySelector('button');
