@@ -93,7 +93,7 @@ $semua = [
                     <div class="progress-bar" style="width:<?= round($selesai / $r['total'] * 100, 1) ?>%"></div>
                 </div>
                 <div class="small text-muted">
-                    <?= $angka($r['karyawan']) ?> milik karyawan, <?= $angka($r['bukan_karyawan']) ?> bukan karyawan, <?= $angka($r['minta_tutup']) ?> minta ditutup
+                    <?= $angka($r['karyawan']) ?> milik karyawan, <?= $angka($r['bukan_karyawan']) ?> bukan karyawan WBL, <?= $angka($r['minta_tutup']) ?> minta ditutup
                 </div>
                 <?php if ($r['menunggu'] || $r['ditolak']): ?>
                 <div class="small mt-1">
@@ -330,7 +330,7 @@ $semua = [
     <div class="modal-body">
         <?php foreach ([
             'karyawan'       => ['Karyawan', ''],
-            'bukan_karyawan' => ['Bukan karyawan', 'Akun bersama, vendor, atau akun sistem. Catatan wajib diisi.'],
+            'bukan_karyawan' => ['Bukan karyawan WBL', 'Karyawan perusahaan lain, akun bersama, vendor, atau akun sistem. Catatan wajib diisi.'],
             'minta_tutup'    => ['Minta ditutup', 'Hanya dicatat. Akunnya tidak ditutup dari sini.'],
             'lepas'          => ['Lepas', 'Keputusan sebelumnya dibatalkan; akun kembali belum diputuskan.'],
         ] as $v => [$label, $ket]): ?>

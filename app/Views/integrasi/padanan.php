@@ -60,7 +60,7 @@ $kembali = '<input type="hidden" name="kembali" value="' . esc(http_build_query(
     <td class="small" data-label="Akun aktif"><?= $b['aktif'] ?></td>
     <td class="small" data-label="Pemilik akun"><div>
         <?php foreach ($b['pemilik'] as $d => $n): ?><div><?= esc($dept[$d]) ?> <span class="text-muted">(<?= $n ?>)</span></div><?php endforeach; ?>
-        <?php foreach (['tanpa_dept' => 'Langsung di divisi', 'bukan' => 'Bukan karyawan', 'belum' => 'Belum ditautkan'] as $k => $n): if ($b[$k]): ?><div class="text-muted"><?= $n ?> (<?= $b[$k] ?>)</div><?php endif; endforeach; ?>
+        <?php foreach (['tanpa_dept' => 'Langsung di divisi', 'bukan' => 'Bukan karyawan WBL', 'belum' => 'Belum ditautkan'] as $k => $n): if ($b[$k]): ?><div class="text-muted"><?= $n ?> (<?= $b[$k] ?>)</div><?php endif; endforeach; ?>
         <?php if (! $b['aktif']): ?><span class="text-muted">—</span><?php endif; ?>
     </div></td>
     <td class="small" data-label="Padanan"><div>

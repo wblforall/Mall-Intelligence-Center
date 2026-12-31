@@ -3,6 +3,7 @@
 namespace App\Controllers\Api;
 
 use App\Libraries\KaryawanIntegrasi;
+use App\Libraries\SakelarIntegrasi;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -44,6 +45,10 @@ class IntegrasiKaryawanController extends Controller
         // Nama sistem dari luar hanya dicatat bila memang dikenal.
         $tercatat = in_array($sistem, KaryawanIntegrasi::SISTEM, true) ? $sistem : '-';
 
+        // Diperiksa setelah tanda tangannya sah, supaya keadaan sakelar tidak terbaca pihak lain.
+        $sakelar = $sebab === null ? SakelarIntegrasi::status(db_connect(), $sistem) : null;
+        if ($sakelar === 'mati') $sebab = 'sakelar-mati';
+
         if ($sebab !== null) {
             log_message('warning', '[integrasi-karyawan] DITOLAK sistem={sistem} ip={ip} sebab={sebab}',
                 ['sistem' => $tercatat, 'ip' => $ip, 'sebab' => $sebab]);
@@ -53,6 +58,8 @@ class IntegrasiKaryawanController extends Controller
         }
 
         $isi = KaryawanIntegrasi::balasan(KaryawanIntegrasi::ambil(db_connect()));
+        // Hanya ditambahkan saat Nyala, jadi kiriman selama Uji sama persis dengan sebelumnya.
+        if ($sakelar === 'nyala') $isi['sakelar'] = 'nyala';
         log_message('info', '[integrasi-karyawan] OK sistem={sistem} ip={ip} jumlah={n}',
             ['sistem' => $tercatat, 'ip' => $ip, 'n' => $isi['jumlah']]);
 

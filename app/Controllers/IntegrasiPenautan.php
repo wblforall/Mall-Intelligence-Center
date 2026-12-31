@@ -37,7 +37,7 @@ class IntegrasiPenautan extends BaseController
             'usulan'   => 'Ada usulan pemilik',
             'saran'    => 'Hanya nama mirip',
             'tanpa'    => 'Tidak ada yang cocok',
-            'bukan'    => 'Bukan karyawan',
+            'bukan'    => 'Bukan karyawan WBL',
             'tutup'    => 'Minta ditutup',
             'menunggu' => 'Menunggu dikirim',
             'ditolak'  => 'Ditolak sistem',

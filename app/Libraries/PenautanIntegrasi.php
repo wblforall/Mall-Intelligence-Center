@@ -20,7 +20,7 @@ class PenautanIntegrasi
 {
     public const SISTEM = ['opsjobs' => 'OpsJobs', 'flowstore' => 'FlowStore', 'esign' => 'e-Sign'];
 
-    public const KEPUTUSAN = ['karyawan' => 'Milik karyawan', 'bukan_karyawan' => 'Bukan karyawan', 'minta_tutup' => 'Minta ditutup'];
+    public const KEPUTUSAN = ['karyawan' => 'Milik karyawan', 'bukan_karyawan' => 'Bukan karyawan WBL', 'minta_tutup' => 'Minta ditutup'];
 
     /** Akun yang tidak dipakai selama ini ditandai. */
     public const LAMA_HARI = 60;
@@ -58,7 +58,7 @@ class PenautanIntegrasi
     {
         $hasil = [];
         foreach (array_keys(self::SISTEM) as $s) {
-            if (! AkunKlien::siap($s)) continue;
+            if (! AkunKlien::siap($s) || SakelarIntegrasi::status($this->db, $s) === 'mati') continue;
             $k     = $this->keadaan($s);
             $out   = ['error' => null, 'ditarik' => null, 'terkirim' => 0, 'ditolak' => 0];
             $pulih = false;

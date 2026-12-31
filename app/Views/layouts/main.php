@@ -793,6 +793,12 @@ html.ada-sambut.buka .sambut-isi { transform: scale(1.04); opacity: 0; }
         <a href="<?= base_url('integrasi/padanan') ?>" class="nav-link <?= uri_string() === 'integrasi/padanan' ? 'active' : '' ?>">
             <i class="bi bi-diagram-2"></i> Padanan Departemen
         </a>
+        <a href="<?= base_url('integrasi/selisih') ?>" class="nav-link <?= uri_string() === 'integrasi/selisih' ? 'active' : '' ?>">
+            <i class="bi bi-arrow-left-right"></i> Selisih
+        </a>
+        <a href="<?= base_url('integrasi/sakelar') ?>" class="nav-link <?= uri_string() === 'integrasi/sakelar' ? 'active' : '' ?>">
+            <i class="bi bi-toggle-on"></i> Sakelar
+        </a>
         <a href="<?= base_url('integrasi/pemantauan') ?>" class="nav-link <?= uri_string() === 'integrasi/pemantauan' ? 'active' : '' ?>">
             <i class="bi bi-activity"></i> Pemantauan
         </a>

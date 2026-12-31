@@ -464,6 +464,13 @@ $routes->get('integrasi/pemantauan', 'IntegrasiPemantauan::index', ['filter' => 
 // Padanan departemen lama tiap sistem ke struktur One WBL (integrasi tahap 3).
 $routes->get('integrasi/padanan', 'IntegrasiPadanan::index', ['filter' => 'auth']);
 $routes->post('integrasi/padanan/putuskan', 'IntegrasiPadanan::putuskan', ['filter' => 'auth']);
+// Selisih akun tertaut dengan data One WBL, dan sakelar per sistem (integrasi tahap 4 dan 5).
+$routes->get('integrasi/selisih', 'IntegrasiSelisih::index', ['filter' => 'auth']);
+$routes->post('integrasi/selisih/tandai', 'IntegrasiSelisih::tandai', ['filter' => 'auth']);
+$routes->post('integrasi/selisih/batalkan', 'IntegrasiSelisih::batalkan', ['filter' => 'auth']);
+$routes->get('integrasi/sakelar', 'IntegrasiSakelar::index', ['filter' => 'auth']);
+$routes->post('integrasi/sakelar/ubah', 'IntegrasiSakelar::ubah', ['filter' => 'auth']);
+$routes->post('integrasi/sakelar/jadwal', 'IntegrasiSakelar::jadwal', ['filter' => 'auth']);
 // Penautan akun OpsJobs, FlowStore, e-Sign ke karyawan (integrasi tahap 2).
 $routes->group('integrasi/penautan-akun', ['filter' => 'auth'], static function ($routes) {
     $routes->get('/', 'IntegrasiPenautan::index');

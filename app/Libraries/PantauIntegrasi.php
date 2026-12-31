@@ -125,6 +125,8 @@ class PantauIntegrasi
             'coba_terakhir'   => $waktu($j['coba_terakhir'] ?? null),
             'hasil_terakhir'  => $hasil,
             'pesan'           => is_string($j['pesan'] ?? null) && trim($j['pesan']) !== '' ? mb_substr(trim($j['pesan']), 0, 255) : null,
+            // Hanya `true` yang sah: sistem yang belum diperbarui tidak mengirimnya dan tetap terkunci.
+            'siap_nyala'      => ($data['siap_nyala'] ?? null) === true ? 1 : 0,
             'jumlah_aktif'    => is_int($j['jumlah_aktif'] ?? null) ? max(0, $j['jumlah_aktif']) : null,
         ];
     }
@@ -138,6 +140,8 @@ class PantauIntegrasi
     private function nilai(string $s, string $nama, ?array $k): array
     {
         $jawab = $k !== null && $k['menjawab_sejak'] !== null;
+        // Sakelar Mati: data dan kiriman memang dihentikan, jadi bukan gangguan.
+        $mati  = SakelarIntegrasi::status($this->db, $s) === 'mati';
         $antre = $this->antrean($s);
 
         // Antrean kosong tetapi jalurnya error (mis. daftar akun gagal ditarik) selagi sistemnya menjawab:
@@ -160,18 +164,18 @@ class PantauIntegrasi
                 'pulih' => $nama . ' menjawab lagi',
             ],
             'data' => [
-                'sejak' => $jawab && $k['keadaan'] === 'berjalan' ? $k['sukses_terakhir'] ?? $k['berjalan_sejak'] : null,
-                'tahan' => $k !== null && ! $jawab,
-                'henti' => $k === null || $k['keadaan'] !== 'berjalan',
+                'sejak' => ! $mati && $jawab && $k['keadaan'] === 'berjalan' ? $k['sukses_terakhir'] ?? $k['berjalan_sejak'] : null,
+                'tahan' => ! $mati && $k !== null && ! $jawab,
+                'henti' => $mati || $k === null || $k['keadaan'] !== 'berjalan',
                 'judul' => 'Data karyawan tidak masuk ke ' . $nama,
                 'isi'   => ($k['sukses_terakhir'] ?? null ? 'Salinan terakhir tetap dipakai' : 'Belum pernah berhasil')
                     . (! empty($k['pesan']) ? '. Pesan ' . $nama . ': ' . $k['pesan'] : ''),
                 'pulih' => 'Data karyawan masuk lagi ke ' . $nama,
             ],
             'kiriman' => [
-                'sejak' => $macet,
-                'tahan' => $macet === null && $k !== null && ! $jawab,
-                'henti' => $k === null,
+                'sejak' => $mati ? null : $macet,
+                'tahan' => ! $mati && $macet === null && $k !== null && ! $jawab,
+                'henti' => $mati || $k === null,
                 'judul' => 'Kiriman ke ' . $nama . ' macet',
                 'isi'   => $isiKiriman,
                 'pulih' => 'Kiriman ke ' . $nama . ' lancar lagi',

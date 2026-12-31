@@ -43,7 +43,7 @@ class SectionConfig
         // Menentukan akun mana milik siapa di tiga sistem. Tanpa bawaan ke
         // departemen mana pun: hanya admin sistem sampai diberikan per orang.
         // Pemegangnya juga menerima peringatan saat sinkron terganggu (mic:integrasi-pantau).
-        'integrasi'          => 'Integrasi — Penautan Akun & Pemantauan OpsJobs, FlowStore, e-Sign',
+        'integrasi'          => 'Integrasi — Penautan Akun, Selisih, Sakelar & Pemantauan OpsJobs, FlowStore, e-Sign',
     ];
 
     // Per-Event (Event Sub-menu)
